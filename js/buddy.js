@@ -7,6 +7,14 @@ const CodingBuddy = {
   // Database of common beginner pitfalls in ns-3 C++
   pitfalls: [
     {
+      id: "comma-member-access",
+      pattern: null,
+      check: (code) => /\b([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*([A-Z][a-zA-Z0-9_]*)\s*\(/.test(code),
+      title: "Syntax Trap: Comma ',' Instead of Dot '.'",
+      message: "You used a comma <code>,</code> instead of a dot <code>.</code> or arrow <code>-&gt;</code> to call a member function! In C++, member invocations require a dot (e.g., <strong><code>nodes.Create(2)</code></strong>, not <code>nodes,Create(2)</code>).",
+      severity: "error"
+    },
+    {
       id: "pascal-case-getn",
       pattern: /\bnodes\s*\.\s*(?:getN|getn|size|length)\s*\(/i,
       check: (code) => /nodes\s*\.\s*(getn|size|length)\s*\(/i.test(code),
@@ -132,7 +140,17 @@ const CodingBuddy = {
   /**
    * Diagnoses the student's code and returns tailored advice
    */
-  diagnose: function(code, challenge, testResults) {
+  diagnose: function(code, challenge, result) {
+    // 0. If there is a compiler syntax error from engine
+    if (result && result.syntaxError) {
+      return {
+        title: `Compiler Error at Line ${result.syntaxError.line}`,
+        message: `g++ encountered a syntax error: <strong>${result.syntaxError.message}</strong><br><br><code>${result.syntaxError.rawLine}</code>`,
+        severity: "error",
+        icon: "fa-circle-xmark"
+      };
+    }
+
     // 1. Check for specific syntax and architectural pitfalls
     for (const pitfall of this.pitfalls) {
       if (pitfall.check(code)) {
@@ -145,9 +163,9 @@ const CodingBuddy = {
       }
     }
 
-    // 2. Check if all tests passed
-    if (testResults && testResults.length > 0) {
-      const allPassed = testResults.every(r => r.passed);
+    // 2. Check test results
+    if (result && result.testResults && result.testResults.length > 0) {
+      const allPassed = result.testResults.every(r => r.passed);
       if (allPassed) {
         return {
           title: "Outstanding Work! All Test Cases Passed 🎉",
@@ -156,7 +174,7 @@ const CodingBuddy = {
           icon: "fa-circle-check"
         };
       } else {
-        const firstFailed = testResults.find(r => !r.passed);
+        const firstFailed = result.testResults.find(r => !r.passed);
         return {
           title: `Test Invariant Mismatch: ${firstFailed.title}`,
           message: `Your code ran, but did not satisfy this condition: <code>${firstFailed.description}</code>. Check the hints tab or review the Mental Model diagram to verify your setup.`,

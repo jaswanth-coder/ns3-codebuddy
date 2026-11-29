@@ -1,6 +1,7 @@
 /**
  * ns-3 CodeBuddy Main Application Controller
- * Handles UI interactions, CodeMirror initialization, splitters, challenge switching, and test runs.
+ * Handles UI interactions, CodeMirror initialization, splitters, challenge switching,
+ * Home View with Daily Challenge, and localStorage persistence for progress.
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -9,12 +10,23 @@ document.addEventListener("DOMContentLoaded", () => {
     challenges: NS3_CHALLENGES,
     currentChallengeIndex: 0,
     editor: null,
-    localBridgeConnected: false
+    localBridgeConnected: false,
+    currentView: "workspace", // 'workspace' or 'home'
+    solvedChallenges: new Set(JSON.parse(localStorage.getItem("ns3_solved_challenges") || "[]")),
+    totalXp: parseInt(localStorage.getItem("ns3_total_xp") || "0", 10)
   };
 
   // DOM Elements
   const elements = {
-    // Header
+    // Views
+    homeView: document.getElementById("home-view"),
+    workspaceView: document.getElementById("workspace-view"),
+    brandHomeBtn: document.getElementById("brand-home-btn"),
+    problemNavContainer: document.getElementById("problem-nav-container"),
+
+    // Header Stats
+    headerXp: document.getElementById("header-xp"),
+    headerSolved: document.getElementById("header-solved"),
     prevBtn: document.getElementById("prev-problem-btn"),
     nextBtn: document.getElementById("next-problem-btn"),
     problemMenuBtn: document.getElementById("problem-menu-btn"),
@@ -29,7 +41,18 @@ document.addEventListener("DOMContentLoaded", () => {
     engineLabel: document.getElementById("engine-label"),
     engineToggleBtn: document.getElementById("engine-toggle-btn"),
 
-    // Left Pane
+    // Home Page Elements
+    heroResumeBtn: document.getElementById("hero-resume-btn"),
+    homeStatSolved: document.getElementById("home-stat-solved"),
+    homeStatXp: document.getElementById("home-stat-xp"),
+    homeStatProgress: document.getElementById("home-stat-progress"),
+    dailyTitle: document.getElementById("daily-title"),
+    dailyDesc: document.getElementById("daily-desc"),
+    dailyDiff: document.getElementById("daily-diff"),
+    dailySolveBtn: document.getElementById("daily-solve-btn"),
+    curriculumTracksContainer: document.getElementById("curriculum-tracks-container"),
+
+    // Left Pane (Problem Specs)
     metaDifficulty: document.getElementById("meta-difficulty"),
     metaTrack: document.getElementById("meta-track"),
     metaPoints: document.getElementById("meta-points"),
@@ -44,14 +67,16 @@ document.addEventListener("DOMContentLoaded", () => {
     hintsContainer: document.getElementById("hints-container"),
     hintCountBadge: document.getElementById("hint-count-badge"),
 
-    // Editor Pane
+    // Right Pane - Editor
     editorTextarea: document.getElementById("code-editor"),
     resetCodeBtn: document.getElementById("reset-code-btn"),
     formatCodeBtn: document.getElementById("format-code-btn"),
     copyCodeBtn: document.getElementById("copy-code-btn"),
     cursorPos: document.getElementById("cursor-pos"),
+    editorSection: document.getElementById("editor-section"),
 
-    // Right Pane
+    // Right Pane - Bottom Output Section
+    bottomOutputSection: document.getElementById("bottom-output-section"),
     testResultsContainer: document.getElementById("test-results-container"),
     testResultsBadge: document.getElementById("test-results-badge"),
     buddyCoachCard: document.getElementById("buddy-coach-card"),
@@ -70,11 +95,10 @@ document.addEventListener("DOMContentLoaded", () => {
     bridgeStatusText: document.getElementById("bridge-status-text"),
 
     // Resizers
-    resizer1: document.getElementById("resizer-1"),
-    resizer2: document.getElementById("resizer-2"),
+    resizerMain: document.getElementById("resizer-main"),
+    resizerVertical: document.getElementById("resizer-vertical"),
     paneLeft: document.getElementById("pane-problem"),
-    paneCenter: document.getElementById("pane-editor"),
-    paneRight: document.getElementById("pane-results")
+    paneRightSplit: document.getElementById("pane-right-container")
   };
 
   // 1. Initialize CodeMirror Editor
@@ -98,6 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
       elements.cursorPos.textContent = `Ln ${pos.line + 1}, Col ${pos.ch + 1}`;
     });
 
+    // Save code draft to localStorage on change
+    state.editor.on("change", () => {
+      const ch = state.challenges[state.currentChallengeIndex];
+      if (ch) {
+        localStorage.setItem(`ns3_code_${ch.id}`, state.editor.getValue());
+      }
+    });
+
     // Keyboard Shortcut: Ctrl+Enter to Run
     state.editor.setOption("extraKeys", {
       "Ctrl-Enter": () => handleRunTests(),
@@ -105,11 +137,108 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2. Populate Challenge Dropdown Menu
+  // 2. View Toggle: Home Dashboard vs Workspace
+  function switchView(viewName) {
+    state.currentView = viewName;
+    if (viewName === "home") {
+      elements.homeView.classList.remove("hidden");
+      elements.workspaceView.classList.add("hidden");
+      renderHomeStats();
+      renderCurriculumGrid();
+    } else {
+      elements.homeView.classList.add("hidden");
+      elements.workspaceView.classList.remove("hidden");
+      if (state.editor) {
+        setTimeout(() => state.editor.refresh(), 50);
+      }
+    }
+  }
+
+  // 3. Update Stats & Persistence
+  function updateProgressStats() {
+    const total = state.challenges.length;
+    const solved = state.solvedChallenges.size;
+    const pct = Math.round((solved / total) * 100);
+
+    // Header stats
+    elements.headerXp.textContent = `${state.totalXp} XP`;
+    elements.headerSolved.textContent = `${solved}/${total} Solved`;
+
+    // Home stats
+    if (elements.homeStatSolved) elements.homeStatSolved.textContent = `${solved} / ${total}`;
+    if (elements.homeStatXp) elements.homeStatXp.textContent = `${state.totalXp} XP`;
+    if (elements.homeStatProgress) elements.homeStatProgress.textContent = `${pct}%`;
+
+    // Persist
+    localStorage.setItem("ns3_solved_challenges", JSON.stringify(Array.from(state.solvedChallenges)));
+    localStorage.setItem("ns3_total_xp", state.totalXp.toString());
+  }
+
+  function renderHomeStats() {
+    updateProgressStats();
+
+    // Determine Daily Challenge (e.g. first unsolved or based on day of year)
+    const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+    let dailyIndex = dayOfYear % state.challenges.length;
+
+    // If already solved, try finding first unsolved
+    const firstUnsolved = state.challenges.findIndex(c => !state.solvedChallenges.has(c.id));
+    if (firstUnsolved !== -1) dailyIndex = firstUnsolved;
+
+    const dailyCh = state.challenges[dailyIndex];
+    elements.dailyTitle.textContent = `${dailyCh.number}. ${dailyCh.title}`;
+    elements.dailyDesc.textContent = dailyCh.story;
+    elements.dailyDiff.textContent = dailyCh.difficulty;
+    elements.dailyDiff.className = `difficulty-tag ${dailyCh.difficulty}`;
+
+    elements.dailySolveBtn.onclick = () => {
+      selectChallenge(dailyIndex);
+      switchView("workspace");
+    };
+
+    elements.heroResumeBtn.onclick = () => {
+      const idx = firstUnsolved !== -1 ? firstUnsolved : 0;
+      selectChallenge(idx);
+      switchView("workspace");
+    };
+  }
+
+  function renderCurriculumGrid() {
+    elements.curriculumTracksContainer.innerHTML = "";
+    state.challenges.forEach((ch, idx) => {
+      const isSolved = state.solvedChallenges.has(ch.id);
+      const card = document.createElement("div");
+      card.className = `curriculum-card ${isSolved ? "solved-card" : ""}`;
+      card.innerHTML = `
+        <div class="card-top">
+          <span class="card-number">${ch.number}</span>
+          <span class="difficulty-tag ${ch.difficulty}">${ch.difficulty}</span>
+        </div>
+        <div>
+          <h3 class="card-title">${ch.title}</h3>
+          <p class="card-desc">${ch.story}</p>
+        </div>
+        <div class="card-bottom">
+          <span class="points-tag"><i class="fa-solid fa-award"></i> ${ch.points} XP</span>
+          <span class="card-status ${isSolved ? "solved" : "unsolved"}">
+            <i class="fa-solid ${isSolved ? "fa-circle-check" : "fa-circle-notch"}"></i>
+            ${isSolved ? "Solved" : "Not Started"}
+          </span>
+        </div>
+      `;
+
+      card.addEventListener("click", () => {
+        selectChallenge(idx);
+        switchView("workspace");
+      });
+
+      elements.curriculumTracksContainer.appendChild(card);
+    });
+  }
+
+  // 4. Populate Dropdown Menu in Header
   function populateChallengeDropdown() {
     elements.challengeListContainer.innerHTML = "";
-    
-    // Group challenges by track
     const tracks = {};
     state.challenges.forEach(c => {
       if (!tracks[c.track]) tracks[c.track] = [];
@@ -123,6 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
       elements.challengeListContainer.appendChild(trackTitle);
 
       tracks[trackName].forEach(challenge => {
+        const isSolved = state.solvedChallenges.has(challenge.id);
         const item = document.createElement("div");
         item.className = "challenge-item";
         item.dataset.id = challenge.id;
@@ -133,6 +263,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="challenge-item-title">${challenge.title}</span>
           </div>
           <div class="challenge-item-right">
+            ${isSolved ? '<i class="fa-solid fa-circle-check text-green"></i>' : ""}
             <span class="difficulty-tag ${challenge.difficulty}">${challenge.difficulty}</span>
           </div>
         `;
@@ -142,6 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (index !== -1) {
             selectChallenge(index);
             elements.problemDropdown.classList.add("hidden");
+            if (state.currentView === "home") switchView("workspace");
           }
         });
 
@@ -150,22 +282,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 3. Load & Display a Challenge
+  // 5. Select Challenge
   function selectChallenge(index) {
     if (index < 0 || index >= state.challenges.length) return;
     state.currentChallengeIndex = index;
     const ch = state.challenges[index];
 
-    // Update Header
+    // Header Info
     elements.currentProblemNum.textContent = ch.number;
     elements.currentProblemTitle.textContent = ch.title;
 
-    // Highlight active in dropdown
-    document.querySelectorAll(".challenge-item").forEach((el, i) => {
+    // Dropdown highlight
+    document.querySelectorAll(".challenge-item").forEach(el => {
       el.classList.toggle("active", el.dataset.id === ch.id);
     });
 
-    // Update Meta
+    // Left Pane Description Meta
     elements.metaDifficulty.textContent = ch.difficulty;
     elements.metaDifficulty.className = `difficulty-tag ${ch.difficulty}`;
     elements.metaTrack.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${ch.track}`;
@@ -205,17 +337,16 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `).join("");
 
-    // Wire hint accordion toggles
     document.querySelectorAll(".hint-toggle").forEach(btn => {
       btn.addEventListener("click", () => {
-        const item = btn.closest(".hint-item");
-        item.classList.toggle("open");
+        btn.closest(".hint-item").classList.toggle("open");
       });
     });
 
-    // Set Editor starter code
+    // Load saved draft or starter code
+    const savedDraft = localStorage.getItem(`ns3_code_${ch.id}`);
     if (state.editor) {
-      state.editor.setValue(ch.starterCode);
+      state.editor.setValue(savedDraft || ch.starterCode);
     }
 
     // Render Topology
@@ -231,15 +362,14 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.testResultsBadge.textContent = "-";
     elements.testResultsBadge.className = "badge";
 
-    // Set initial Coach greeting
-    const diagnosis = CodingBuddy.diagnose(ch.starterCode, ch, null);
+    // Coach Greeting
+    const diagnosis = CodingBuddy.diagnose(savedDraft || ch.starterCode, ch, null);
     updateBuddyCoach(diagnosis);
 
-    // Clear Terminal
     elements.terminalOutput.textContent = `Ready. Target challenge: [${ch.number}] ${ch.title}\nAwaiting simulation run...`;
   }
 
-  // 4. Update Coding Buddy Coach Card
+  // 6. Update Coding Buddy Coach Card
   function updateBuddyCoach(diag) {
     elements.buddyTitle.textContent = diag.title;
     elements.buddyMessage.innerHTML = diag.message;
@@ -249,16 +379,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 5. Run & Test Execution Handler
+  // 7. Run & Test Execution Handler
   async function handleRunTests() {
     const ch = state.challenges[state.currentChallengeIndex];
     const code = state.editor.getValue();
 
-    // Visual feedback
     elements.runBtn.disabled = true;
     elements.runBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Running...</span>`;
-
-    elements.terminalOutput.textContent = `Compiling solution.cc with ns-3 engine...\nLinking simulation modules...`;
+    elements.terminalOutput.textContent = `Validating C++ syntax & compiling solution.cc...\nLinking ns-3 simulation modules...`;
 
     // Execute through engine
     const result = await SimulationEngine.evaluate(ch, code);
@@ -273,18 +401,25 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.traceDisplay.textContent = result.netanimXml;
 
     // Run Buddy Diagnosis
-    const diagnosis = CodingBuddy.diagnose(code, ch, result.testResults);
+    const diagnosis = CodingBuddy.diagnose(code, ch, result);
     updateBuddyCoach(diagnosis);
 
-    // Switch to Test Results tab on right pane
-    switchTab("pane-results", "tab-test-results");
+    // Switch to Test Results tab on bottom section
+    switchBottomTab("tab-test-results");
 
-    // Reset Button
+    // Check if challenge solved!
+    if (result.success && !state.solvedChallenges.has(ch.id)) {
+      state.solvedChallenges.add(ch.id);
+      state.totalXp += ch.points;
+      updateProgressStats();
+      populateChallengeDropdown();
+    }
+
     elements.runBtn.disabled = false;
     elements.runBtn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Run Tests</span>`;
   }
 
-  // 6. Render Test Results Cards
+  // 8. Render Test Results Cards
   function renderTestResults(results) {
     if (!results || results.length === 0) return;
 
@@ -311,20 +446,28 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
   }
 
-  // 7. Tab Switching Logic for Panes
+  // 9. Tab Switching Logic
   function setupTabs() {
-    document.querySelectorAll(".pane-tabs").forEach(tabBar => {
-      tabBar.querySelectorAll(".pane-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          const targetTabId = tab.dataset.tab;
-          const pane = tab.closest(".pane");
+    // Left Pane Tabs
+    elements.paneLeft.querySelectorAll(".pane-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        elements.paneLeft.querySelectorAll(".pane-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const targetId = tab.dataset.tab;
+        elements.paneLeft.querySelectorAll(".tab-pane").forEach(tp => {
+          tp.classList.toggle("active", tp.id === targetId);
+        });
+      });
+    });
 
-          tabBar.querySelectorAll(".pane-tab").forEach(t => t.classList.remove("active"));
-          tab.classList.add("active");
-
-          pane.querySelectorAll(".tab-pane").forEach(tp => {
-            tp.classList.toggle("active", tp.id === targetTabId);
-          });
+    // Bottom Output Tabs
+    elements.bottomOutputSection.querySelectorAll(".pane-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        elements.bottomOutputSection.querySelectorAll(".pane-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        const targetId = tab.dataset.tab;
+        elements.bottomOutputSection.querySelectorAll(".tab-pane").forEach(tp => {
+          tp.classList.toggle("active", tp.id === targetId);
         });
       });
     });
@@ -334,7 +477,6 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".trace-subtab").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
-        // Update trace view content based on subtab
         const type = btn.dataset.trace;
         if (type === "netanim") {
           elements.traceDisplay.textContent = elements.traceDisplay.textContent || "<!-- NetAnim XML -->";
@@ -347,52 +489,65 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function switchTab(paneId, tabId) {
-    const pane = document.getElementById(paneId);
-    if (!pane) return;
-    const tabBtn = pane.querySelector(`.pane-tab[data-tab="${tabId}"]`);
+  function switchBottomTab(tabId) {
+    const tabBtn = elements.bottomOutputSection.querySelector(`.pane-tab[data-tab="${tabId}"]`);
     if (tabBtn) tabBtn.click();
   }
 
-  // 8. Resizable Splitters
+  // 10. Resizers (Horizontal & Vertical)
   function setupResizers() {
-    let isDragging1 = false;
-    let isDragging2 = false;
+    let isDraggingMain = false;
+    let isDraggingVertical = false;
 
-    elements.resizer1?.addEventListener("mousedown", (e) => {
-      isDragging1 = true;
-      elements.resizer1.classList.add("dragging");
+    // Horizontal split between Left and Right
+    elements.resizerMain?.addEventListener("mousedown", (e) => {
+      isDraggingMain = true;
+      elements.resizerMain.classList.add("dragging");
       document.body.style.cursor = "col-resize";
     });
 
-    elements.resizer2?.addEventListener("mousedown", (e) => {
-      isDragging2 = true;
-      elements.resizer2.classList.add("dragging");
-      document.body.style.cursor = "col-resize";
+    // Vertical split between Editor and Output
+    elements.resizerVertical?.addEventListener("mousedown", (e) => {
+      isDraggingVertical = true;
+      elements.resizerVertical.classList.add("dragging");
+      document.body.style.cursor = "row-resize";
     });
 
     document.addEventListener("mousemove", (e) => {
-      if (isDragging1) {
-        const leftWidth = Math.max(260, Math.min(600, e.clientX));
+      if (isDraggingMain) {
+        const leftWidth = Math.max(300, Math.min(window.innerWidth - 450, e.clientX));
         elements.paneLeft.style.width = `${leftWidth}px`;
-      } else if (isDragging2) {
-        const rightWidth = Math.max(280, Math.min(700, window.innerWidth - e.clientX));
-        elements.paneRight.style.width = `${rightWidth}px`;
+      } else if (isDraggingVertical) {
+        const containerTop = elements.paneRightSplit.getBoundingClientRect().top;
+        const editorHeight = Math.max(160, Math.min(elements.paneRightSplit.clientHeight - 140, e.clientY - containerTop));
+        elements.editorSection.style.height = `${editorHeight}px`;
       }
     });
 
     document.addEventListener("mouseup", () => {
-      isDragging1 = false;
-      isDragging2 = false;
-      elements.resizer1?.classList.remove("dragging");
-      elements.resizer2?.classList.remove("dragging");
-      document.body.style.cursor = "default";
+      if (isDraggingMain || isDraggingVertical) {
+        isDraggingMain = false;
+        isDraggingVertical = false;
+        elements.resizerMain?.classList.remove("dragging");
+        elements.resizerVertical?.classList.remove("dragging");
+        document.body.style.cursor = "default";
+        if (state.editor) state.editor.refresh();
+      }
     });
   }
 
-  // 9. Wire Header & Action Buttons
+  // 11. Wire Actions & Header Buttons
   function setupActions() {
-    // Problem Dropdown toggle
+    // Brand Logo toggles Home Page
+    elements.brandHomeBtn?.addEventListener("click", () => {
+      if (state.currentView === "workspace") {
+        switchView("home");
+      } else {
+        switchView("workspace");
+      }
+    });
+
+    // Dropdown menu toggle
     elements.problemMenuBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
       elements.problemDropdown.classList.toggle("hidden");
@@ -420,7 +575,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => {
         const allPassed = elements.testResultsBadge.classList.contains("pass");
         if (allPassed) {
-          alert("🎉 Congratulations! Your solution passed all test suites and is accepted!");
+          alert("🎉 Outstanding! Your solution passed all test suites and is accepted!");
         }
       }, 500);
     });
@@ -430,13 +585,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const ch = state.challenges[state.currentChallengeIndex];
       if (confirm("Reset current code to starter boilerplate?")) {
         state.editor.setValue(ch.starterCode);
+        localStorage.removeItem(`ns3_code_${ch.id}`);
       }
     });
 
-    // Format code (basic indentation clean)
+    // Format code
     elements.formatCodeBtn?.addEventListener("click", () => {
       const totalLines = state.editor.lineCount();
-      state.editor.autoFormatRange?.({ line: 0, ch: 0 }, { line: totalLines });
+      for (let i = 0; i < totalLines; i++) {
+        state.editor.indentLine(i);
+      }
     });
 
     // Copy code
@@ -462,7 +620,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     elements.useBrowserBtn?.addEventListener("click", () => {
       SimulationEngine.mode = "browser";
-      elements.engineLabel.textContent = "In-Browser Sim Engine";
+      elements.engineLabel.textContent = "In-Browser Sim";
       elements.engineStatusIndicator.className = "engine-status active-browser";
       elements.localModal.classList.add("hidden");
     });
@@ -482,14 +640,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initialize Everything
+  // Initialize
   initEditor();
   TopologyRenderer.init();
   populateChallengeDropdown();
   setupTabs();
   setupResizers();
   setupActions();
+  updateProgressStats();
 
-  // Load first challenge
+  // Load first challenge into workspace
   selectChallenge(0);
 });

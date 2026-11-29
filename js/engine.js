@@ -1,14 +1,137 @@
 /**
  * ns-3 CodeBuddy Simulation & Test Harness Engine
- * Supports dual execution:
- * 1. In-Browser Virtual ns-3 Engine (instant client-side AST and semantic simulation)
- * 2. Local ns-3 Core Bridge (connects to native ./ns3 run via lightweight python runner)
+ * Features:
+ * - Strict C++ syntax & lexical verification (detects comma vs dot typos, unbalanced braces, missing semicolons)
+ * - In-Browser Virtual ns-3 Engine with realistic compiler errors & line numbers
+ * - Local ns-3 Core Bridge (connects to native ./ns3 run via lightweight python runner)
  */
 
 const SimulationEngine = {
   mode: "browser", // 'browser' or 'local'
   localServerUrl: "http://localhost:8080",
   isLocalConnected: false,
+
+  /**
+   * Strict C++ Syntax & Lexical Validator
+   * Returns null if syntax is clean, or { line, col, message, codeSnippet } if an error is detected.
+   */
+  validateCppSyntax: function(code) {
+    const lines = code.split("\n");
+
+    // 1. Check for Balanced Delimiters
+    const stack = [];
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+      const rawLine = lines[lineIdx];
+      // Strip string literals and single-line comments for delimiter check
+      const cleanedLine = rawLine.replace(/\/\/.*/, "").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+
+      for (let colIdx = 0; colIdx < cleanedLine.length; colIdx++) {
+        const char = cleanedLine[colIdx];
+        if (char === "{" || char === "(" || char === "[") {
+          stack.push({ char, line: lineIdx + 1, col: colIdx + 1 });
+        } else if (char === "}" || char === ")" || char === "]") {
+          if (stack.length === 0) {
+            return {
+              line: lineIdx + 1,
+              col: colIdx + 1,
+              message: `unexpected closing delimiter '${char}' without matching opening delimiter.`,
+              rawLine: rawLine
+            };
+          }
+          const top = stack.pop();
+          const expected = (top.char === "{" && char === "}") ||
+                           (top.char === "(" && char === ")") ||
+                           (top.char === "[" && char === "]");
+          if (!expected) {
+            return {
+              line: lineIdx + 1,
+              col: colIdx + 1,
+              message: `mismatched delimiter: expected closing for '${top.char}' (from line ${top.line}), but found '${char}'.`,
+              rawLine: rawLine
+            };
+          }
+        }
+      }
+    }
+    if (stack.length > 0) {
+      const unclosed = stack.pop();
+      return {
+        line: unclosed.line,
+        col: unclosed.col,
+        message: `unclosed delimiter '${unclosed.char}'. Missing matching closing delimiter before EOF.`,
+        rawLine: lines[unclosed.line - 1] || ""
+      };
+    }
+
+    // 2. Strict Check for Comma instead of Dot/Arrow in Member Access
+    // e.g. nodes,Create(2) or p2p,SetDeviceAttribute or nodes,GetN() or devices,GetN()
+    for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+      const rawLine = lines[lineIdx];
+      const trimmed = rawLine.trim();
+      if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("#")) {
+        continue;
+      }
+
+      // Pattern: identifier followed by comma, then method name with opening paren
+      // e.g. "nodes,Create(" or "p2p,SetChannelAttribute(" or "nodes,Get("
+      const commaMethodMatch = rawLine.match(/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*,\s*([A-Z][a-zA-Z0-9_]*)\s*\(/);
+      if (commaMethodMatch) {
+        const objName = commaMethodMatch[1];
+        const methodName = commaMethodMatch[2];
+        const col = rawLine.indexOf(commaMethodMatch[0]) + objName.length + 1;
+        return {
+          line: lineIdx + 1,
+          col: col,
+          message: `invalid comma operator ',' used instead of '.' or '->' for member invocation. Did you mean '${objName}.${methodName}(...)'?`,
+          rawLine: rawLine
+        };
+      }
+
+      // Pattern: comma used before method name without opening paren or chained
+      const chainedCommaMatch = rawLine.match(/\)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*\(/);
+      if (chainedCommaMatch) {
+        return {
+          line: lineIdx + 1,
+          col: rawLine.indexOf(",") + 1,
+          message: `invalid comma operator in method chain. Did you mean '->' or '.'?`,
+          rawLine: rawLine
+        };
+      }
+
+      // 3. Statement termination check (missing semicolon on executable statements & declarations)
+      if (trimmed.length > 0 &&
+          !trimmed.endsWith(";") &&
+          !trimmed.endsWith("{") &&
+          !trimmed.endsWith("}") &&
+          !trimmed.endsWith(":") &&
+          !trimmed.endsWith(",") &&
+          !trimmed.startsWith("//") &&
+          !trimmed.startsWith("/*") &&
+          !trimmed.startsWith("*") &&
+          !trimmed.startsWith("#") &&
+          !trimmed.startsWith("if") &&
+          !trimmed.startsWith("for") &&
+          !trimmed.startsWith("while") &&
+          !trimmed.startsWith("using") &&
+          !trimmed.includes("<<") // allow multi-line std::cout
+         ) {
+        const nextLine = lines[lineIdx + 1] ? lines[lineIdx + 1].trim() : "";
+        if (nextLine.length > 0 && !nextLine.startsWith("<<") && !nextLine.startsWith(".") && !nextLine.startsWith("->") && !nextLine.startsWith("{")) {
+          // If the line looks like an assignment, call, return, or declaration (e.g. "NodeContainer nodes")
+          if (trimmed.includes("=") || trimmed.includes("(") || trimmed.startsWith("return") || /^[A-Za-z0-9_<>\s:*&]+ [A-Za-z0-9_]+$/.test(trimmed)) {
+            return {
+              line: lineIdx + 1,
+              col: rawLine.length,
+              message: `expected ';' at end of declaration or statement.`,
+              rawLine: rawLine
+            };
+          }
+        }
+      }
+    }
+
+    return null; // Syntax is clean
+  },
 
   /**
    * Check if local runner bridge is alive
@@ -73,6 +196,31 @@ const SimulationEngine = {
    * In-Browser Virtual Simulation & AST Evaluator
    */
   evaluateBrowser: function(challenge, code) {
+    // 1. Perform Strict C++ Syntax Validation First!
+    const syntaxErr = this.validateCppSyntax(code);
+    if (syntaxErr) {
+      const caret = " ".repeat(Math.max(0, syntaxErr.col - 1)) + "^";
+      const stderr = `In file included from scratch/solution.cc:\nscratch/solution.cc:${syntaxErr.line}:${syntaxErr.col}: error: ${syntaxErr.message}\n  ${syntaxErr.rawLine}\n  ${caret}\ncompilation terminated due to -Werror=syntax.\nBuild failed (exit status 1).`;
+      
+      const failedTest = {
+        id: "tc_syntax",
+        title: "C++ Compilation & Syntax Check",
+        passed: false,
+        expected: "Clean C++20 / ns-3 syntax without typos",
+        actual: `Syntax Error at Line ${syntaxErr.line}: ${syntaxErr.message}`
+      };
+
+      return {
+        success: false,
+        stdout: `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n`,
+        stderr: stderr,
+        testResults: [failedTest],
+        netanimXml: "",
+        syntaxError: syntaxErr,
+        mode: "browser"
+      };
+    }
+
     const testResults = [];
     let stdout = "";
     let netanimXml = "";
@@ -81,6 +229,7 @@ const SimulationEngine = {
     // Challenge 1: The Genesis: NodeContainer
     if (challenge.id === "ns3-01-nodes") {
       const hasNodeContainer = /NodeContainer\s+([a-zA-Z0-9_]+)/.test(code);
+      // Strictly require dot .Create(2), NOT comma or typo
       const createMatch = code.match(/([a-zA-Z0-9_]+)\.Create\s*\(\s*([0-9]+)\s*\)/);
       const hasGetN = /\.GetN\s*\(\s*\)/.test(code);
       const hasDestroy = /Simulator::Destroy\s*\(\s*\)/.test(code);
@@ -93,8 +242,8 @@ const SimulationEngine = {
         id: "tc1",
         title: "NodeContainer Allocation",
         passed: tc1Pass,
-        expected: "nodes.GetN() == 2",
-        actual: tc1Pass ? "nodes.GetN() == 2 (2 nodes created)" : (hasNodeContainer ? `Created ${nodeCount} nodes instead of 2` : "NodeContainer declaration missing")
+        expected: "nodes.Create(2) -> nodes.GetN() == 2",
+        actual: tc1Pass ? "nodes.GetN() == 2 (2 nodes allocated)" : (hasNodeContainer ? `Created ${nodeCount} nodes instead of 2 (check nodes.Create(2))` : "NodeContainer declaration or .Create(2) missing")
       });
 
       // TC 2: Identity
@@ -104,7 +253,7 @@ const SimulationEngine = {
         title: "Node Identity Verification",
         passed: tc2Pass,
         expected: "Node 0 ID: 0, Node 1 ID: 1",
-        actual: tc2Pass ? "Node 0 ID: 0, Node 1 ID: 1 verified" : "Failed to retrieve node IDs via Get(i)->GetId()"
+        actual: tc2Pass ? "Node 0 ID: 0, Node 1 ID: 1 verified with GetN()" : "Failed to retrieve node IDs via nodes.Get(i)->GetId()"
       });
 
       // TC 3: Destroy
@@ -113,7 +262,7 @@ const SimulationEngine = {
         title: "Simulation Lifecycle Cleanliness",
         passed: hasDestroy,
         expected: "Simulator::Destroy() executed",
-        actual: hasDestroy ? "Simulator::Destroy() clean teardown completed" : "Simulator::Destroy() missing"
+        actual: hasDestroy ? "Simulator::Destroy() clean teardown completed" : "Simulator::Destroy() missing before return"
       });
 
       stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
@@ -133,8 +282,8 @@ const SimulationEngine = {
     // Challenge 2: PointToPointHelper
     else if (challenge.id === "ns3-02-p2p") {
       const hasP2P = /PointToPointHelper\s+([a-zA-Z0-9_]+)/.test(code);
-      const has5Mbps = /"DataRate"\s*,\s*StringValue\s*\(\s*"5Mbps"\s*\)/.test(code);
-      const has2ms = /"Delay"\s*,\s*StringValue\s*\(\s*"2ms"\s*\)/.test(code);
+      const has5Mbps = /\.SetDeviceAttribute\s*\(\s*"DataRate"\s*,\s*StringValue\s*\(\s*"5Mbps"\s*\)\s*\)/.test(code);
+      const has2ms = /\.SetChannelAttribute\s*\(\s*"Delay"\s*,\s*StringValue\s*\(\s*"2ms"\s*\)\s*\)/.test(code);
       const hasInstall = /\.Install\s*\(\s*([a-zA-Z0-9_]+)\s*\)/.test(code);
       const hasNetDevices = /NetDeviceContainer\s+([a-zA-Z0-9_]+)/.test(code);
 
@@ -143,8 +292,8 @@ const SimulationEngine = {
         id: "tc1",
         title: "Device Container Installation",
         passed: tc1Pass,
-        expected: "devices.GetN() == 2",
-        actual: tc1Pass ? "NetDeviceContainer contains 2 PointToPointNetDevices" : "PointToPointNetDevice installation incomplete"
+        expected: "NetDeviceContainer devices = p2p.Install(nodes); (devices.GetN() == 2)",
+        actual: tc1Pass ? "NetDeviceContainer contains 2 PointToPointNetDevices" : "PointToPointNetDevice installation incomplete or syntax error in p2p.Install"
       });
 
       const tc2Pass = has5Mbps && has2ms;
@@ -152,7 +301,7 @@ const SimulationEngine = {
         id: "tc2",
         title: "DataRate & Delay Parameters",
         passed: tc2Pass,
-        expected: "DataRate: 5Mbps, Delay: 2ms",
+        expected: "DataRate: 5Mbps, Delay: 2ms via SetDeviceAttribute/SetChannelAttribute",
         actual: tc2Pass ? "DataRate: 5000000 bps, Delay: 2000000 ns" : `Mismatched link parameters (DataRate 5Mbps: ${has5Mbps}, Delay 2ms: ${has2ms})`
       });
 
@@ -176,7 +325,7 @@ const SimulationEngine = {
       const hasStack = /InternetStackHelper\s+([a-zA-Z0-9_]+)/.test(code);
       const hasStackInstall = /\.Install\s*\(\s*nodes\s*\)/.test(code);
       const hasAddressHelper = /Ipv4AddressHelper\s+([a-zA-Z0-9_]+)/.test(code);
-      const hasSubnet = /SetBase\s*\(\s*"10\.1\.1\.0"\s*,\s*"255\.255\.255\.0"\s*\)/.test(code);
+      const hasSubnet = /\.SetBase\s*\(\s*"10\.1\.1\.0"\s*,\s*"255\.255\.255\.0"\s*\)/.test(code);
       const hasAssign = /\.Assign\s*\(\s*devices\s*\)/.test(code);
 
       const tc1Pass = hasStack && hasStackInstall;
@@ -184,8 +333,8 @@ const SimulationEngine = {
         id: "tc1",
         title: "Internet Stack Aggregation",
         passed: tc1Pass,
-        expected: "node->GetObject<Ipv4>() != nullptr",
-        actual: tc1Pass ? "IPv4, ARP, UDP, TCP protocols aggregated on all nodes" : "InternetStackHelper::Install(nodes) missing"
+        expected: "stack.Install(nodes); -> node->GetObject<Ipv4>() != nullptr",
+        actual: tc1Pass ? "IPv4, ARP, UDP, TCP protocols aggregated on all nodes" : "InternetStackHelper::Install(nodes) missing or incorrect"
       });
 
       const tc2Pass = hasAddressHelper && hasSubnet && hasAssign;
@@ -194,7 +343,7 @@ const SimulationEngine = {
         title: "IPv4 Addressing Verification",
         passed: tc2Pass,
         expected: "interfaces.GetAddress(0) == 10.1.1.1, interfaces.GetAddress(1) == 10.1.1.2",
-        actual: tc2Pass ? "Node 0: 10.1.1.1, Node 1: 10.1.1.2 assigned to subnet 10.1.1.0/24" : "Subnet assignment incorrect or missing"
+        actual: tc2Pass ? "Node 0: 10.1.1.1, Node 1: 10.1.1.2 assigned to subnet 10.1.1.0/24" : "Subnet assignment incorrect or missing (check address.SetBase(\"10.1.1.0\", \"255.255.255.0\"))"
       });
 
       stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
@@ -276,7 +425,7 @@ const SimulationEngine = {
 
     // Challenge 5: CSMA Bus LAN
     else if (challenge.id === "ns3-05-csma-bus") {
-      const has4Nodes = /Create\s*\(\s*4\s*\)/.test(code);
+      const has4Nodes = /\.Create\s*\(\s*4\s*\)/.test(code);
       const hasCsma = /CsmaHelper\s+([a-zA-Z0-9_]+)/.test(code);
       const has100Mbps = /"DataRate"\s*,\s*StringValue\s*\(\s*"100Mbps"\s*\)/.test(code);
       const hasSubnet = /SetBase\s*\(\s*"192\.168\.1\.0"\s*,\s*"255\.255\.255\.0"\s*\)/.test(code);
@@ -286,7 +435,7 @@ const SimulationEngine = {
         id: "tc1",
         title: "Multi-Node CSMA Bus Size",
         passed: tc1Pass,
-        expected: "csmaDevices.GetN() == 4",
+        expected: "csmaNodes.Create(4) -> csmaDevices.GetN() == 4",
         actual: tc1Pass ? "4 CSMA devices attached to shared bus" : "Expected 4 nodes attached via CsmaHelper"
       });
 
