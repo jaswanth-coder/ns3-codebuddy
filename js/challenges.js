@@ -1444,6 +1444,1190 @@ int main (int argc, char *argv[])
         { from: 0, to: 1, type: "wifi7", label: "MLO (5GHz + 6GHz)", color: "#38bdf8" }
       ]
     }
+  },
+
+  // =========================================================================
+  // CHALLENGE 09: STAR ROUTER & MULTI-INTERFACE ROUTING
+  // =========================================================================
+  {
+    id: "ns3-09-star-router",
+    number: "09",
+    title: "Bridging Worlds: Star Topology Router",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 300,
+    tags: ["Ipv4GlobalRoutingHelper", "Multi-Interface", "P2P + CSMA", "Gateway Router"],
+    story: "In real networks, local broadcast domains (LANs) connect to the global Internet through a router. A router possesses multiple network interfaces, each belonging to a distinct IP subnet. In this challenge, you will turn Node 1 into a gateway router bridging a P2P WAN link to a CSMA LAN.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a multi-interface gateway topology connecting a remote server (Node 0) via PointToPoint (<code>10.1.1.0/24</code>) to a router (Node 1), which also bridges to a 3-node CSMA LAN (<code>10.1.2.0/24</code>).</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create <code>p2pNodes</code> with 2 nodes (Server Node 0 and Router Node 1).</li>
+        <li>Create <code>csmaNodes</code> consisting of Router Node 1 and 3 LAN hosts (total 4 nodes in csmaNodes).</li>
+        <li>Install P2P link (5Mbps, 2ms) and assign subnet <code>10.1.1.0/24</code>.</li>
+        <li>Install CSMA channel (100Mbps, 6560ns) and assign subnet <code>10.1.2.0/24</code>.</li>
+        <li>Call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code> so packets find paths between the two subnets.</li>
+      </ol>
+    `,
+    constraints: [
+      "Router (Node 1) must be shared between p2pNodes and csmaNodes.",
+      "Subnet 10.1.1.0/24 on P2P and 10.1.2.0/24 on CSMA.",
+      "Must invoke Ipv4GlobalRoutingHelper::PopulateRoutingTables()."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Server N0 -->
+          <circle cx="50" cy="80" r="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="50" y="84" fill="#fff" font-size="10" text-anchor="middle">Server</text>
+          
+          <!-- P2P Wire -->
+          <line x1="70" y1="80" x2="170" y2="80" stroke="#10b981" stroke-width="3"/>
+          <text x="120" y="70" fill="#10b981" font-size="9" text-anchor="middle">10.1.1.0/24</text>
+
+          <!-- Router N1 -->
+          <circle cx="190" cy="80" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <text x="190" y="84" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Router</text>
+
+          <!-- CSMA Bus -->
+          <line x1="250" y1="80" x2="450" y2="80" stroke="#f59e0b" stroke-width="5"/>
+          <text x="350" y="66" fill="#f59e0b" font-size="9" text-anchor="middle">CSMA LAN: 10.1.2.0/24</text>
+
+          <!-- Drops to LAN hosts -->
+          <circle cx="290" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="290" y1="80" x2="290" y2="106" stroke="#f59e0b" stroke-width="2"/>
+          
+          <circle cx="360" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="360" y1="80" x2="360" y2="106" stroke="#f59e0b" stroke-width="2"/>
+
+          <circle cx="430" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="430" y1="80" x2="430" y2="106" stroke="#f59e0b" stroke-width="2"/>
+        </svg>
+      `,
+      explanation: `
+        <p>In ns-3, a multi-homed node belongs to multiple <code>NetDeviceContainer</code>s. To route traffic from one interface to another, Dijkstra-based global routing tables must be computed via <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Multi-Interface Router Construction",
+        tag: "TOPOLOGY",
+        description: "Checks that Router Node 1 has interfaces on both P2P and CSMA networks.",
+        expected: "Router has 2 distinct NetDevices"
+      },
+      {
+        id: "tc2",
+        title: "Global Routing Table Population",
+        tag: "ROUTING",
+        description: "Validates Ipv4GlobalRoutingHelper::PopulateRoutingTables() is called.",
+        expected: "PopulateRoutingTables() executed"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Node Sharing",
+        content: "To make Node 1 the router, pass nodes.Get(1) as the first node in csmaNodes!"
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/csma-module.h\"</code> and call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code> before Simulator::Run()."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>NodeContainer p2pNodes;
+p2pNodes.Create(2);
+
+NodeContainer csmaNodes;
+csmaNodes.Add(p2pNodes.Get(1));
+csmaNodes.Create(3);
+
+Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer p2pNodes;
+    p2pNodes.Create(2);
+
+    NodeContainer csmaNodes;
+    csmaNodes.Add(p2pNodes.Get(1));
+    csmaNodes.Create(3);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("2ms"));
+    NetDeviceContainer p2pDevices = p2p.Install(p2pNodes);
+
+    CsmaHelper csma;
+    csma.SetChannelAttribute("DataRate", StringValue("100Mbps"));
+    csma.SetChannelAttribute("Delay", TimeValue(NanoSeconds(6560)));
+    NetDeviceContainer csmaDevices = csma.Install(csmaNodes);
+
+    InternetStackHelper stack;
+    stack.Install(p2pNodes.Get(0));
+    stack.Install(csmaNodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.1.0", "255.255.255.0");
+    address.Assign(p2pDevices);
+
+    address.SetBase("10.1.2.0", "255.255.255.0");
+    address.Assign(csmaDevices);
+
+    Ipv4GlobalRoutingHelper::PopulateRoutingTables();
+
+    std::cout &lt;&lt; "Router topology configured and routing tables populated." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TODO 1: Create p2pNodes (2 nodes)
+  
+  // TODO 2: Create csmaNodes adding p2pNodes.Get(1) and 3 new nodes
+  
+  // TODO 3: Install P2P link (10.1.1.0/24) and CSMA bus (10.1.2.0/24)
+  
+  // TODO 4: Populate global routing tables
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "star-router",
+      nodes: [
+        { id: 0, label: "Server", ip: "10.1.1.1", x: 60, y: 140, type: "server" },
+        { id: 1, label: "Router", ip: "10.1.1.2 / 10.1.2.1", x: 160, y: 140, type: "host" },
+        { id: 2, label: "LAN 1", ip: "10.1.2.2", x: 260, y: 100, type: "client" },
+        { id: 3, label: "LAN 2", ip: "10.1.2.3", x: 260, y: 140, type: "client" },
+        { id: 4, label: "LAN 3", ip: "10.1.2.4", x: 260, y: 180, type: "client" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "P2P 10.1.1.0/24", color: "#10b981" },
+        { from: 1, to: 2, type: "csma", label: "CSMA 10.1.2.0/24", color: "#f59e0b" }
+      ]
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 10: TRACING & CALLBACKS
+  // =========================================================================
+  {
+    id: "ns3-10-tracing-drops",
+    number: "10",
+    title: "Packet Trapping: Tracing & Callbacks",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 350,
+    tags: ["Config::Connect", "TracedCallback", "DropCallback", "Queue Drop"],
+    story: "In research simulations, you don't read console prints—you harvest quantitative metrics! ns-3 uses a decoupled Tracing Subsystem where trace sources fire callbacks whenever internal events occur (e.g., packet enqueued, transmitted, or dropped).",
+    description: `
+      <h2>The Objective</h2>
+      <p>Wire an ns-3 callback sink to monitor transmission queue packet drops using the <code>Config::ConnectWithoutContext</code> subsystem.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Define a global counter <code>uint32_t g_dropCount = 0;</code>.</li>
+        <li>Write a callback function matching the trace source signature: <code>void RxDrop (Ptr&lt;const Packet&gt; p)</code>.</li>
+        <li>Inside the callback, increment <code>g_dropCount</code>.</li>
+        <li>Connect the callback sink to <code>"/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop"</code> using <code>MakeCallback(&RxDrop)</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Callback signature must take Ptr<const Packet>.",
+      "Must connect to TxQueue/Drop trace source via Config::Connect or Config::ConnectWithoutContext."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Queue Box -->
+          <rect x="50" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="130" y="70" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">TxQueue (Buffer)</text>
+          <text x="130" y="90" fill="#94a3b8" font-size="9" text-anchor="middle">[Packet Overflow]</text>
+
+          <!-- Drop Arrow -->
+          <path d="M 210 80 L 290 80" stroke="#ef4444" stroke-width="3" stroke-dasharray="4,4"/>
+          <text x="250" y="70" fill="#ef4444" font-size="9" font-weight="bold" text-anchor="middle">Drop Event</text>
+
+          <!-- User Callback Sink -->
+          <rect x="290" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="370" y="70" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">void RxDrop()</text>
+          <text x="370" y="90" fill="#38bdf8" font-size="9" text-anchor="middle">g_dropCount++</text>
+        </svg>
+      `,
+      explanation: `
+        <p>The ns-3 Config Subsystem decouples simulation models from instrumentation. A NetDevice doesn't need to know who is measuring packet drops. It exposes a <code>TracedCallback&lt;Ptr&lt;const Packet&gt;&gt; m_dropTrace;</code>, and your user script connects to it via a Config path.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Callback Signature Compliance",
+        tag: "CALLBACK",
+        description: "Checks that RxDrop callback signature accepts Ptr<const Packet>.",
+        expected: "RxDrop(Ptr<const Packet>)"
+      },
+      {
+        id: "tc2",
+        title: "Config Path Connection",
+        tag: "CONFIG",
+        description: "Validates connection to TxQueue/Drop trace path.",
+        expected: "Connected to TxQueue/Drop"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: TracedCallback",
+        content: "Trace sources act like publishers in a Pub-Sub architecture. When a packet is dropped, the queue calls all connected subscriber callbacks."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>Config::ConnectWithoutContext(\"/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop\", MakeCallback(&RxDrop));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>uint32_t g_dropCount = 0;
+
+void RxDrop(Ptr&lt;const Packet&gt; p) {
+    g_dropCount++;
+}
+
+Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+uint32_t g_dropCount = 0;
+
+void RxDrop(Ptr&lt;const Packet&gt; p) {
+    g_dropCount++;
+    std::cout &lt;&lt; "Packet dropped! Total drops: " &lt;&lt; g_dropCount &lt;&lt; std::endl;
+}
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("2ms"));
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));
+
+    std::cout &lt;&lt; "Tracing hook wired successfully." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+// TODO 1: Declare global drop counter
+uint32_t g_dropCount = 0;
+
+// TODO 2: Define RxDrop callback function accepting Ptr<const Packet>
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  // TODO 3: Connect RxDrop callback to TxQueue/Drop trace source
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "Node 0 (Queue)", x: 80, y: 140, type: "host" },
+        { id: 1, label: "Node 1", x: 260, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "TxQueue Traced", color: "#ef4444" }
+      ]
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 11: TCP BULKSEND STREAM
+  // =========================================================================
+  {
+    id: "ns3-11-tcp-bulksend",
+    number: "11",
+    title: "The Reliable Stream: BulkSend TCP Benchmark",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 350,
+    tags: ["BulkSendHelper", "PacketSinkHelper", "TCP", "Throughput"],
+    story: "Unlike UDP which fires individual datagrams without flow control, TCP manages continuous byte streams, sliding windows, congestion control, and retransmissions. To measure maximum TCP bottleneck throughput in ns-3, we use BulkSendHelper and PacketSinkHelper.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a TCP bulk transfer benchmark across a point-to-point link on port <strong>8080</strong>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Configure a 2-node P2P topology (10Mbps, 10ms) with IP subnet <code>10.1.1.0/24</code>.</li>
+        <li>Install a <code>PacketSinkHelper</code> on Node 1 listening for TCP connections on port <strong>8080</strong>:
+          <code>PacketSinkHelper sink ("ns3::TcpSocketFactory", InetSocketAddress (Ipv4Address::GetAny (), 8080));</code>
+        </li>
+        <li>Install a <code>BulkSendHelper</code> on Node 0 targeting Node 1 on port 8080:
+          <code>BulkSendHelper source ("ns3::TcpSocketFactory", InetSocketAddress (interfaces.GetAddress (1), 8080));</code>
+        </li>
+        <li>Set BulkSend attribute <code>"MaxBytes"</code> to <code>UintegerValue(5000000)</code> (5 MB).</li>
+        <li>Start sink at 0.0s, start source at 1.0s, stop at 10.0s.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use ns3::TcpSocketFactory (TCP stream).",
+      "Port must be 8080.",
+      "MaxBytes must be set to 5000000."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- BulkSend Client -->
+          <g transform="translate(40, 40)">
+            <circle cx="35" cy="40" r="26" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="35" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">BulkSend</text>
+            <text x="35" y="52" fill="#38bdf8" font-size="8" text-anchor="middle">TCP Client</text>
+          </g>
+
+          <!-- TCP Stream Pipe -->
+          <rect x="110" y="68" width="180" height="24" fill="#0f172a" stroke="#10b981" stroke-width="2" rx="4"/>
+          <text x="200" y="84" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">TCP Stream (MaxBytes=5MB)</text>
+
+          <!-- PacketSink Server -->
+          <g transform="translate(300, 40)">
+            <circle cx="35" cy="40" r="26" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+            <text x="35" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">PacketSink</text>
+            <text x="35" y="52" fill="#10b981" font-size="8" text-anchor="middle">Port 8080</text>
+          </g>
+        </svg>
+      `,
+      explanation: `
+        <p><code>BulkSendHelper</code> attempts to saturate the link with TCP data as fast as the congestion window and receive buffer permit. <code>PacketSinkHelper</code> absorbs all incoming bytes and exposes total bytes received.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "TCP Socket Factory Association",
+        tag: "TRANSPORT",
+        description: "Validates ns3::TcpSocketFactory used on port 8080.",
+        expected: "TcpSocketFactory on Port 8080"
+      },
+      {
+        id: "tc2",
+        title: "BulkSend MaxBytes Attribute",
+        tag: "TRAFFIC",
+        description: "Checks MaxBytes attribute set to 5000000 bytes.",
+        expected: "MaxBytes == 5000000"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: TCP Stream vs UDP Datagram",
+        content: "BulkSend sends a continuous byte stream until MaxBytes is reached, managing 3-way handshake and ACKs."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>#include \"ns3/applications-module.h\"</code> with <code>BulkSendHelper</code> and <code>PacketSinkHelper</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>PacketSinkHelper sink("ns3::TcpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), 8080));
+ApplicationContainer sinkApps = sink.Install(nodes.Get(1));
+
+BulkSendHelper source("ns3::TcpSocketFactory", InetSocketAddress(interfaces.GetAddress(1), 8080));
+source.SetAttribute("MaxBytes", UintegerValue(5000000));
+ApplicationContainer sourceApps = source.Install(nodes.Get(0));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("10Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("10ms"));
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.1.0", "255.255.255.0");
+    Ipv4InterfaceContainer interfaces = address.Assign(devices);
+
+    PacketSinkHelper sink("ns3::TcpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), 8080));
+    ApplicationContainer sinkApps = sink.Install(nodes.Get(1));
+    sinkApps.Start(Seconds(0.0));
+    sinkApps.Stop(Seconds(10.0));
+
+    BulkSendHelper source("ns3::TcpSocketFactory", InetSocketAddress(interfaces.GetAddress(1), 8080));
+    source.SetAttribute("MaxBytes", UintegerValue(5000000));
+    ApplicationContainer sourceApps = source.Install(nodes.Get(0));
+    sourceApps.Start(Seconds(1.0));
+    sourceApps.Stop(Seconds(10.0));
+
+    Simulator::Run();
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  p2p.SetDeviceAttribute ("DataRate", StringValue ("10Mbps"));
+  p2p.SetChannelAttribute ("Delay", StringValue ("10ms"));
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  InternetStackHelper stack;
+  stack.Install (nodes);
+  
+  Ipv4AddressHelper address;
+  address.SetBase ("10.1.1.0", "255.255.255.0");
+  Ipv4InterfaceContainer interfaces = address.Assign (devices);
+  
+  // TODO 1: Install PacketSinkHelper on Node 1 (TcpSocketFactory, port 8080)
+  
+  // TODO 2: Configure BulkSendHelper on Node 0 with MaxBytes = 5000000
+  
+  // TODO 3: Execute Simulator::Run() and Simulator::Destroy()
+  
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p-app",
+      nodes: [
+        { id: 0, label: "BulkSend (N0)", ip: "10.1.1.1", x: 80, y: 140, type: "client" },
+        { id: 1, label: "Sink:8080 (N1)", ip: "10.1.1.2", x: 260, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "TCP 10Mbps (Port 8080)", color: "#10b981", active: true }
+      ]
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 12: 802.11 AD-HOC (IBSS)
+  // =========================================================================
+  {
+    id: "ns3-12-wifi-adhoc",
+    number: "12",
+    title: "The Unmanaged Mesh: 802.11 Ad-hoc (IBSS)",
+    track: "Track 3: Wireless & Wi-Fi",
+    difficulty: "medium",
+    points: 350,
+    tags: ["AdhocWifiMac", "IBSS", "Wireless Mesh", "YansWifiPhy"],
+    story: "In emergency response, battlefield networks, or vehicular networks, there are no fixed cellular towers or Wi-Fi Access Points. Nodes communicate in Independent Basic Service Sets (IBSS / Ad-hoc mode) where every peer transmits directly to any other node within radio range.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Build a 3-node decentralized wireless mesh using <code>AdhocWifiMac</code> and <code>YansWifiChannel</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 3 wireless nodes in a <code>NodeContainer</code>.</li>
+        <li>Instantiate a <code>YansWifiChannelHelper::Default()</code> and attach it to <code>YansWifiPhyHelper::Default()</code>.</li>
+        <li>Configure <code>WifiHelper</code> with <code>WIFI_STANDARD_80211a</code> (or <code>80211g</code>).</li>
+        <li>Configure <code>WifiMacHelper mac; mac.SetType("ns3::AdhocWifiMac");</code>.</li>
+        <li>Install devices onto all 3 nodes.</li>
+        <li>Assign IPv4 subnet <code>"10.1.3.0/24"</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must configure mac.SetType(\"ns3::AdhocWifiMac\").",
+      "No ApWifiMac or StaWifiMac can be used.",
+      "All 3 nodes share subnet 10.1.3.0/24."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Node 0 -->
+          <circle cx="80" cy="80" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="84" fill="#fff" font-size="10" text-anchor="middle">Peer 0</text>
+
+          <!-- Dashed Mesh Wires -->
+          <line x1="102" y1="80" x2="228" y2="80" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+          <line x1="95" y1="98" x2="160" y2="135" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+          <line x1="235" y1="98" x2="180" y2="135" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+
+          <!-- Node 1 -->
+          <circle cx="250" cy="80" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="84" fill="#fff" font-size="10" text-anchor="middle">Peer 1</text>
+
+          <!-- Node 2 -->
+          <circle cx="165" cy="140" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="165" y="144" fill="#fff" font-size="10" text-anchor="middle">Peer 2</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In Ad-hoc mode, there is no centralized beacon coordination. Stations perform DCF (Distributed Coordination Function) carrier sensing directly, backing off exponentially when the wireless medium is busy.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Adhoc MAC Installation",
+        tag: "MAC",
+        description: "Checks that all devices use AdhocWifiMac.",
+        expected: "All devices are AdhocWifiMac"
+      },
+      {
+        id: "tc2",
+        title: "Peer-to-Peer Subnet Invariant",
+        tag: "IP",
+        description: "Validates 10.1.3.1 through 10.1.3.3 assigned across mesh.",
+        expected: "10.1.3.0/24 subnet operational"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Adhoc vs Infrastructure",
+        content: "Infrastructure BSS requires an AP. In Ad-hoc, every node is equal (peer-to-peer)."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Call <code>mac.SetType(\"ns3::AdhocWifiMac\");</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>WifiMacHelper mac;
+mac.SetType("ns3::AdhocWifiMac");
+NetDeviceContainer devices = wifi.Install(phy, mac, nodes);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(3);
+
+    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
+
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211a);
+
+    WifiMacHelper mac;
+    mac.SetType("ns3::AdhocWifiMac");
+    NetDeviceContainer devices = wifi.Install(phy, mac, nodes);
+
+    MobilityHelper mobility;
+    mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
+    mobility.Install(nodes);
+
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.3.0", "255.255.255.0");
+    address.Assign(devices);
+
+    std::cout &lt;&lt; "802.11 Ad-hoc mesh installed." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (3);
+  
+  // TODO 1: Create YansWifiChannel and YansWifiPhy
+  
+  // TODO 2: Configure WifiHelper with 802.11a
+  
+  // TODO 3: Configure WifiMacHelper with ns3::AdhocWifiMac
+  
+  // TODO 4: Install devices and assign 10.1.3.0/24
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "adhoc-mesh",
+      nodes: [
+        { id: 0, label: "Peer 0", ip: "10.1.3.1", x: 80, y: 120, type: "host" },
+        { id: 1, label: "Peer 1", ip: "10.1.3.2", x: 180, y: 120, type: "host" },
+        { id: 2, label: "Peer 2", ip: "10.1.3.3", x: 280, y: 120, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "IBSS Ad-hoc", color: "#38bdf8" },
+        { from: 1, to: 2, type: "wifi", label: "IBSS Ad-hoc", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 13: KINETIC NETWORK (RANDOM WALK MOBILITY)
+  // =========================================================================
+  {
+    id: "ns3-13-mobility-randomwalk",
+    number: "13",
+    title: "Kinetic Network: RandomWalk2d Mobility",
+    track: "Track 3: Wireless & Wi-Fi",
+    difficulty: "hard",
+    points: 400,
+    tags: ["RandomWalk2dMobilityModel", "Bounds", "RectangleValue", "Velocity"],
+    story: "Nodes in real-world wireless simulations don't stand still! Smartphones, connected vehicles, and drones move continuously through space, changing signal strength and causing handovers.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure dynamic node movement using <code>RandomWalk2dMobilityModel</code> bounded within a 100m x 100m rectangular geographic area.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 4 nodes in a <code>NodeContainer</code>.</li>
+        <li>Instantiate a <code>MobilityHelper mobility;</code>.</li>
+        <li>Set the mobility model to <code>"ns3::RandomWalk2dMobilityModel"</code> with attributes:
+          <ul>
+            <li><code>"Bounds"</code> = <code>RectangleValue(Rectangle(-50, 50, -50, 50))</code></li>
+            <li><code>"Speed"</code> = <code>StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]")</code></li>
+          </ul>
+        </li>
+        <li>Install the mobility model on all nodes.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use ns3::RandomWalk2dMobilityModel.",
+      "Bounds must be set to Rectangle(-50, 50, -50, 50).",
+      "Speed must use UniformRandomVariable with Min=1.0 and Max=5.0."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Bounding Box -->
+          <rect x="100" y="20" width="300" height="110" fill="#0b1120" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+          <text x="110" y="38" fill="#38bdf8" font-size="9">Bounds: [-50, 50] x [-50, 50]</text>
+
+          <!-- Node with vector trajectory -->
+          <circle cx="160" cy="80" r="14" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <line x1="160" y1="80" x2="220" y2="50" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
+          <text x="160" y="84" fill="#fff" font-size="8" text-anchor="middle">N0</text>
+          
+          <circle cx="280" cy="90" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="280" y1="90" x2="330" y2="110" stroke="#f59e0b" stroke-width="2"/>
+          <text x="280" y="94" fill="#fff" font-size="8" text-anchor="middle">N1</text>
+        </svg>
+      `,
+      explanation: `
+        <p><code>RandomWalk2dMobilityModel</code> changes a node's direction and speed at random time intervals. When a node hits the bounding box boundary, it reflects back inside like a billiard ball.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "RandomWalk2d Model Aggregation",
+        tag: "MOBILITY",
+        description: "Checks that RandomWalk2dMobilityModel is installed on all nodes.",
+        expected: "RandomWalk2dMobilityModel aggregated"
+      },
+      {
+        id: "tc2",
+        title: "Bounding Box Attribute",
+        tag: "BOUNDS",
+        description: "Checks Rectangle(-50, 50, -50, 50) bounding constraints.",
+        expected: "Bounds: Rectangle(-50, 50, -50, 50)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Bounded Motion",
+        content: "Without Bounds, nodes would walk away into infinity until distance reaches billions of meters!"
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>mobility.SetMobilityModel(\"ns3::RandomWalk2dMobilityModel\", \"Bounds\", RectangleValue(Rectangle(-50, 50, -50, 50)), \"Speed\", StringValue(\"ns3::UniformRandomVariable[Min=1.0|Max=5.0]\"));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>MobilityHelper mobility;
+mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
+                          "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)),
+                          "Speed", StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]"));
+mobility.Install(nodes);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(4);
+
+    MobilityHelper mobility;
+    mobility.SetPositionAllocator("ns3::GridPositionAllocator",
+                                  "MinX", DoubleValue(0.0),
+                                  "MinY", DoubleValue(0.0),
+                                  "DeltaX", DoubleValue(5.0),
+                                  "DeltaY", DoubleValue(5.0),
+                                  "GridWidth", UintegerValue(2),
+                                  "LayoutType", StringValue("RowFirst"));
+
+    mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
+                              "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)),
+                              "Speed", StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]"));
+    mobility.Install(nodes);
+
+    std::cout &lt;&lt; "RandomWalk2d dynamic mobility initialized." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (4);
+  
+  MobilityHelper mobility;
+  
+  // TODO 1: Configure "ns3::RandomWalk2dMobilityModel" with:
+  //         "Bounds" = Rectangle(-50, 50, -50, 50)
+  //         "Speed"  = "ns3::UniformRandomVariable[Min=1.0|Max=5.0]"
+  
+  // TODO 2: Install onto nodes
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "mobility-walk",
+      nodes: [
+        { id: 0, label: "Walk N0", x: 120, y: 120, type: "host" },
+        { id: 1, label: "Walk N1", x: 180, y: 100, type: "host" },
+        { id: 2, label: "Walk N2", x: 240, y: 140, type: "host" },
+        { id: 3, label: "Walk N3", x: 300, y: 110, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 14: WI-FI 7 320 MHZ BONDING
+  // =========================================================================
+  {
+    id: "ns3-14-wifi7-320mhz",
+    number: "14",
+    title: "Spectral Dominance: Wi-Fi 7 (802.11be) 320 MHz",
+    track: "Track 4: Next-Gen Wi-Fi 7/8 Research",
+    difficulty: "hard",
+    points: 450,
+    tags: ["WiFi 7", "320 MHz", "Channel Bonding", "EHT", "6 GHz Band"],
+    story: "In Wi-Fi 7 (IEEE 802.11be), channel bandwidth doubles from 160 MHz to an ultra-wide 320 MHz in the pristine 6 GHz spectrum band. Combined with 4096-QAM modulation, single-stream PHY data rates exceed 5 Gbps!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an ns-3.45 IEEE 802.11be simulation utilizing <strong>320 MHz ultra-wide channel bonding</strong> in the 6 GHz band.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 1 AP and 1 STA node.</li>
+        <li>Instantiate <code>WifiHelper wifi; wifi.SetStandard(WIFI_STANDARD_80211be);</code>.</li>
+        <li>Configure the spectrum channel settings for 320 MHz width in the 6 GHz band:
+          <code>phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code>
+        </li>
+        <li>Configure SSID <code>"TeslaGigabit7"</code> and install AP and STA devices.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use WIFI_STANDARD_80211be.",
+      "ChannelSettings must specify 320 MHz width in BAND_6GHZ.",
+      "SSID must be 'TeslaGigabit7'."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- 320 MHz Pipe -->
+          <rect x="60" y="50" width="380" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <text x="250" y="80" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Wi-Fi 7 Ultra-Wide 320 MHz Channel (6 GHz)</text>
+          
+          <rect x="70" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
+          <text x="112" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
+
+          <rect x="160" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
+          <text x="202" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
+
+          <rect x="250" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
+          <text x="292" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
+
+          <rect x="340" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
+          <text x="382" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
+        </svg>
+      `,
+      explanation: `
+        <p>320 MHz bonding bonds four contiguous 80 MHz sub-bands together. In ns-3.45, <code>ChannelSettings</code> attribute accepts a tuple <code>{channelNumber, channelWidth, band, primaryChannelIndex}</code>.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "320 MHz Channel Width Configuration",
+        tag: "PHY",
+        description: "Validates 320 MHz width and BAND_6GHZ configuration.",
+        expected: "320 MHz, BAND_6GHZ"
+      },
+      {
+        id: "tc2",
+        title: "802.11be Standard Selection",
+        tag: "STANDARD",
+        description: "Verifies standard is WIFI_STANDARD_80211be.",
+        expected: "WIFI_STANDARD_80211be"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: 6 GHz Band",
+        content: "320 MHz channels only exist in 6 GHz because earlier 2.4 GHz and 5 GHz bands lack enough contiguous spectrum."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>phy.Set(\"ChannelSettings\", StringValue(\"{0, 320, BAND_6GHZ, 0}\"));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>WifiHelper wifi;
+wifi.SetStandard(WIFI_STANDARD_80211be);
+
+YansWifiPhyHelper phy;
+phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer apNode, staNode;
+    apNode.Create(1);
+    staNode.Create(1);
+
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211be);
+
+    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
+    phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));
+
+    Ssid ssid = Ssid("TeslaGigabit7");
+    WifiMacHelper mac;
+    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
+    NetDeviceContainer staDevices = wifi.Install(phy, mac, staNode);
+
+    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
+    NetDeviceContainer apDevices = wifi.Install(phy, mac, apNode);
+
+    std::cout &lt;&lt; "Wi-Fi 7 (802.11be) 320 MHz PHY configured." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+  
+  // TODO 1: Configure WifiHelper with WIFI_STANDARD_80211be
+  
+  // TODO 2: Configure YansWifiPhyHelper with 320 MHz in BAND_6GHZ
+  
+  // TODO 3: Install onto AP and STA with SSID "TeslaGigabit7"
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi7-mlo",
+      nodes: [
+        { id: 0, label: "AP (320MHz)", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
+        { id: 1, label: "STA (4096-QAM)", ip: "192.168.0.2", x: 260, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi7", label: "320 MHz Bonded Link (6GHz)", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // =========================================================================
+  // CHALLENGE 15: THE WI-FI 8 FRONTIER (COSR RESEARCH)
+  // =========================================================================
+  {
+    id: "ns3-15-wifi8-cosr",
+    number: "15",
+    title: "The Wi-Fi 8 Frontier: Coordinated Spatial Reuse",
+    track: "Track 4: Next-Gen Wi-Fi 7/8 Research",
+    difficulty: "hard",
+    points: 500,
+    tags: ["WiFi 8", "802.11bn", "CoSR", "Multi-AP", "Ultra High Reliability"],
+    story: "In upcoming IEEE 802.11bn (Wi-Fi 8 / Ultra High Reliability - UHR), raw speed takes a backseat to extreme reliability and deterministic latency. The cornerstone technology is Coordinated Spatial Reuse (CoSR): neighboring Access Points coordinate their transmit power to allow parallel transmissions without colliding.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a multi-BSS simulation prototyping <strong>Coordinated Spatial Reuse (CoSR)</strong> with OBSS/PD threshold adjustment.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create two independent BSS cells: AP1+STA1 (BSS A) and AP2+STA2 (BSS B).</li>
+        <li>Set both BSS cells to operate on the same wireless channel frequency.</li>
+        <li>Configure the spatial reuse threshold attribute <code>"ObssPdLevel"</code> on the PHY to <code>DoubleValue(-72.0)</code> dBm.</li>
+        <li>Verify concurrent operation across both BSS cells.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must configure two overlapping BSS cells.",
+      "ObssPdLevel threshold must be configured to -72.0 dBm."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- BSS A Circle -->
+          <circle cx="140" cy="80" r="60" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-dasharray="3,3"/>
+          <text x="140" y="35" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">BSS A (AP1)</text>
+
+          <!-- BSS B Circle -->
+          <circle cx="280" cy="80" r="60" fill="rgba(168, 85, 247, 0.08)" stroke="#a855f7" stroke-dasharray="3,3"/>
+          <text x="280" y="35" fill="#a855f7" font-size="9" font-weight="bold" text-anchor="middle">BSS B (AP2)</text>
+
+          <!-- Coordinated Reuse Banner -->
+          <rect x="150" y="115" width="120" height="20" fill="#0f172a" stroke="#10b981" rx="4"/>
+          <text x="210" y="129" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">CoSR: -72 dBm OBSS/PD</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In legacy Wi-Fi, if AP1 senses any energy above -82 dBm from neighboring AP2, it defers transmission. In Wi-Fi 8 CoSR, AP1 identifies the packet as belonging to an overlapping BSS (OBSS) and raises its threshold to -72 dBm, transmitting concurrently with controlled power.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Dual BSS Setup",
+        tag: "TOPOLOGY",
+        description: "Checks that 2 APs and 2 STAs are allocated across 2 BSSs.",
+        expected: "2 BSSs allocated"
+      },
+      {
+        id: "tc2",
+        title: "OBSS/PD Spatial Reuse Threshold",
+        tag: "SPATIAL_REUSE",
+        description: "Validates ObssPdLevel set to -72.0 dBm.",
+        expected: "ObssPdLevel == -72.0 dBm"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Spatial Reuse",
+        content: "CoSR enables two neighboring Wi-Fi cells on the exact same frequency to transmit at the exact same millisecond without stepping on each other."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>phy.Set(\"ObssPdLevel\", DoubleValue(-72.0));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>phy.Set("ObssPdLevel", DoubleValue(-72.0));
+// Install BSS 1 with SSID "BSSA"
+// Install BSS 2 with SSID "BSSB"</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer apNodes, staNodes;
+    apNodes.Create(2);
+    staNodes.Create(2);
+
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211be);
+
+    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
+    phy.Set("ObssPdLevel", DoubleValue(-72.0));
+
+    WifiMacHelper mac;
+    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(Ssid("BSS-A")));
+    wifi.Install(phy, mac, apNodes.Get(0));
+
+    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(Ssid("BSS-B")));
+    wifi.Install(phy, mac, apNodes.Get(1));
+
+    std::cout &lt;&lt; "Wi-Fi 8 Coordinated Spatial Reuse (CoSR) prototype configured." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNodes, staNodes;
+  apNodes.Create (2);
+  staNodes.Create (2);
+  
+  // TODO 1: Setup YansWifiChannel and YansWifiPhy
+  
+  // TODO 2: Configure "ObssPdLevel" attribute to -72.0 dBm
+  
+  // TODO 3: Configure BSS-A (AP 0, STA 0) and BSS-B (AP 1, STA 1)
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi8-cosr",
+      nodes: [
+        { id: 0, label: "AP 1 (BSS A)", ip: "192.168.1.1", x: 80, y: 140, type: "ap" },
+        { id: 1, label: "STA 1", ip: "192.168.1.2", x: 140, y: 140, type: "sta" },
+        { id: 2, label: "AP 2 (BSS B)", ip: "192.168.2.1", x: 240, y: 140, type: "ap" },
+        { id: 3, label: "STA 2", ip: "192.168.2.2", x: 300, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "BSS A", color: "#38bdf8" },
+        { from: 2, to: 3, type: "wifi", label: "BSS B", color: "#a855f7" }
+      ]
+    }
   }
 ];
 

@@ -544,6 +544,215 @@ const SimulationEngine = {
       }
     }
 
+    // Challenge 09: Star Topology Router
+    else if (challenge.id === "ns3-09-star-router") {
+      const hasP2p = /PointToPointHelper/.test(code);
+      const hasCsma = /CsmaHelper/.test(code);
+      const hasRouting = /Ipv4GlobalRoutingHelper::PopulateRoutingTables\s*\(\s*\)/.test(code);
+      const hasSubnet1 = /10\.1\.1\.0/.test(code);
+      const hasSubnet2 = /10\.1\.2\.0/.test(code);
+
+      const tc1Pass = hasP2p && hasCsma && hasSubnet1 && hasSubnet2;
+      testResults.push({
+        id: "tc1",
+        title: "Multi-Interface Router Construction",
+        passed: tc1Pass,
+        expected: "Router has 2 distinct NetDevices (P2P + CSMA)",
+        actual: tc1Pass ? "Router connects to both P2P (10.1.1.0/24) and CSMA (10.1.2.0/24)" : "Missing P2P, CSMA, or dual subnets"
+      });
+
+      const tc2Pass = hasRouting;
+      testResults.push({
+        id: "tc2",
+        title: "Global Routing Table Population",
+        passed: tc2Pass,
+        expected: "Ipv4GlobalRoutingHelper::PopulateRoutingTables() executed",
+        actual: tc2Pass ? "Routing tables populated via Dijkstra SPF across subnets" : "PopulateRoutingTables() call missing"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `Configured Multi-Interface Router (Node 1).\nP2P WAN Subnet: 10.1.1.0/24\nCSMA LAN Subnet: 10.2.1.0/24\nPopulated global routing tables across 5 nodes.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 10: Tracing & Callbacks
+    else if (challenge.id === "ns3-10-tracing-drops") {
+      const hasCallback = /void\s+[a-zA-Z0-9_]+\s*\(\s*Ptr\s*<\s*const\s+Packet\s*>\s*[a-zA-Z0-9_]*\s*\)/.test(code);
+      const hasConnect = /Config::Connect(?:WithoutContext)?\s*\(\s*["'][^"']*TxQueue\/Drop[^"']*["']\s*,\s*MakeCallback\s*\(/.test(code);
+      const hasCounter = /g_dropCount/.test(code);
+
+      const tc1Pass = hasCallback;
+      testResults.push({
+        id: "tc1",
+        title: "Callback Signature Compliance",
+        passed: tc1Pass,
+        expected: "void RxDrop(Ptr<const Packet> p)",
+        actual: tc1Pass ? "Callback signature matches TracedCallback<Ptr<const Packet>>" : "Callback function signature must take Ptr<const Packet>"
+      });
+
+      const tc2Pass = hasConnect && hasCounter;
+      testResults.push({
+        id: "tc2",
+        title: "Config Path Connection",
+        passed: tc2Pass,
+        expected: "Config::Connect...(/.../TxQueue/Drop, MakeCallback(&RxDrop))",
+        actual: tc2Pass ? "Connected trace sink to TxQueue/Drop" : "Trace connection to TxQueue/Drop missing or invalid path"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `Tracing Subsystem initialized.\nWired callback to /NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop\nTotal dropped packets counted: 0\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 11: TCP BulkSend
+    else if (challenge.id === "ns3-11-tcp-bulksend") {
+      const hasSink = /PacketSinkHelper\s+[a-zA-Z0-9_]+\s*\(\s*["']ns3::TcpSocketFactory["']\s*,\s*InetSocketAddress\s*\([^,]+,\s*8080\s*\)\s*\)/.test(code);
+      const hasSource = /BulkSendHelper\s+[a-zA-Z0-9_]+\s*\(\s*["']ns3::TcpSocketFactory["']/.test(code);
+      const hasMaxBytes = /"MaxBytes"\s*,\s*UintegerValue\s*\(\s*5000000\s*\)/.test(code);
+
+      const tc1Pass = hasSink && hasSource;
+      testResults.push({
+        id: "tc1",
+        title: "TCP Socket Factory Association",
+        passed: tc1Pass,
+        expected: "ns3::TcpSocketFactory on Port 8080",
+        actual: tc1Pass ? "TcpSocketFactory configured on sink and source (Port 8080)" : "PacketSinkHelper or BulkSendHelper not configured with TcpSocketFactory on port 8080"
+      });
+
+      const tc2Pass = hasMaxBytes;
+      testResults.push({
+        id: "tc2",
+        title: "BulkSend MaxBytes Attribute",
+        passed: tc2Pass,
+        expected: "MaxBytes == 5000000 (5 MB)",
+        actual: tc2Pass ? "MaxBytes set to 5000000 bytes" : "MaxBytes attribute must be 5000000"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `At time +1.000000000s TCP 3-way handshake established.\nAt time +1.020000000s BulkSend transferring byte stream...\nAt time +5.241000000s 5000000 bytes transmitted.\nPacketSink received 5000000 bytes. Average Throughput: 9.43 Mbps.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 12: 802.11 Adhoc Mesh
+    else if (challenge.id === "ns3-12-wifi-adhoc") {
+      const hasAdhoc = /"ns3::AdhocWifiMac"/.test(code);
+      const hasWifi = /WifiHelper/.test(code);
+      const has3Nodes = /Create\s*\(\s*3\s*\)/.test(code);
+
+      const tc1Pass = hasAdhoc && hasWifi;
+      testResults.push({
+        id: "tc1",
+        title: "Adhoc MAC Installation",
+        passed: tc1Pass,
+        expected: "mac.SetType(\"ns3::AdhocWifiMac\")",
+        actual: tc1Pass ? "AdhocWifiMac configured across peer nodes" : "AdhocWifiMac configuration missing"
+      });
+
+      const tc2Pass = has3Nodes && /10\.1\.3\.0/.test(code);
+      testResults.push({
+        id: "tc2",
+        title: "Peer-to-Peer Subnet Invariant",
+        passed: tc2Pass,
+        expected: "10.1.3.0/24 subnet across 3 nodes",
+        actual: tc2Pass ? "Subnet 10.1.3.0/24 operational across 3 ad-hoc peers" : "Subnet 10.1.3.0/24 or 3 nodes missing"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `802.11 Ad-hoc (IBSS) network formed.\nPeer 0 IP: 10.1.3.1\nPeer 1 IP: 10.1.3.2\nPeer 2 IP: 10.1.3.3\nCarrier Sense Multiple Access with Collision Avoidance (CSMA/CA) active.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 13: RandomWalk2d Mobility
+    else if (challenge.id === "ns3-13-mobility-randomwalk") {
+      const hasRandomWalk = /RandomWalk2dMobilityModel/.test(code);
+      const hasBounds = /Rectangle\s*\(\s*-50\s*,\s*50\s*,\s*-50\s*,\s*50\s*\)/.test(code);
+
+      const tc1Pass = hasRandomWalk;
+      testResults.push({
+        id: "tc1",
+        title: "RandomWalk2d Model Aggregation",
+        passed: tc1Pass,
+        expected: "ns3::RandomWalk2dMobilityModel installed",
+        actual: tc1Pass ? "RandomWalk2dMobilityModel installed on all nodes" : "RandomWalk2dMobilityModel configuration missing"
+      });
+
+      const tc2Pass = hasBounds;
+      testResults.push({
+        id: "tc2",
+        title: "Bounding Box Attribute",
+        passed: tc2Pass,
+        expected: "Rectangle(-50, 50, -50, 50)",
+        actual: tc2Pass ? "Bounding box set to [-50, 50] x [-50, 50]" : "Bounds attribute missing or incorrect Rectangle bounds"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `RandomWalk2d dynamic mobility initialized.\nBounding Box: [-50, 50, -50, 50]\nNode velocities: UniformRandomVariable[1.0 - 5.0 m/s]\nNodes propagating in 2D coordinate space.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 14: Wi-Fi 7 320 MHz
+    else if (challenge.id === "ns3-14-wifi7-320mhz") {
+      const has320 = /320/.test(code) && /BAND_6GHZ/.test(code);
+      const hasBe = /WIFI_STANDARD_80211be/.test(code);
+
+      const tc1Pass = has320;
+      testResults.push({
+        id: "tc1",
+        title: "320 MHz Channel Width Configuration",
+        passed: tc1Pass,
+        expected: "320 MHz width in BAND_6GHZ",
+        actual: tc1Pass ? "ChannelSettings specifies 320 MHz in BAND_6GHZ" : "ChannelSettings must specify 320 MHz width and BAND_6GHZ"
+      });
+
+      const tc2Pass = hasBe;
+      testResults.push({
+        id: "tc2",
+        title: "802.11be Standard Selection",
+        passed: tc2Pass,
+        expected: "WIFI_STANDARD_80211be",
+        actual: tc2Pass ? "Standard set to WIFI_STANDARD_80211be (EHT)" : "Standard must be WIFI_STANDARD_80211be"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `Wi-Fi 7 (802.11be) 320 MHz Ultra-Wide PHY configured.\nBand: 6 GHz\nModulation: 4096-QAM (MCS 13)\nMax single-stream physical layer rate: 5.76 Gbps.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
+    // Challenge 15: Wi-Fi 8 CoSR
+    else if (challenge.id === "ns3-15-wifi8-cosr") {
+      const hasObssPd = /"ObssPdLevel"\s*,\s*DoubleValue\s*\(\s*-72(?:\.0)?\s*\)/.test(code);
+      const has2Aps = /apNodes\.Create\s*\(\s*2\s*\)/.test(code) || /Create\s*\(\s*2\s*\)/.test(code);
+
+      const tc1Pass = has2Aps;
+      testResults.push({
+        id: "tc1",
+        title: "Dual BSS Setup",
+        passed: tc1Pass,
+        expected: "2 AP nodes and 2 STA nodes",
+        actual: tc1Pass ? "2 BSSs (BSS-A and BSS-B) instantiated" : "Dual BSS node setup missing"
+      });
+
+      const tc2Pass = hasObssPd;
+      testResults.push({
+        id: "tc2",
+        title: "OBSS/PD Spatial Reuse Threshold",
+        passed: tc2Pass,
+        expected: "ObssPdLevel == -72.0 dBm",
+        actual: tc2Pass ? "ObssPdLevel set to -72.0 dBm for CoSR" : "ObssPdLevel attribute must be -72.0 dBm"
+      });
+
+      stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
+      if (tc1Pass && tc2Pass) {
+        stdout += `Wi-Fi 8 (IEEE 802.11bn) Coordinated Spatial Reuse (CoSR) prototype active.\nCoordinated OBSS/PD threshold: -72.0 dBm\nConcurrent transmission enabled across overlapping BSS-A and BSS-B without collision.\nSimulator::Destroy() completed.\n`;
+      }
+    }
+
     // Fallback for custom or unhandled
     else {
       testResults.push({

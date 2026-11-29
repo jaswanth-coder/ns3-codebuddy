@@ -35,6 +35,13 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 | **06** | **Space & Motion** | `MobilityHelper`, `ConstantPositionMobilityModel`, 2D Coordinates | Medium | 350 XP |
 | **07** | **The Unwired Frontier** | 802.11 Infrastructure BSS, `ApWifiMac`, `StaWifiMac`, SSID | Hard | 400 XP |
 | **08** | **Next-Gen Wireless** | Wi-Fi 7 (802.11be), Multi-Link Operation (MLO), EHT PHY | Hard | 500 XP |
+| **09** | **Bridging Worlds** | Multi-Interface Star Topology Router, `Ipv4GlobalRoutingHelper` | Medium | 300 XP |
+| **10** | **Packet Trapping** | Tracing & Callbacks Subsystem, `Config::Connect`, Queue Drops | Medium | 350 XP |
+| **11** | **The Reliable Stream** | `BulkSendHelper`, `PacketSinkHelper`, TCP Stream Benchmark | Medium | 350 XP |
+| **12** | **The Unmanaged Mesh** | 802.11 Ad-hoc (IBSS), `AdhocWifiMac`, Peer-to-Peer Wireless | Medium | 350 XP |
+| **13** | **Kinetic Network** | `RandomWalk2dMobilityModel`, Velocity, Bounds Rectangle | Hard | 400 XP |
+| **14** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
+| **15** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR | Hard | 500 XP |
 
 ---
 
