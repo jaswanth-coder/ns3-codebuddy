@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ns-3 CodeBuddy | Interactive LeetCode-Style Network Simulator</title>
+  <meta name="description" content="Free, interactive, browser-based coding sandbox and LeetCode-style challenges for learning ns-3 network simulation from scratch.">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- CodeMirror for C++ in-browser code editor -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-dark">
+  <!-- Top Global Navigation Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-network-wired"></i>
+          <span class="pulse-dot"></span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ns-3 <span class="brand-accent">CodeBuddy</span></span>
+          <span class="brand-badge">v3.45 Academy</span>
+        </div>
+      </div>
+      
+      <!-- Problem Dropdown & Navigation -->
+      <div class="problem-navigator">
+        <button id="prev-problem-btn" class="nav-icon-btn" title="Previous Challenge (Ctrl+[)"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="problem-selector-wrapper">
+          <button id="problem-menu-btn" class="problem-menu-trigger">
+            <span class="problem-number" id="current-problem-num">01</span>
+            <span class="problem-title-text" id="current-problem-title">The Genesis: NodeContainer & Basics</span>
+            <i class="fa-solid fa-chevron-down caret-icon"></i>
+          </button>
+          
+          <!-- Dropdown Menu of all Challenges -->
+          <div id="problem-dropdown" class="problem-dropdown hidden">
+            <div class="dropdown-header">
+              <span>Select Curriculum Challenge</span>
+              <span class="dropdown-subtitle">Zero-to-Hero ns-3 Learning Path</span>
+            </div>
+            <div class="challenge-list" id="challenge-list-container">
+              <!-- Dynamically populated by app.js -->
+            </div>
+          </div>
+        </div>
+        <button id="next-problem-btn" class="nav-icon-btn" title="Next Challenge (Ctrl+])"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Center Status / Mode Switch -->
+    <div class="header-center">
+      <div class="engine-mode-pill" id="engine-mode-pill">
+        <div class="engine-status active-browser" id="engine-status-indicator">
+          <i class="fa-solid fa-bolt"></i>
+          <span id="engine-label">In-Browser Sim Engine</span>
+        </div>
+        <button id="engine-toggle-btn" class="engine-toggle" title="Switch between In-Browser Emulation and Local ns-3 Core">
+          <i class="fa-solid fa-sliders"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="header-right">
+      <button id="run-btn" class="btn btn-secondary action-btn" title="Run and check test cases (Ctrl+Enter)">
+        <i class="fa-solid fa-play"></i>
+        <span>Run Tests</span>
+      </button>
+      <button id="submit-btn" class="btn btn-primary action-btn" title="Submit full solution">
+        <i class="fa-solid fa-check-double"></i>
+        <span>Submit</span>
+      </button>
+      <div class="divider"></div>
+      <a href="https://github.com/jaswanth-coder/ns3-codebuddy" target="_blank" class="nav-icon-link" title="GitHub Repository">
+        <i class="fa-brands fa-github"></i>
+      </a>
+      <a href="https://jaswanth-coder.github.io/TeslaNetSim/" target="_blank" class="nav-icon-link" title="Deep ns-3.45 Knowledge Base">
+        <i class="fa-solid fa-book-open"></i>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main 3-Pane App Workspace -->
+  <main class="app-workspace">
+    <!-- Left Pane: Problem Spec, Concept Diagrams, Hints, and Test Invariants -->
+    <section class="pane pane-left" id="pane-problem">
+      <div class="pane-tabs">
+        <button class="pane-tab active" data-tab="tab-description">
+          <i class="fa-solid fa-file-lines"></i> Description
+        </button>
+        <button class="pane-tab" data-tab="tab-concept">
+          <i class="fa-solid fa-diagram-project"></i> Mental Model
+        </button>
+        <button class="pane-tab" data-tab="tab-tests">
+          <i class="fa-solid fa-vial-circle-check"></i> Test Cases <span class="badge" id="test-count-badge">3</span>
+        </button>
+        <button class="pane-tab" data-tab="tab-hints">
+          <i class="fa-regular fa-lightbulb"></i> Buddy Hints <span class="badge hint-badge" id="hint-count-badge">4</span>
+        </button>
+      </div>
+
+      <div class="pane-content custom-scrollbar">
+        <!-- Tab 1: Description -->
+        <div class="tab-pane active" id="tab-description">
+          <div class="problem-meta">
+            <span class="difficulty-tag easy" id="meta-difficulty">Easy</span>
+            <span class="track-tag" id="meta-track"><i class="fa-solid fa-layer-group"></i> Track 1: Foundations</span>
+            <span class="points-tag"><i class="fa-solid fa-award"></i> <span id="meta-points">100 XP</span></span>
+          </div>
+
+          <h1 class="problem-heading" id="problem-title">The Genesis: NodeContainer & Basics</h1>
+          
+          <div class="problem-story-box">
+            <div class="story-icon"><i class="fa-solid fa-rocket"></i></div>
+            <div class="story-body" id="problem-story">
+              Every network begins with hardware endpoints. In ns-3, nodes are empty computational hosts waiting to receive network interface cards, protocols, and applications.
+            </div>
+          </div>
+
+          <div class="markdown-body" id="problem-instructions">
+            <!-- Dynamic Markdown / HTML Content -->
+          </div>
+
+          <div class="constraints-section">
+            <h3 class="section-title"><i class="fa-solid fa-shield-halved"></i> Constraints & Invariants</h3>
+            <ul class="constraints-list" id="problem-constraints">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 2: Mental Model & Architecture -->
+        <div class="tab-pane" id="tab-concept">
+          <div class="concept-header">
+            <h3><i class="fa-solid fa-brain"></i> Conceptual Mental Model</h3>
+            <p>How ns-3 thinks about this abstraction:</p>
+          </div>
+          <div class="concept-diagram-container" id="concept-diagram">
+            <!-- SVG / Visual Architecture -->
+          </div>
+          <div class="concept-explanation" id="concept-text">
+            <!-- Deep dive conceptual explanation -->
+          </div>
+        </div>
+
+        <!-- Tab 3: Test Cases Spec -->
+        <div class="tab-pane" id="tab-tests">
+          <div class="test-cases-header">
+            <h3><i class="fa-solid fa-list-check"></i> Verification Test Suites</h3>
+            <p>Your code must satisfy all invariant assertions below:</p>
+          </div>
+          <div class="test-suite-list" id="test-suites-container">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Tab 4: Buddy AI Hints -->
+        <div class="tab-pane" id="tab-hints">
+          <div class="hints-header">
+            <div class="buddy-avatar">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h3>Coding Buddy Guided Assistance</h3>
+              <p>Stuck? Unlock hints step-by-step without spoiling the challenge!</p>
+            </div>
+          </div>
+          <div class="hints-accordion" id="hints-container">
+            <!-- Populated dynamically: Tier 1 to 4 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resizer Divider 1 -->
+    <div class="resizer resizer-horizontal" id="resizer-1"></div>
+
+    <!-- Center Pane: Monaco/CodeMirror C++ Editor -->
+    <section class="pane pane-center" id="pane-editor">
+      <div class="editor-header">
+        <div class="editor-tabs">
+          <div class="editor-tab active">
+            <i class="fa-solid fa-code"></i>
+            <span>scratch/solution.cc</span>
+            <span class="file-badge">C++20</span>
+          </div>
+        </div>
+        <div class="editor-tools">
+          <button id="reset-code-btn" class="tool-btn" title="Reset to boilerplate starter code">
+            <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+          </button>
+          <button id="format-code-btn" class="tool-btn" title="Auto-format code indentation">
+            <i class="fa-solid fa-align-left"></i> Format
+          </button>
+          <button id="copy-code-btn" class="tool-btn" title="Copy code to clipboard">
+            <i class="fa-regular fa-copy"></i> Copy
+          </button>
+        </div>
+      </div>
+
+      <!-- CodeMirror mounting target -->
+      <div class="editor-body" id="editor-container">
+        <textarea id="code-editor" style="display: none;"></textarea>
+      </div>
+
+      <!-- Editor Status Bar -->
+      <div class="editor-footer">
+        <div class="footer-left">
+          <span class="editor-status-item"><i class="fa-solid fa-check"></i> Ready</span>
+          <span class="editor-status-item" id="cursor-pos">Ln 1, Col 1</span>
+        </div>
+        <div class="footer-right">
+          <span class="editor-status-item">ns-3.45 Core API</span>
+          <span class="editor-status-item">UTF-8</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resizer Divider 2 -->
+    <div class="resizer resizer-horizontal" id="resizer-2"></div>
+
+    <!-- Right Pane: Interactive Topology Canvas, Buddy Feedback & Console -->
+    <section class="pane pane-right" id="pane-results">
+      <div class="pane-tabs">
+        <button class="pane-tab active" data-tab="tab-topology">
+          <i class="fa-solid fa-circle-nodes"></i> Live Topology
+        </button>
+        <button class="pane-tab" data-tab="tab-test-results">
+          <i class="fa-solid fa-square-poll-vertical"></i> Test Results <span class="badge" id="test-results-badge">-</span>
+        </button>
+        <button class="pane-tab" data-tab="tab-buddy-terminal">
+          <i class="fa-solid fa-terminal"></i> Buddy Console
+        </button>
+        <button class="pane-tab" data-tab="tab-traces">
+          <i class="fa-solid fa-chart-line"></i> PCAP & NetAnim
+        </button>
+      </div>
+
+      <div class="pane-content custom-scrollbar">
+        <!-- Tab 1: Live Interactive Topology -->
+        <div class="tab-pane active" id="tab-topology">
+          <div class="topology-controls">
+            <span class="topology-label"><i class="fa-solid fa-eye"></i> Real-Time Topology Canvas</span>
+            <div class="topo-btn-group">
+              <button id="topo-zoom-in" class="topo-btn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+              <button id="topo-zoom-out" class="topo-btn" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+              <button id="topo-reset" class="topo-btn" title="Reset View"><i class="fa-solid fa-expand"></i></button>
+              <button id="topo-animate-btn" class="topo-btn active" title="Toggle Packet Animation"><i class="fa-solid fa-play"></i></button>
+            </div>
+          </div>
+          
+          <div class="topology-viewport" id="topology-viewport">
+            <!-- Dynamic SVG Topology rendered here -->
+            <svg id="topology-svg" width="100%" height="100%"></svg>
+            <div id="topo-empty-state" class="topo-empty">
+              <i class="fa-solid fa-circle-nodes"></i>
+              <p>Run your code to synthesize and animate the network topology.</p>
+            </div>
+          </div>
+
+          <div class="topology-legend" id="topology-legend">
+            <div class="legend-item"><span class="legend-color node-color"></span> Node</div>
+            <div class="legend-item"><span class="legend-color p2p-color"></span> P2P Link</div>
+            <div class="legend-item"><span class="legend-color csma-color"></span> CSMA Bus</div>
+            <div class="legend-item"><span class="legend-color wifi-color"></span> Wi-Fi BSS</div>
+            <div class="legend-item"><span class="legend-color packet-color"></span> In-Flight Packet</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Test Results -->
+        <div class="tab-pane" id="tab-test-results">
+          <div class="test-results-container" id="test-results-container">
+            <div class="test-empty-state">
+              <i class="fa-solid fa-flask-vial"></i>
+              <p>Click <strong>Run Tests</strong> (Ctrl+Enter) to evaluate your ns-3 solution against the test harness.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Buddy Console & Diagnostic Coach -->
+        <div class="tab-pane" id="tab-buddy-terminal">
+          <!-- Coding Buddy AI Coach Advice Card -->
+          <div class="buddy-coach-card" id="buddy-coach-card">
+            <div class="coach-avatar">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div class="coach-content">
+              <div class="coach-title" id="buddy-title">Hello, Network Engineer!</div>
+              <div class="coach-message" id="buddy-message">
+                I'm your ns-3 Coding Buddy. As you write C++ code, I'll watch for common beginner syntax traps, missing header files, and architectural mismatches to help you solve each challenge smoothly.
+              </div>
+            </div>
+          </div>
+
+          <!-- Console Output -->
+          <div class="terminal-container">
+            <div class="terminal-bar">
+              <span><i class="fa-solid fa-terminal"></i> Simulation Stdout / Trace Output</span>
+              <button id="clear-term-btn" class="term-btn" title="Clear Console"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+            <pre class="terminal-body" id="terminal-output"><code>ns-3.45 Simulation Terminal Initialized.
+Target Environment: C++20 | ns-3 Discrete-Event Engine
+Awaiting simulation run...</code></pre>
+          </div>
+        </div>
+
+        <!-- Tab 4: PCAP & NetAnim XML Trace Inspector -->
+        <div class="tab-pane" id="tab-traces">
+          <div class="traces-header">
+            <h3><i class="fa-solid fa-file-code"></i> Generated Simulation Traces</h3>
+            <p>Inspect ASCII and NetAnim XML traces produced during execution:</p>
+          </div>
+          <div class="trace-tabs">
+            <button class="trace-subtab active" data-trace="netanim">NetAnim (animation.xml)</button>
+            <button class="trace-subtab" data-trace="ascii">ASCII Trace (.tr)</button>
+            <button class="trace-subtab" data-trace="pcap">PCAP Packet Capture</button>
+          </div>
+          <pre class="trace-content custom-scrollbar" id="trace-display"><code>&lt;!-- NetAnim XML trace will appear here after running your simulation --&gt;</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Local Engine Modal Dialog -->
+  <div id="local-engine-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-server"></i> Connect Local ns-3 Core</h3>
+        <button id="close-modal-btn" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p>By default, ns-3 CodeBuddy runs an <strong>In-Browser Simulation Engine</strong> so anyone can learn without installing ns-3.</p>
+        <p>If you have ns-3 installed locally on your machine, you can run the zero-dependency Python bridge to compile and run your code with real <code>./ns3 run</code>!</p>
+        
+        <div class="code-box">
+          <code>python3 runner.py</code>
+        </div>
+        
+        <div class="connection-status-box" id="bridge-status-box">
+          <span class="status-indicator-dot disconnected" id="bridge-dot"></span>
+          <span id="bridge-status-text">Disconnected (Local bridge not detected on port 8080)</span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="check-bridge-btn" class="btn btn-secondary"><i class="fa-solid fa-arrows-rotate"></i> Test Connection</button>
+          <button id="use-browser-btn" class="btn btn-primary">Use In-Browser Engine</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <!-- CodeMirror Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+  
+  <!-- App Logic & Engine -->
+  <script src="js/challenges.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/buddy.js"></script>
+  <script src="js/topology.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
