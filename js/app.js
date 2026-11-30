@@ -135,6 +135,14 @@ document.addEventListener("DOMContentLoaded", () => {
       "Ctrl-Enter": () => handleRunTests(),
       "Cmd-Enter": () => handleRunTests()
     });
+
+    // Ensure CodeMirror recalculates dimensions on window resize and initial mount
+    window.addEventListener("resize", () => {
+      if (state.editor) state.editor.refresh();
+    });
+    setTimeout(() => {
+      if (state.editor) state.editor.refresh();
+    }, 50);
   }
 
   // 2. View Toggle: Home Dashboard vs Workspace
@@ -347,6 +355,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const savedDraft = localStorage.getItem(`ns3_code_${ch.id}`);
     if (state.editor) {
       state.editor.setValue(savedDraft || ch.starterCode);
+      state.editor.refresh();
+      setTimeout(() => {
+        if (state.editor) state.editor.refresh();
+      }, 30);
     }
 
     // Render Topology
@@ -521,6 +533,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const containerTop = elements.paneRightSplit.getBoundingClientRect().top;
         const editorHeight = Math.max(160, Math.min(elements.paneRightSplit.clientHeight - 140, e.clientY - containerTop));
         elements.editorSection.style.height = `${editorHeight}px`;
+        if (state.editor) state.editor.refresh();
       }
     });
 
