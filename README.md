@@ -23,25 +23,74 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 
 ---
 
-## 🧭 Zero-to-Hero Curriculum Path
+## 🧭 Zero-to-Hero Curriculum Path (29 Interactive Challenges)
 
-| # | Challenge Name | Concept | Difficulty | XP |
+### 🟢 Track 1: Foundations & Core Architecture (Guided Typing & Muscle Memory)
+*Beginners type core ns-3 API calls line-by-line with guided typing markers (`// TYPE: ...`) to cement syntax and conventions.*
+
+| # | Challenge Name | Concept & Focus | Difficulty | XP |
 |---|---|---|---|---|
-| **01** | **The Genesis** | `NodeContainer`, Node IDs, Discrete-Event Basics | Easy | 100 XP |
-| **02** | **The Digital Wire** | `PointToPointHelper`, `DataRate`, `Delay` (5Mbps, 2ms) | Easy | 150 XP |
-| **03** | **Digital Identity** | `InternetStackHelper`, `Ipv4AddressHelper` (10.1.1.0/24) | Easy | 200 XP |
-| **04** | **Hello World Echo** | `UdpEchoServerHelper`, `UdpEchoClientHelper`, `Simulator::Run()` | Medium | 250 XP |
-| **05** | **The Shared Bus** | `CsmaHelper`, Broadcast Domains, 100Mbps Bus | Medium | 300 XP |
-| **06** | **Space & Motion** | `MobilityHelper`, `ConstantPositionMobilityModel`, 2D Coordinates | Medium | 350 XP |
-| **07** | **The Unwired Frontier** | 802.11 Infrastructure BSS, `ApWifiMac`, `StaWifiMac`, SSID | Hard | 400 XP |
-| **08** | **Next-Gen Wireless** | Wi-Fi 7 (802.11be), Multi-Link Operation (MLO), EHT PHY | Hard | 500 XP |
-| **09** | **Bridging Worlds** | Multi-Interface Star Topology Router, `Ipv4GlobalRoutingHelper` | Medium | 300 XP |
-| **10** | **Packet Trapping** | Tracing & Callbacks Subsystem, `Config::Connect`, Queue Drops | Medium | 350 XP |
-| **11** | **The Reliable Stream** | `BulkSendHelper`, `PacketSinkHelper`, TCP Stream Benchmark | Medium | 350 XP |
-| **12** | **The Unmanaged Mesh** | 802.11 Ad-hoc (IBSS), `AdhocWifiMac`, Peer-to-Peer Wireless | Medium | 350 XP |
-| **13** | **Kinetic Network** | `RandomWalk2dMobilityModel`, Velocity, Bounds Rectangle | Hard | 400 XP |
-| **14** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
-| **15** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR | Hard | 500 XP |
+| **01** | **The Genesis** | `NodeContainer::Create(2)`, Node IDs, Simulation Basics | Easy | 100 XP |
+| **02** | **Slicing & Merging** | `NodeContainer::Get()`, `Add()`, Sub-topologies | Easy | 120 XP |
+| **03** | **Command-Line Arguments** | `CommandLine::AddValue()`, `Parse(argc, argv)` | Easy | 130 XP |
+| **04** | **Logging & Diagnostics** | `LogComponentEnable()`, `LOG_LEVEL_INFO`, `NS_LOG_INFO` | Easy | 140 XP |
+| **05** | **The Digital Wire** | `PointToPointHelper`, `SetDeviceAttribute("DataRate")`, `SetChannelAttribute("Delay")` | Easy | 150 XP |
+| **06** | **MTU Configuration** | `PointToPointNetDevice`, `SetMtu(1400)` custom MTU | Easy | 160 XP |
+| **07** | **Digital Identity** | `InternetStackHelper`, `Ipv4AddressHelper::SetBase("10.1.1.0", "255.255.255.0")` | Easy | 180 XP |
+| **08** | **Hello World Echo** | `UdpEchoServerHelper(9)`, `UdpEchoClientHelper`, `SetAttribute`, `Simulator::Run()` | Easy | 200 XP |
+
+---
+
+### 🟡 Track 2: LAN, Switching & Routing
+*Explore shared media CSMA, ping connectivity, star networks, static vs dynamic routing, and Ethernet switches.*
+
+| # | Challenge Name | Concept & Focus | Difficulty | XP |
+|---|---|---|---|---|
+| **09** | **The Shared Bus** | `CsmaHelper`, Broadcast Domains, 100Mbps Bus, Collision Model | Medium | 220 XP |
+| **10** | **V4Ping Connectivity** | `V4PingHelper`, ICMP Echo Request/Reply diagnostics | Medium | 240 XP |
+| **11** | **Bridging Worlds** | Multi-Interface Star Topology Router, `Ipv4GlobalRoutingHelper::PopulateRoutingTables()` | Medium | 260 XP |
+| **12** | **Static Route Crafting** | `Ipv4StaticRoutingHelper`, Manual Next-Hop Gateway Route Injection | Medium | 280 XP |
+| **13** | **Dynamic RIP Routing** | `RipHelper`, Distance-Vector routing protocol exchange | Medium | 300 XP |
+| **14** | **Ethernet Switching** | `BridgeHelper`, L2 MAC-learning bridge switch | Medium | 320 XP |
+
+---
+
+### 🔵 Track 3: Transport Layer & Metric Tracing
+*Deep dive into TCP streams, congestion control shootouts, synthetic traffic generators, packet drop tracing, and FlowMonitor.*
+
+| # | Challenge Name | Concept & Focus | Difficulty | XP |
+|---|---|---|---|---|
+| **15** | **The Reliable Stream** | `BulkSendHelper`, `PacketSinkHelper`, TCP Stream Benchmark | Medium | 320 XP |
+| **16** | **Congestion Shootout** | `Config::SetDefault("ns3::TcpL4Protocol::SocketType", StringValue("ns3::TcpCubic"))` | Medium | 340 XP |
+| **17** | **Poisson Traffic Surge** | `OnOffHelper`, Synthetic Exponential burst generator | Medium | 350 XP |
+| **18** | **Packet Drop Trapping** | `Config::Connect` tracing callbacks, `MacTxDrop`, Drop Counters | Medium | 360 XP |
+| **19** | **FlowMonitor Analytics** | `FlowMonitorHelper`, Flow probe statistics, XML serialization | Hard | 380 XP |
+| **20** | **PCAP Packet Dissection** | `p2p.EnablePcapAll("ns3-trace")`, Wireshark-compatible packet captures | Medium | 350 XP |
+
+---
+
+### 🟣 Track 4: Wireless LAN & Mobility Dynamics
+*Construct Wi-Fi physical & MAC layers, 2D coordinates, mobility trajectories, and path-loss attenuation models.*
+
+| # | Challenge Name | Concept & Focus | Difficulty | XP |
+|---|---|---|---|---|
+| **21** | **Space & Positioning** | `MobilityHelper`, `ListPositionAllocator`, `ConstantPositionMobilityModel` (2D) | Medium | 300 XP |
+| **22** | **Kinetic Random Walk** | `RandomWalk2dMobilityModel`, Speed, Bounds Rectangle | Hard | 380 XP |
+| **23** | **The Unmanaged Mesh** | 802.11 Ad-hoc (IBSS), `AdhocWifiMac`, Peer-to-Peer Wireless | Medium | 340 XP |
+| **24** | **The Unwired Frontier** | 802.11 Infrastructure BSS, `ApWifiMac`, `StaWifiMac`, `Ssid` | Hard | 400 XP |
+| **25** | **Path Loss Attenuation** | `YansWifiChannelHelper::AddPropagationLoss("ns3::LogDistancePropagationLossModel")` | Hard | 420 XP |
+
+---
+
+### 🔥 Track 5: Next-Generation Wi-Fi 7 & 8 Research
+*Tackle cutting-edge 802.11be (EHT) and 802.11bn (UHR) innovations: Multi-Link Operation, 320 MHz bonding, Minstrel-HT, and CoSR.*
+
+| # | Challenge Name | Concept & Focus | Difficulty | XP |
+|---|---|---|---|---|
+| **26** | **Next-Gen Wireless** | Wi-Fi 7 (802.11be), Multi-Link Operation (MLO), EHT PHY | Hard | 500 XP |
+| **27** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
+| **28** | **Adaptive Rate Control** | `WifiHelper::SetRemoteStationManager("ns3::MinstrelHtWifiManager")` | Hard | 420 XP |
+| **29** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR Prototype | Expert | 500 XP |
 
 ---
 

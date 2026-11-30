@@ -1,11 +1,17 @@
 /**
  * ns-3 CodeBuddy Curriculum Challenges
- * Zero-to-Hero Interactive Learning Path for Network Engineers & Researchers
+ * Complete 29-Challenge Academy Curriculum Across 5 Specialized Tracks
+ * Features Progressive Typing Scaffolds:
+ * - Track 1: Guided Typing (Beginners type code line-by-line to build muscle memory)
+ * - Track 2: Structured Scaffolding (Network topology & routing logic)
+ * - Track 3: Intermediate Scaffolding (Transport layer & metric harvesting)
+ * - Track 4: Minimal Templates (Wireless stacks & mobility)
+ * - Track 5: Blank Canvas Research (Wi-Fi 7 MLO, 320 MHz bonding, Wi-Fi 8 CoSR)
  */
 
 const NS3_CHALLENGES = [
   // =========================================================================
-  // TRACK 1: FOUNDATIONS (Challenges 1 - 4)
+  // TRACK 1: ABSOLUTE FOUNDATIONS (Guided Typing & Muscle Memory)
   // =========================================================================
   {
     id: "ns3-01-nodes",
@@ -14,25 +20,25 @@ const NS3_CHALLENGES = [
     track: "Track 1: Foundations",
     difficulty: "easy",
     points: 100,
-    tags: ["NodeContainer", "Ptr<Node>", "Discrete Event", "Simulation Basics"],
+    tags: ["NodeContainer", "Ptr<Node>", "Discrete Event", "Typing Practice"],
     story: "Every computer network begins with host computers. In ns-3, nodes are initially empty computational shells. Before you can install network cards, IP addresses, or applications, you must master the fundamental building block: the NodeContainer.",
     description: `
       <h2>The Objective</h2>
-      <p>Your task is to instantiate an ns-3 simulation with a cluster of computing nodes and inspect their runtime state.</p>
+      <p>Type your very first ns-3 C++ program from scratch! Learn to allocate nodes and verify their identities.</p>
       
-      <h2>Tasks to Complete:</h2>
+      <h2>Tasks to Type:</h2>
       <ol>
-        <li>Create a <code>NodeContainer</code> named <code>nodes</code>.</li>
-        <li>Instantiate exactly <strong>2 nodes</strong> using the <code>Create(2)</code> method.</li>
-        <li>Retrieve the number of nodes using <code>nodes.GetN()</code> and print it to standard output.</li>
-        <li>Retrieve the first node (index 0) and second node (index 1) and verify their unique <code>GetId()</code> values (0 and 1).</li>
-        <li>Clean up the simulation environment using <code>Simulator::Destroy()</code>.</li>
+        <li>Type the header include: <code>#include "ns3/network-module.h"</code></li>
+        <li>Instantiate a <code>NodeContainer</code> named <code>nodes;</code>.</li>
+        <li>Call <code>nodes.Create(2);</code> to allocate exactly 2 nodes.</li>
+        <li>Print the node count: <code>std::cout &lt;&lt; "Nodes: " &lt;&lt; nodes.GetN() &lt;&lt; std::endl;</code></li>
+        <li>Call <code>Simulator::Destroy();</code> to cleanly tear down the simulation.</li>
       </ol>
     `,
     constraints: [
-      "Must use ns-3 PascalCase conventions: NodeContainer::Create, GetN(), Get().",
-      "Nodes must have sequential IDs starting from 0.",
-      "Always call Simulator::Destroy() before main() terminates."
+      "Must type NodeContainer nodes; and nodes.Create(2); manually.",
+      "Must use PascalCase (Capitalized): Create(), GetN(), Destroy().",
+      "Always call Simulator::Destroy() before return 0;."
     ],
     concept: {
       diagram: `
@@ -40,7 +46,6 @@ const NS3_CHALLENGES = [
           <rect x="10" y="10" width="480" height="140" rx="8" fill="#111827" stroke="#374151" stroke-dasharray="4,4"/>
           <text x="25" y="32" fill="#9ca3af" font-size="11" font-weight="bold">NodeContainer nodes;</text>
           
-          <!-- Node 0 -->
           <g transform="translate(60, 50)">
             <circle cx="50" cy="40" r="32" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="50" y="38" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Node 0</text>
@@ -50,7 +55,6 @@ const NS3_CHALLENGES = [
           <path d="M 160 90 L 250 90" stroke="#475569" stroke-width="2" stroke-dasharray="2,2"/>
           <text x="205" y="82" fill="#64748b" font-size="10" text-anchor="middle">Unconnected</text>
 
-          <!-- Node 1 -->
           <g transform="translate(270, 50)">
             <circle cx="50" cy="40" r="32" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="50" y="38" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">Node 1</text>
@@ -59,8 +63,7 @@ const NS3_CHALLENGES = [
         </svg>
       `,
       explanation: `
-        <p>In ns-3, a <code>Node</code> represents a host computer or router. Unlike real operating systems that start with pre-configured loopback devices and network cards, an ns-3 node is completely blank upon creation.</p>
-        <p>The <code>NodeContainer</code> is an ns-3 helper class acting as a typed vector of smart pointers (<code>Ptr&lt;Node&gt;</code>). It simplifies batch operations across multiple nodes.</p>
+        <p>In ns-3, a <code>Node</code> represents a blank host computer or router. The <code>NodeContainer</code> is an ns-3 helper class acting as a typed vector of smart pointers (<code>Ptr&lt;Node&gt;</code>).</p>
       `
     },
     testCases: [
@@ -69,7 +72,7 @@ const NS3_CHALLENGES = [
         title: "NodeContainer Allocation",
         tag: "INVARIANT",
         description: "Checks that exactly 2 nodes are allocated in the container.",
-        expected: "nodes.GetN() == 2"
+        expected: "nodes.Create(2) -> nodes.GetN() == 2"
       },
       {
         id: "tc2",
@@ -94,46 +97,26 @@ const NS3_CHALLENGES = [
       },
       {
         tier: 2,
-        title: "API Reference: ns-3 Class & Headers",
-        content: "You need <code>#include \"ns3/core-module.h\"</code> and <code>#include \"ns3/network-module.h\"</code>. The primary classes are <code>NodeContainer</code> and <code>Simulator</code> under the <code>ns3</code> namespace."
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/core-module.h\"</code> and <code>#include \"ns3/network-module.h\"</code>. Use <code>using namespace ns3;</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>#include "ns3/core-module.h"
-#include "ns3/network-module.h"
-
-using namespace ns3;
-
-int main(int argc, char *argv[]) {
-    // 1. Create container
-    NodeContainer nodes;
-    nodes.Create(2);
-
-    // 2. Log node count
-    std::cout &lt;&lt; "Created " &lt;&lt; nodes.GetN() &lt;&lt; " nodes." &lt;&lt; std::endl;
-
-    // 3. Clean up
-    Simulator::Destroy();
-    return 0;
-}</code></pre>`
+        content: `<pre><code>NodeContainer nodes;
+nodes.Create(2);
+std::cout &lt;&lt; "Created " &lt;&lt; nodes.GetN() &lt;&lt; " nodes." &lt;&lt; std::endl;
+Simulator::Destroy();</code></pre>`
       },
       {
         tier: 4,
-        title: "Complete Reference Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 
 using namespace ns3;
 
-NS_LOG_COMPONENT_DEFINE("NodeContainerLab");
-
 int main(int argc, char *argv[]) {
-    CommandLine cmd;
-    cmd.Parse(argc, argv);
-
     NodeContainer nodes;
     nodes.Create(2);
 
@@ -147,7 +130,7 @@ int main(int argc, char *argv[]) {
       }
     ],
     starterCode: `#include "ns3/core-module.h"
-#include "ns3/network-module.h"
+// TYPE: Include the network module header below:
 
 using namespace ns3;
 
@@ -156,13 +139,13 @@ int main (int argc, char *argv[])
   CommandLine cmd (__FILE__);
   cmd.Parse (argc, argv);
   
-  // TODO 1: Create a NodeContainer named 'nodes'
+  // TYPE: 1. Declare a NodeContainer named 'nodes'
   
-  // TODO 2: Call nodes.Create() to instantiate 2 nodes
+  // TYPE: 2. Call nodes.Create(2) to instantiate 2 nodes
   
-  // TODO 3: Print "Created X nodes." using nodes.GetN()
+  // TYPE: 3. Print node count with nodes.GetN()
   
-  // TODO 4: Clean up simulator state
+  // TYPE: 4. Clean up with Simulator::Destroy()
   
   return 0;
 }
@@ -177,10 +160,434 @@ int main (int argc, char *argv[])
     }
   },
 
-  // Challenge 2: PointToPointHelper
+  // Challenge 02: Node Slicing & Containers
   {
-    id: "ns3-02-p2p",
+    id: "ns3-02-node-slicing",
     number: "02",
+    title: "Container Slicing & Merging",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 120,
+    tags: ["NodeContainer::Add", "Ptr<Node>", "Slicing", "Topologies"],
+    story: "In complex topologies (such as a router connecting two distinct local networks), a single node belongs to multiple groups. Instead of recreating nodes, you slice and assemble sub-containers using NodeContainer::Add().",
+    description: `
+      <h2>The Objective</h2>
+      <p>Allocate a master pool of 4 nodes, then partition them into two separate subnet groups sharing Node 1 as a bridge router.</p>
+      
+      <h2>Tasks to Type:</h2>
+      <ol>
+        <li>Create a master <code>NodeContainer allNodes;</code> and allocate <strong>4 nodes</strong>.</li>
+        <li>Create a <code>NodeContainer net1;</code> and add Node 0 and Node 1 using <code>net1.Add(allNodes.Get(0)); net1.Add(allNodes.Get(1));</code>.</li>
+        <li>Create a <code>NodeContainer net2;</code> and add Node 1, Node 2, and Node 3.</li>
+        <li>Verify that <code>net1.GetN() == 2</code> and <code>net2.GetN() == 3</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Master container allNodes must have exactly 4 nodes.",
+      "Node 1 must be shared between net1 and net2.",
+      "Must use container.Add() method."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <ellipse cx="140" cy="80" rx="90" ry="50" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-dasharray="3,3"/>
+          <text x="90" y="45" fill="#38bdf8" font-size="10">net1 (2 nodes)</text>
+          
+          <ellipse cx="320" cy="80" rx="120" ry="50" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" stroke-dasharray="3,3"/>
+          <text x="360" y="45" fill="#f59e0b" font-size="10">net2 (3 nodes)</text>
+
+          <circle cx="90" cy="80" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="90" y="84" fill="#fff" font-size="9" text-anchor="middle">N0</text>
+
+          <circle cx="200" cy="80" r="20" fill="#1e293b" stroke="#10b981" stroke-width="3"/>
+          <text x="200" y="84" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">N1</text>
+
+          <circle cx="280" cy="80" r="16" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="280" y="84" fill="#fff" font-size="9" text-anchor="middle">N2</text>
+
+          <circle cx="360" cy="80" r="16" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="360" y="84" fill="#fff" font-size="9" text-anchor="middle">N3</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In ns-3, nodes are C++ objects managed by <code>Ptr&lt;Node&gt;</code> reference counting. Adding a node to multiple containers does not duplicate the machine—it simply shares pointers to the exact same computational host.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Master Node Allocation",
+        tag: "POOL",
+        description: "Checks that allNodes has 4 nodes.",
+        expected: "allNodes.GetN() == 4"
+      },
+      {
+        id: "tc2",
+        title: "Sub-Container Sizes",
+        tag: "SLICING",
+        description: "Validates net1 has 2 nodes and net2 has 3 nodes.",
+        expected: "net1.GetN() == 2 && net2.GetN() == 3"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Pointer Sharing",
+        content: "Node 1 is the shared gateway. It sits in both net1 and net2."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>container.Add(otherContainer.Get(index));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>NodeContainer allNodes;
+allNodes.Create(4);
+
+NodeContainer net1;
+net1.Add(allNodes.Get(0));
+net1.Add(allNodes.Get(1));
+
+NodeContainer net2;
+net2.Add(allNodes.Get(1));
+net2.Add(allNodes.Get(2));
+net2.Add(allNodes.Get(3));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer allNodes;
+    allNodes.Create(4);
+
+    NodeContainer net1;
+    net1.Add(allNodes.Get(0));
+    net1.Add(allNodes.Get(1));
+
+    NodeContainer net2;
+    net2.Add(allNodes.Get(1));
+    net2.Add(allNodes.Get(2));
+    net2.Add(allNodes.Get(3));
+
+    std::cout &lt;&lt; "net1 size: " &lt;&lt; net1.GetN() &lt;&lt; ", net2 size: " &lt;&lt; net2.GetN() &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TYPE: 1. Create allNodes and call Create(4)
+  
+  // TYPE: 2. Create net1 and Add Node 0 and Node 1
+  
+  // TYPE: 3. Create net2 and Add Node 1, Node 2, and Node 3
+  
+  // TYPE: 4. Clean up with Simulator::Destroy()
+  
+  return 0;
+}
+`,
+    topology: {
+      type: "slicing",
+      nodes: [
+        { id: 0, label: "Host 0", x: 60, y: 140, type: "host" },
+        { id: 1, label: "Bridge (N1)", x: 160, y: 140, type: "server" },
+        { id: 2, label: "Host 2", x: 260, y: 110, type: "host" },
+        { id: 3, label: "Host 3", x: 260, y: 170, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // Challenge 03: Command Line Parameters
+  {
+    id: "ns3-03-cmd-line",
+    number: "03",
+    title: "Command-Line Parameter Parsing",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 150,
+    tags: ["CommandLine", "cmd.AddValue", "CLI Arguments", "Simulation Config"],
+    story: "Hardcoding numbers into C++ simulation scripts forces you to recompile every time you want to test 5 nodes instead of 2. Professional ns-3 researchers use CommandLine to pass arguments directly from bash.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure command-line parameter parsing so the number of simulated packets and packet size can be set dynamically via bash flags.</p>
+      
+      <h2>Tasks to Type:</h2>
+      <ol>
+        <li>Declare variables: <code>uint32_t nPackets = 10;</code> and <code>uint32_t packetSize = 1024;</code>.</li>
+        <li>Instantiate <code>CommandLine cmd(__FILE__);</code>.</li>
+        <li>Type: <code>cmd.AddValue("nPackets", "Number of packets to transmit", nPackets);</code></li>
+        <li>Type: <code>cmd.AddValue("packetSize", "Size of packet payload in bytes", packetSize);</code></li>
+        <li>Parse arguments with <code>cmd.Parse(argc, argv);</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must register 'nPackets' and 'packetSize' with cmd.AddValue().",
+      "Must call cmd.Parse(argc, argv)."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Terminal Command -->
+          <rect x="40" y="30" width="420" height="36" rx="6" fill="#0f172a" stroke="#334155"/>
+          <text x="55" y="52" fill="#10b981" font-family="monospace" font-size="11">./ns3 run "scratch/sim --nPackets=50 --packetSize=512"</text>
+
+          <!-- CommandLine Parser Box -->
+          <rect x="150" y="90" width="200" height="45" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="112" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">CommandLine::Parse()</text>
+          <text x="250" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">Overrides default C++ variables</text>
+        </svg>
+      `,
+      explanation: `
+        <p><code>CommandLine::AddValue()</code> binds a local C++ variable to an external CLI argument. When <code>cmd.Parse()</code> runs, ns-3 automatically parses flags like <code>--nPackets=100</code> or <code>--PrintHelp</code>.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "CommandLine Value Binding",
+        tag: "CLI",
+        description: "Checks that nPackets and packetSize are registered with cmd.AddValue.",
+        expected: "cmd.AddValue(\"nPackets\", ...) && cmd.AddValue(\"packetSize\", ...)"
+      },
+      {
+        id: "tc2",
+        title: "Argument Parsing Invocation",
+        tag: "PARSE",
+        description: "Validates cmd.Parse(argc, argv) is called.",
+        expected: "cmd.Parse(argc, argv)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: No Recompilation",
+        content: "With CommandLine, you can test varying packet sizes directly from your shell without rebuilding C++ binaries."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>cmd.AddValue(\"paramName\", \"Help text\", variableRef);</code> followed by <code>cmd.Parse(argc, argv);</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>uint32_t nPackets = 10;
+uint32_t packetSize = 1024;
+
+CommandLine cmd(__FILE__);
+cmd.AddValue("nPackets", "Number of packets", nPackets);
+cmd.AddValue("packetSize", "Packet size", packetSize);
+cmd.Parse(argc, argv);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    uint32_t nPackets = 10;
+    uint32_t packetSize = 1024;
+
+    CommandLine cmd(__FILE__);
+    cmd.AddValue("nPackets", "Number of packets", nPackets);
+    cmd.AddValue("packetSize", "Size of each packet in bytes", packetSize);
+    cmd.Parse(argc, argv);
+
+    std::cout &lt;&lt; "Simulating " &lt;&lt; nPackets &lt;&lt; " packets of size " &lt;&lt; packetSize &lt;&lt; " bytes." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  uint32_t nPackets = 10;
+  uint32_t packetSize = 1024;
+  
+  CommandLine cmd (__FILE__);
+  
+  // TYPE: 1. Register nPackets using cmd.AddValue()
+  
+  // TYPE: 2. Register packetSize using cmd.AddValue()
+  
+  // TYPE: 3. Call cmd.Parse(argc, argv)
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "cli-config",
+      nodes: [
+        { id: 0, label: "CLI Node", x: 180, y: 140, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // Challenge 04: Logging & Debugging
+  {
+    id: "ns3-04-logging",
+    number: "04",
+    title: "Logging & Component Debugging",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 150,
+    tags: ["NS_LOG", "LogComponentEnable", "LOG_LEVEL_INFO", "Debugging"],
+    story: "In large network simulations with thousands of events, using raw std::cout causes chaos. ns-3 features a structured multi-level Logging Subsystem that lets you toggle debug traces per component at runtime.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Define a custom log component and activate verbose informational traces on client and server applications.</p>
+      
+      <h2>Tasks to Type:</h2>
+      <ol>
+        <li>Define a log component macro at file scope: <code>NS_LOG_COMPONENT_DEFINE("TeslaLogLab");</code>.</li>
+        <li>Inside <code>main()</code>, enable INFO logging for the echo client:
+          <code>LogComponentEnable("UdpEchoClientApplication", LOG_LEVEL_INFO);</code>
+        </li>
+        <li>Enable INFO logging for the echo server:
+          <code>LogComponentEnable("UdpEchoServerApplication", LOG_LEVEL_INFO);</code>
+        </li>
+        <li>Print a custom log: <code>NS_LOG_INFO("Logging initialized.");</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must define NS_LOG_COMPONENT_DEFINE at global scope.",
+      "Must call LogComponentEnable with LOG_LEVEL_INFO."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- Log Levels Hierarchy -->
+          <rect x="40" y="30" width="120" height="28" fill="#1e293b" stroke="#38bdf8" rx="4"/>
+          <text x="100" y="48" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">LOG_LEVEL_ERROR</text>
+
+          <rect x="40" y="65" width="120" height="28" fill="#1e293b" stroke="#f59e0b" rx="4"/>
+          <text x="100" y="83" fill="#f59e0b" font-size="10" font-weight="bold" text-anchor="middle">LOG_LEVEL_WARN</text>
+
+          <rect x="40" y="100" width="120" height="28" fill="#1e293b" stroke="#10b981" rx="4"/>
+          <text x="100" y="118" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">LOG_LEVEL_INFO</text>
+
+          <!-- Component Filter -->
+          <path d="M 180 80 L 260 80" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+          
+          <rect x="270" y="50" width="190" height="60" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <text x="365" y="74" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">LogComponentEnable()</text>
+          <text x="365" y="92" fill="#94a3b8" font-size="9" text-anchor="middle">Filters messages by subsystem</text>
+        </svg>
+      `,
+      explanation: `
+        <p>ns-3 supports 7 progressive log levels: <code>ERROR</code>, <code>WARN</code>, <code>DEBUG</code>, <code>INFO</code>, <code>FUNCTION</code>, <code>LOGIC</code>, and <code>ALL</code>. <code>LOG_LEVEL_INFO</code> outputs packet send, receive, and acknowledgment events.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Log Component Definition",
+        tag: "LOGGING",
+        description: "Checks that NS_LOG_COMPONENT_DEFINE is declared.",
+        expected: "NS_LOG_COMPONENT_DEFINE declared"
+      },
+      {
+        id: "tc2",
+        title: "LogComponentEnable Invocation",
+        tag: "FILTER",
+        description: "Validates LogComponentEnable called with LOG_LEVEL_INFO.",
+        expected: "LogComponentEnable(\"UdpEchoClientApplication\", LOG_LEVEL_INFO)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Scoped Logging",
+        content: "Never use printf or std::cout for protocol messages; use NS_LOG_INFO so users can silence them if needed."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Macro: <code>NS_LOG_COMPONENT_DEFINE(\"...\");</code> outside main(). Function: <code>LogComponentEnable(\"...\", LOG_LEVEL_INFO);</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>NS_LOG_COMPONENT_DEFINE("MyLab");
+
+int main(int argc, char *argv[]) {
+    LogComponentEnable("UdpEchoClientApplication", LOG_LEVEL_INFO);
+    LogComponentEnable("UdpEchoServerApplication", LOG_LEVEL_INFO);
+    NS_LOG_INFO("Initialized.");
+    return 0;
+}</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+
+using namespace ns3;
+
+NS_LOG_COMPONENT_DEFINE("TeslaLogLab");
+
+int main(int argc, char *argv[]) {
+    LogComponentEnable("UdpEchoClientApplication", LOG_LEVEL_INFO);
+    LogComponentEnable("UdpEchoServerApplication", LOG_LEVEL_INFO);
+
+    NS_LOG_INFO("Logging initialized successfully.");
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+
+using namespace ns3;
+
+// TYPE: 1. Define log component macro NS_LOG_COMPONENT_DEFINE("TeslaLogLab") here
+
+int main (int argc, char *argv[])
+{
+  // TYPE: 2. Call LogComponentEnable for "UdpEchoClientApplication" with LOG_LEVEL_INFO
+  
+  // TYPE: 3. Call LogComponentEnable for "UdpEchoServerApplication" with LOG_LEVEL_INFO
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "logging",
+      nodes: [
+        { id: 0, label: "Logger", x: 180, y: 140, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // Challenge 05: The Digital Wire: PointToPointHelper
+  {
+    id: "ns3-05-p2p",
+    number: "05",
     title: "The Digital Wire: PointToPointHelper",
     track: "Track 1: Foundations",
     difficulty: "easy",
@@ -216,7 +623,6 @@ int main (int argc, char *argv[])
             <text x="76" y="44" fill="#fff" font-size="9" text-anchor="middle">NIC</text>
           </g>
 
-          <!-- P2P Channel -->
           <line x1="124" y1="90" x2="296" y2="90" stroke="#10b981" stroke-width="4"/>
           <rect x="170" y="65" width="80" height="20" fill="#0f172a" stroke="#334155" rx="4"/>
           <text x="210" y="79" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">5Mbps, 2ms</text>
@@ -231,7 +637,6 @@ int main (int argc, char *argv[])
       `,
       explanation: `
         <p>In ns-3, communication requires two paired abstractions: a <strong>NetDevice</strong> (the network interface card) and a <strong>Channel</strong> (the physical wire/medium).</p>
-        <p>When you call <code>p2p.Install(nodes)</code>, ns-3 automatically creates one <code>PointToPointChannel</code>, two <code>PointToPointNetDevice</code> objects, plugs the devices into the nodes, and attaches both devices to the channel.</p>
       `
     },
     testCases: [
@@ -247,36 +652,32 @@ int main (int argc, char *argv[])
         title: "DataRate & Delay Parameters",
         tag: "PHYSICAL",
         description: "Validates DataRate is 5Mbps and Delay is 2ms.",
-        expected: "DataRate: 5000000 bps, Delay: 2000000 ns"
+        expected: "DataRate: 5Mbps, Delay: 2ms"
       }
     ],
     hints: [
       {
         tier: 1,
         title: "Concept: Helper Pattern",
-        content: "ns-3 helpers exist to shield you from writing 20 lines of C++ object creation. PointToPointHelper configures the template attributes, and .Install() manufactures the devices."
+        content: "PointToPointHelper configures the template attributes, and .Install() manufactures the devices."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Include <code>#include \"ns3/point-to-point-module.h\"</code>. Use <code>p2p.SetDeviceAttribute(\"DataRate\", StringValue(\"5Mbps\"));</code> and <code>p2p.SetChannelAttribute(\"Delay\", StringValue(\"2ms\"));</code>."
+        content: "Include <code>#include \"ns3/point-to-point-module.h\"</code>. Use <code>p2p.SetDeviceAttribute(\"DataRate\", StringValue(\"5Mbps\"));</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>PointToPointHelper p2p;
+        content: `<pre><code>PointToPointHelper p2p;
 p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
 p2p.SetChannelAttribute("Delay", StringValue("2ms"));
-
-NetDeviceContainer devices;
-devices = p2p.Install(nodes);</code></pre>`
+NetDeviceContainer devices = p2p.Install(nodes);</code></pre>`
       },
       {
         tier: 4,
         title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/point-to-point-module.h"
 
@@ -306,19 +707,16 @@ using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  CommandLine cmd (__FILE__);
-  cmd.Parse (argc, argv);
-  
   NodeContainer nodes;
   nodes.Create (2);
   
-  // TODO 1: Instantiate PointToPointHelper p2p;
+  // TYPE: 1. Instantiate PointToPointHelper p2p
   
-  // TODO 2: Set "DataRate" to "5Mbps"
+  // TYPE: 2. Set "DataRate" to StringValue("5Mbps")
   
-  // TODO 3: Set "Delay" to "2ms"
+  // TYPE: 3. Set "Delay" to StringValue("2ms")
   
-  // TODO 4: Install onto nodes and store in NetDeviceContainer devices
+  // TYPE: 4. Install onto nodes into NetDeviceContainer devices
   
   Simulator::Destroy ();
   return 0;
@@ -336,10 +734,136 @@ int main (int argc, char *argv[])
     }
   },
 
-  // Challenge 3: InternetStack & IPv4 Addressing
+  // Challenge 06: NetDevice & MTU Inspection
   {
-    id: "ns3-03-ipstack",
-    number: "03",
+    id: "ns3-06-netdevice-info",
+    number: "06",
+    title: "NetDevice & MTU Inspection",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 180,
+    tags: ["NetDevice", "MTU", "MacAddress", "Hardware Properties"],
+    story: "Network cards enforce hardware-level constraints such as the Maximum Transmission Unit (MTU)—the largest packet payload the hardware can carry without fragmentation. In this challenge, you will inspect NetDevice hardware attributes.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a PointToPoint link, set a custom MTU of <strong>1400 bytes</strong>, and query the device properties.</p>
+      
+      <h2>Tasks to Type:</h2>
+      <ol>
+        <li>Create 2 nodes and instantiate <code>PointToPointHelper p2p;</code>.</li>
+        <li>Set device attribute <code>"Mtu"</code> to <code>UintegerValue(1400)</code>.</li>
+        <li>Install devices: <code>NetDeviceContainer devices = p2p.Install(nodes);</code>.</li>
+        <li>Query the device MTU with <code>devices.Get(0)->GetMtu()</code>.</li>
+        <li>Verify that <code>devices.Get(0)->GetMtu() == 1400</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must configure Mtu to 1400 bytes.",
+      "Must call devices.Get(0)->GetMtu()."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- NIC representation -->
+          <rect x="120" y="40" width="260" height="80" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="65" fill="#f8fafc" font-size="12" font-weight="bold" text-anchor="middle">PointToPointNetDevice</text>
+          <text x="250" y="85" fill="#10b981" font-family="monospace" font-size="10" text-anchor="middle">MTU: 1400 Bytes</text>
+          <text x="250" y="102" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">MAC: 00:00:00:00:00:01</text>
+        </svg>
+      `,
+      explanation: `
+        <p>The standard Ethernet MTU is 1500 bytes. When tunneling (such as GRE or IPsec), MTU is reduced to avoid packet fragmentation. In ns-3, <code>NetDevice::GetMtu()</code> returns the maximum transmission payload.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Custom MTU Configuration",
+        tag: "HARDWARE",
+        description: "Validates that NetDevice MTU is set to 1400 bytes.",
+        expected: "devices.Get(0)->GetMtu() == 1400"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: MTU",
+        content: "MTU stands for Maximum Transmission Unit. It limits frame size at Layer 2."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>p2p.SetDeviceAttribute(\"Mtu\", UintegerValue(1400));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>PointToPointHelper p2p;
+p2p.SetDeviceAttribute("Mtu", UintegerValue(1400));
+NetDeviceContainer devices = p2p.Install(nodes);
+uint16_t mtu = devices.Get(0)->GetMtu();</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("Mtu", UintegerValue(1400));
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    std::cout &lt;&lt; "Device 0 MTU: " &lt;&lt; devices.Get(0)->GetMtu() &lt;&lt; " bytes." &lt;&lt; std::endl;
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  // TYPE: 1. Set "Mtu" attribute to UintegerValue(1400)
+  
+  // TYPE: 2. Install p2p onto nodes into NetDeviceContainer devices
+  
+  // TYPE: 3. Verify devices.Get(0)->GetMtu()
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "NIC MTU 1400", x: 80, y: 140, type: "host" },
+        { id: 1, label: "Node 1", x: 260, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "MTU: 1400B", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // Challenge 07: Digital Identity: InternetStack & IPv4
+  {
+    id: "ns3-07-ipstack",
+    number: "07",
     title: "Digital Identity: InternetStack & IPv4",
     track: "Track 1: Foundations",
     difficulty: "easy",
@@ -350,7 +874,7 @@ int main (int argc, char *argv[])
       <h2>The Objective</h2>
       <p>Install the TCP/IP network stack on your nodes and assign an IPv4 subnet using <code>Ipv4AddressHelper</code>.</p>
       
-      <h2>Tasks to Complete:</h2>
+      <h2>Tasks to Type:</h2>
       <ol>
         <li>Create 2 nodes and connect them with a PointToPoint link (5Mbps, 2ms).</li>
         <li>Instantiate <code>InternetStackHelper stack;</code> and install it across <code>nodes</code>.</li>
@@ -386,7 +910,6 @@ int main (int argc, char *argv[])
       `,
       explanation: `
         <p>In ns-3, calling <code>stack.Install(nodes)</code> aggregates an <code>Ipv4</code>, <code>ArpL3Protocol</code>, <code>Udp</code>, and <code>TcpL4Protocol</code> object onto each node via the ns-3 Object Aggregation system.</p>
-        <p><code>Ipv4AddressHelper::Assign()</code> iterates through each NetDevice, creates an <code>Ipv4Interface</code>, assigns the next incremental host address (10.1.1.1, 10.1.1.2), and binds it to the device.</p>
       `
     },
     testCases: [
@@ -395,7 +918,7 @@ int main (int argc, char *argv[])
         title: "Internet Stack Aggregation",
         tag: "NETWORK",
         description: "Asserts Ipv4 L3 protocol is aggregated onto both nodes.",
-        expected: "node->GetObject<Ipv4>() != nullptr"
+        expected: "stack.Install(nodes); -> node->GetObject<Ipv4>() != nullptr"
       },
       {
         id: "tc2",
@@ -419,21 +942,17 @@ int main (int argc, char *argv[])
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>InternetStackHelper stack;
+        content: `<pre><code>InternetStackHelper stack;
 stack.Install(nodes);
 
 Ipv4AddressHelper address;
 address.SetBase("10.1.1.0", "255.255.255.0");
-
-Ipv4InterfaceContainer interfaces = address.Assign(devices);
-std::cout &lt;&lt; interfaces.GetAddress(0) &lt;&lt; std::endl;</code></pre>`
+Ipv4InterfaceContainer interfaces = address.Assign(devices);</code></pre>`
       },
       {
         tier: 4,
         title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/point-to-point-module.h"
 #include "ns3/internet-module.h"
@@ -481,13 +1000,11 @@ int main (int argc, char *argv[])
   p2p.SetChannelAttribute ("Delay", StringValue ("2ms"));
   NetDeviceContainer devices = p2p.Install (nodes);
   
-  // TODO 1: Install InternetStackHelper onto nodes
+  // TYPE: 1. Install InternetStackHelper onto nodes
   
-  // TODO 2: Configure Ipv4AddressHelper with base "10.1.1.0" and mask "255.255.255.0"
+  // TYPE: 2. Configure Ipv4AddressHelper with base "10.1.1.0" and mask "255.255.255.0"
   
-  // TODO 3: Assign IP addresses to devices and store in Ipv4InterfaceContainer interfaces
-  
-  // TODO 4: Print Node 0 IP and Node 1 IP
+  // TYPE: 3. Assign IP addresses to devices into Ipv4InterfaceContainer interfaces
   
   Simulator::Destroy ();
   return 0;
@@ -505,10 +1022,10 @@ int main (int argc, char *argv[])
     }
   },
 
-  // Challenge 4: UdpEchoServer & Client
+  // Challenge 08: Hello World Echo: UdpEcho Applications
   {
-    id: "ns3-04-udpecho",
-    number: "04",
+    id: "ns3-08-udpecho",
+    number: "08",
     title: "Hello World Echo: UdpEcho Applications",
     track: "Track 1: Foundations",
     difficulty: "medium",
@@ -519,11 +1036,10 @@ int main (int argc, char *argv[])
       <h2>The Objective</h2>
       <p>Configure a complete client-server packet exchange using <code>UdpEchoServerHelper</code> and <code>UdpEchoClientHelper</code>, and execute the discrete-event simulator.</p>
       
-      <h2>Tasks to Complete:</h2>
+      <h2>Tasks to Type:</h2>
       <ol>
-        <li>Install a <code>UdpEchoServerHelper</code> on port <strong>9</strong> on Node 1.</li>
-        <li>Set the server application to start at <code>Seconds(1.0)</code> and stop at <code>Seconds(10.0)</code>.</li>
-        <li>Install a <code>UdpEchoClientHelper</code> on Node 0 pointing to Node 1's IP address (<code>10.1.1.2</code>) and port 9.</li>
+        <li>Install a <code>UdpEchoServerHelper</code> on port <strong>9</strong> on Node 1 (start 1.0s, stop 10.0s).</li>
+        <li>Install a <code>UdpEchoClientHelper</code> on Node 0 targeting Node 1's IP (<code>10.1.1.2</code>) and port 9.</li>
         <li>Configure client attributes:
           <ul>
             <li><code>"MaxPackets"</code> = <code>UintegerValue(3)</code></li>
@@ -543,7 +1059,6 @@ int main (int argc, char *argv[])
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Client Node 0 -->
           <g transform="translate(40, 30)">
             <circle cx="40" cy="50" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="40" y="46" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">Client (N0)</text>
@@ -552,14 +1067,12 @@ int main (int argc, char *argv[])
             <text x="40" y="2" fill="#fff" font-size="8" text-anchor="middle">UdpClient</text>
           </g>
 
-          <!-- In-Flight Packets -->
           <line x1="120" y1="80" x2="280" y2="80" stroke="#10b981" stroke-width="3"/>
           <g transform="translate(180, 58)">
             <polygon points="0,0 16,6 0,12" fill="#f43f5e"/>
             <text x="8" y="-4" fill="#f43f5e" font-size="9" font-weight="bold" text-anchor="middle">UDP 1024B</text>
           </g>
 
-          <!-- Server Node 1 -->
           <g transform="translate(280, 30)">
             <circle cx="40" cy="50" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="40" y="46" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">Server (N1)</text>
@@ -571,7 +1084,6 @@ int main (int argc, char *argv[])
       `,
       explanation: `
         <p>In ns-3, applications derive from the <code>Application</code> base class. They schedule start and stop events in the simulator's event calendar using <code>Simulator::Schedule()</code>.</p>
-        <p>When the client application starts at 2.0s, it sends a 1024-byte packet down through the UDP layer, IP layer, and NetDevice onto the channel. 2 milliseconds later (link delay), the server receives the packet and echoes it back.</p>
       `
     },
     testCases: [
@@ -601,18 +1113,17 @@ int main (int argc, char *argv[])
       {
         tier: 1,
         title: "Concept: Simulator Scheduling",
-        content: "Without Simulator::Run(), no packets will ever move! ns-3 is an event-driven simulator: events only occur when you start the simulation clock."
+        content: "Without Simulator::Run(), no packets will ever move! ns-3 is an event-driven simulator."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Include <code>#include \"ns3/applications-module.h\"</code>. Use <code>UdpEchoServerHelper echoServer(9);</code> and <code>UdpEchoClientHelper echoClient(interfaces.GetAddress(1), 9);</code>."
+        content: "Include <code>#include \"ns3/applications-module.h\"</code>. Use <code>UdpEchoServerHelper echoServer(9);</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>UdpEchoServerHelper echoServer(9);
+        content: `<pre><code>UdpEchoServerHelper echoServer(9);
 ApplicationContainer serverApps = echoServer.Install(nodes.Get(1));
 serverApps.Start(Seconds(1.0));
 serverApps.Stop(Seconds(10.0));
@@ -621,7 +1132,6 @@ UdpEchoClientHelper echoClient(interfaces.GetAddress(1), 9);
 echoClient.SetAttribute("MaxPackets", UintegerValue(3));
 echoClient.SetAttribute("Interval", TimeValue(Seconds(1.0)));
 echoClient.SetAttribute("PacketSize", UintegerValue(1024));
-
 ApplicationContainer clientApps = echoClient.Install(nodes.Get(0));
 clientApps.Start(Seconds(2.0));
 clientApps.Stop(Seconds(10.0));
@@ -632,8 +1142,7 @@ Simulator::Destroy();</code></pre>`
       {
         tier: 4,
         title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/point-to-point-module.h"
 #include "ns3/internet-module.h"
@@ -642,9 +1151,6 @@ Simulator::Destroy();</code></pre>`
 using namespace ns3;
 
 int main(int argc, char *argv[]) {
-    LogComponentEnable("UdpEchoClientApplication", LOG_LEVEL_INFO);
-    LogComponentEnable("UdpEchoServerApplication", LOG_LEVEL_INFO);
-
     NodeContainer nodes;
     nodes.Create(2);
 
@@ -705,14 +1211,14 @@ int main (int argc, char *argv[])
   address.SetBase ("10.1.1.0", "255.255.255.0");
   Ipv4InterfaceContainer interfaces = address.Assign (devices);
   
-  // TODO 1: Install UdpEchoServer on port 9 on Node 1 (start 1.0s, stop 10.0s)
+  // TYPE: 1. Setup UdpEchoServer on port 9 on Node 1 (start 1.0s, stop 10.0s)
   
-  // TODO 2: Configure UdpEchoClient targeting Node 1's IP with:
+  // TYPE: 2. Configure UdpEchoClient targeting Node 1's IP with:
   //         MaxPackets = 3, Interval = 1.0s, PacketSize = 1024 bytes
   
-  // TODO 3: Install client on Node 0 (start 2.0s, stop 10.0s)
+  // TYPE: 3. Install client on Node 0 (start 2.0s, stop 10.0s)
   
-  // TODO 4: Execute Simulator::Run() and Simulator::Destroy()
+  // TYPE: 4. Execute Simulator::Run() and Simulator::Destroy()
   
   return 0;
 }
@@ -730,11 +1236,11 @@ int main (int argc, char *argv[])
   },
 
   // =========================================================================
-  // TRACK 2: LOCAL AREA NETWORKS & TOPOLOGIES (Challenges 5 - 7)
+  // TRACK 2: LOCAL AREA NETWORKS & BRIDGING
   // =========================================================================
   {
-    id: "ns3-05-csma-bus",
-    number: "05",
+    id: "ns3-09-csma-bus",
+    number: "09",
     title: "The Shared Bus: CSMA Local Area Network",
     track: "Track 2: LAN & Routing",
     difficulty: "medium",
@@ -768,33 +1274,24 @@ int main (int argc, char *argv[])
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Shared Bus Line -->
           <line x1="40" y1="90" x2="440" y2="90" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/>
           <text x="240" y="115" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">CSMA Shared Bus (100 Mbps, 6560 ns)</text>
 
-          <!-- Node 0 -->
-          <line x1="80" y1="50" x2="80" y2="90" stroke="#f59e0b" stroke-width="2"/>
           <circle cx="80" cy="40" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="80" y="44" fill="#fff" font-size="10" text-anchor="middle">N0</text>
 
-          <!-- Node 1 -->
-          <line x1="180" y1="50" x2="180" y2="90" stroke="#f59e0b" stroke-width="2"/>
           <circle cx="180" cy="40" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="180" y="44" fill="#fff" font-size="10" text-anchor="middle">N1</text>
 
-          <!-- Node 2 -->
-          <line x1="280" y1="50" x2="280" y2="90" stroke="#f59e0b" stroke-width="2"/>
           <circle cx="280" cy="40" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="280" y="44" fill="#fff" font-size="10" text-anchor="middle">N2</text>
 
-          <!-- Node 3 -->
-          <line x1="380" y1="50" x2="380" y2="90" stroke="#f59e0b" stroke-width="2"/>
           <circle cx="380" cy="40" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="380" y="44" fill="#fff" font-size="10" text-anchor="middle">N3</text>
         </svg>
       `,
       explanation: `
-        <p>Unlike PointToPoint where a channel has only two attached endpoints, a <code>CsmaChannel</code> supports multi-drop attachments. All nodes attached to the channel hear every transmission unless filtered by destination MAC address.</p>
+        <p>A <code>CsmaChannel</code> supports multi-drop attachments. All nodes attached to the channel hear every transmission unless filtered by destination MAC address.</p>
       `
     },
     testCases: [
@@ -803,7 +1300,7 @@ int main (int argc, char *argv[])
         title: "Multi-Node CSMA Bus Size",
         tag: "TOPOLOGY",
         description: "Asserts 4 nodes are attached to the CSMA bus.",
-        expected: "csmaDevices.GetN() == 4"
+        expected: "csmaNodes.Create(4) -> csmaDevices.GetN() == 4"
       },
       {
         id: "tc2",
@@ -827,23 +1324,15 @@ int main (int argc, char *argv[])
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>#include "ns3/csma-module.h"
-
-NodeContainer csmaNodes;
-csmaNodes.Create(4);
-
-CsmaHelper csma;
+        content: `<pre><code>CsmaHelper csma;
 csma.SetChannelAttribute("DataRate", StringValue("100Mbps"));
 csma.SetChannelAttribute("Delay", TimeValue(NanoSeconds(6560)));
-
-NetDeviceContainer csmaDevices = csma.Install(csmaNodes);</code></pre>`
+NetDeviceContainer csmaDevices = csma.Install(nodes);</code></pre>`
       },
       {
         tier: 4,
         title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/csma-module.h"
 #include "ns3/internet-module.h"
@@ -864,11 +1353,7 @@ int main(int argc, char *argv[]) {
 
     Ipv4AddressHelper address;
     address.SetBase("192.168.1.0", "255.255.255.0");
-    Ipv4InterfaceContainer interfaces = address.Assign(csmaDevices);
-
-    for (uint32_t i = 0; i &lt; interfaces.GetN(); ++i) {
-        std::cout &lt;&lt; "Node " &lt;&lt; i &lt;&lt; " IP: " &lt;&lt; interfaces.GetAddress(i) &lt;&lt; std::endl;
-    }
+    address.Assign(csmaDevices);
 
     Simulator::Destroy();
     return 0;
@@ -884,14 +1369,11 @@ using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  // TODO 1: Create a NodeContainer with 4 nodes
+  // 1. Create a NodeContainer with 4 nodes
   
-  // TODO 2: Instantiate CsmaHelper and configure:
-  //         "DataRate" = "100Mbps", "Delay" = 6560ns
+  // 2. Configure CsmaHelper with "DataRate" 100Mbps and "Delay" 6560ns
   
-  // TODO 3: Install onto nodes into NetDeviceContainer csmaDevices
-  
-  // TODO 4: Install InternetStackHelper and assign 192.168.1.0/24
+  // 3. Install onto nodes, add InternetStack, and assign 192.168.1.0/24
   
   Simulator::Destroy ();
   return 0;
@@ -911,143 +1393,115 @@ int main (int argc, char *argv[])
     }
   },
 
-  // Challenge 6: 2D Mobility & Positioning
+  // Challenge 10: CSMA Broadcast Ping
   {
-    id: "ns3-06-mobility",
-    number: "06",
-    title: "Space & Motion: 2D Node Positioning",
+    id: "ns3-10-v4ping",
+    number: "10",
+    title: "CSMA Broadcast Ping with V4Ping",
     track: "Track 2: LAN & Routing",
     difficulty: "medium",
-    points: 350,
-    tags: ["MobilityHelper", "ConstantPositionMobilityModel", "Vector3D", "Spatial Coordinates"],
-    story: "In wireless systems, distance dictates signal propagation loss, interference, and throughput. Before you can simulate Wi-Fi, 5G, or satellite links, nodes must be positioned in a 2D or 3D coordinate space.",
+    points: 320,
+    tags: ["V4PingHelper", "ICMP", "Ping", "Broadcast"],
+    story: "In network troubleshooting, the ping utility (ICMP Echo Request/Reply) is the universal tool to verify end-to-end IP reachability. In this challenge, you will configure V4PingHelper across a CSMA LAN to test latency.",
     description: `
       <h2>The Objective</h2>
-      <p>Position 3 nodes in a 2D Euclidean coordinate plane using <code>MobilityHelper</code> and verify their spatial coordinates using <code>MobilityModel</code>.</p>
+      <p>Configure a 4-node CSMA network and use <code>V4PingHelper</code> on Node 0 targeting Node 3 (<code>192.168.1.4</code>).</p>
       
       <h2>Tasks to Complete:</h2>
       <ol>
-        <li>Create 3 nodes in a <code>NodeContainer nodes;</code>.</li>
-        <li>Instantiate a <code>MobilityHelper mobility;</code>.</li>
-        <li>Set the mobility model to <code>"ns3::ConstantPositionMobilityModel"</code>.</li>
-        <li>Install the mobility helper on <code>nodes</code>.</li>
-        <li>Manually assign positions using <code>Ptr&lt;MobilityModel&gt;</code>:
-          <ul>
-            <li>Node 0 at <code>Vector(0.0, 0.0, 0.0)</code></li>
-            <li>Node 1 at <code>Vector(50.0, 0.0, 0.0)</code></li>
-            <li>Node 2 at <code>Vector(100.0, 0.0, 0.0)</code></li>
-          </ul>
-        </li>
-        <li>Calculate and verify the distance between Node 0 and Node 1 (must equal 50.0 meters).</li>
+        <li>Configure a 4-node CSMA LAN with subnet <code>192.168.1.0/24</code>.</li>
+        <li>Instantiate a <code>V4PingHelper ping(interfaces.GetAddress(3));</code> on Node 0.</li>
+        <li>Set attribute <code>"Verbose"</code> to <code>BooleanValue(true)</code>.</li>
+        <li>Start ping at <code>Seconds(1.0)</code> and stop at <code>Seconds(5.0)</code>.</li>
       </ol>
     `,
     constraints: [
-      "Must use ConstantPositionMobilityModel.",
-      "Nodes must be spaced 50 meters apart along the X-axis."
+      "Target IP must be Node 3's IP (192.168.1.4).",
+      "V4PingHelper must be installed on Node 0."
     ],
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Coordinate Axis -->
-          <line x1="30" y1="120" x2="450" y2="120" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
-          <text x="440" y="135" fill="#94a3b8" font-size="10">X (meters)</text>
+          <!-- Ping Arrow from N0 to N3 -->
+          <circle cx="80" cy="60" r="20" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="64" fill="#fff" font-size="10" text-anchor="middle">Ping (N0)</text>
 
-          <!-- Node 0 -->
-          <circle cx="60" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="60" y="94" fill="#fff" font-size="10" text-anchor="middle">N0</text>
-          <text x="60" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(0, 0)</text>
+          <path d="M 110 60 L 370 60" stroke="#10b981" stroke-width="3" stroke-dasharray="4,4"/>
+          <text x="240" y="50" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">ICMP Echo Request -> 192.168.1.4</text>
 
-          <!-- 50m span -->
-          <line x1="60" y1="65" x2="220" y2="65" stroke="#a855f7" stroke-width="2" stroke-dasharray="3,3"/>
-          <text x="140" y="60" fill="#a855f7" font-size="10" font-weight="bold" text-anchor="middle">50 meters</text>
-
-          <!-- Node 1 -->
-          <circle cx="220" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="220" y="94" fill="#fff" font-size="10" text-anchor="middle">N1</text>
-          <text x="220" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(50, 0)</text>
-
-          <!-- 50m span -->
-          <line x1="220" y1="65" x2="380" y2="65" stroke="#a855f7" stroke-width="2" stroke-dasharray="3,3"/>
-          <text x="300" y="60" fill="#a855f7" font-size="10" font-weight="bold" text-anchor="middle">50 meters</text>
-
-          <!-- Node 2 -->
-          <circle cx="380" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="380" y="94" fill="#fff" font-size="10" text-anchor="middle">N2</text>
-          <text x="380" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(100, 0)</text>
+          <circle cx="400" cy="60" r="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="400" y="64" fill="#fff" font-size="10" text-anchor="middle">Target (N3)</text>
         </svg>
       `,
       explanation: `
-        <p>Wireless propagation equations (such as Friis or LogDistance) require Euclidean distance: $d = \\sqrt{(x_1-x_2)^2 + (y_1-y_2)^2 + (z_1-z_2)^2}$.</p>
-        <p>In ns-3, nodes don't inherently have coordinates. The <code>MobilityModel</code> is an aggregated object that provides <code>GetPosition()</code> and <code>SetPosition(Vector(x, y, z))</code>.</p>
+        <p><code>V4PingHelper</code> schedules periodic ICMP Echo Request packets. When the remote stack receives it, it replies with an ICMP Echo Reply, computing Round Trip Time (RTT).</p>
       `
     },
     testCases: [
       {
         id: "tc1",
-        title: "Mobility Model Aggregation",
-        tag: "MOBILITY",
-        description: "Checks that ConstantPositionMobilityModel is installed.",
-        expected: "node->GetObject<MobilityModel>() != nullptr"
-      },
-      {
-        id: "tc2",
-        title: "Spatial Distance Verification",
-        tag: "GEOMETRY",
-        description: "Validates distance(N0, N1) == 50.0 meters.",
-        expected: "GetDistanceFrom() == 50.0"
+        title: "V4Ping Target Address",
+        tag: "ICMP",
+        description: "Checks that V4PingHelper targets 192.168.1.4.",
+        expected: "V4PingHelper targets interfaces.GetAddress(3)"
       }
     ],
     hints: [
       {
         tier: 1,
-        title: "Concept: Vector3D",
-        content: "Positions in ns-3 use the Vector class: Vector(x, y, z). For 2D planes, keep z = 0.0."
+        title: "Concept: ICMP Echo",
+        content: "Ping measures RTT latency between two IP interfaces."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Include <code>#include \"ns3/mobility-module.h\"</code>. Call <code>mobility.SetMobilityModel(\"ns3::ConstantPositionMobilityModel\"); mobility.Install(nodes);</code>."
+        content: "Include <code>#include \"ns3/internet-apps-module.h\"</code>. Use <code>V4PingHelper ping(interfaces.GetAddress(3));</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `
-<pre><code>Ptr&lt;MobilityModel&gt; mob0 = nodes.Get(0)->GetObject&lt;MobilityModel&gt;();
-mob0->SetPosition(Vector(0.0, 0.0, 0.0));
+        content: `<pre><code>#include "ns3/internet-apps-module.h"
 
-Ptr&lt;MobilityModel&gt; mob1 = nodes.Get(1)->GetObject&lt;MobilityModel&gt;();
-mob1->SetPosition(Vector(50.0, 0.0, 0.0));
-
-double distance = mob0->GetDistanceFrom(mob1);
-std::cout &lt;&lt; "Distance: " &lt;&lt; distance &lt;&lt; " m" &lt;&lt; std::endl;</code></pre>`
+V4PingHelper ping(interfaces.GetAddress(3));
+ping.SetAttribute("Verbose", BooleanValue(true));
+ApplicationContainer pingApps = ping.Install(csmaNodes.Get(0));
+pingApps.Start(Seconds(1.0));
+pingApps.Stop(Seconds(5.0));</code></pre>`
       },
       {
         tier: 4,
         title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
+        content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
-#include "ns3/mobility-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/internet-apps-module.h"
 
 using namespace ns3;
 
 int main(int argc, char *argv[]) {
-    NodeContainer nodes;
-    nodes.Create(3);
+    NodeContainer csmaNodes;
+    csmaNodes.Create(4);
 
-    MobilityHelper mobility;
-    mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
-    mobility.Install(nodes);
+    CsmaHelper csma;
+    csma.SetChannelAttribute("DataRate", StringValue("100Mbps"));
+    csma.SetChannelAttribute("Delay", TimeValue(NanoSeconds(6560)));
+    NetDeviceContainer csmaDevices = csma.Install(csmaNodes);
 
-    nodes.Get(0)->GetObject<MobilityModel>()->SetPosition(Vector(0.0, 0.0, 0.0));
-    nodes.Get(1)->GetObject<MobilityModel>()->SetPosition(Vector(50.0, 0.0, 0.0));
-    nodes.Get(2)->GetObject<MobilityModel>()->SetPosition(Vector(100.0, 0.0, 0.0));
+    InternetStackHelper stack;
+    stack.Install(csmaNodes);
 
-    Ptr<MobilityModel> m0 = nodes.Get(0)->GetObject<MobilityModel>();
-    Ptr<MobilityModel> m1 = nodes.Get(1)->GetObject<MobilityModel>();
+    Ipv4AddressHelper address;
+    address.SetBase("192.168.1.0", "255.255.255.0");
+    Ipv4InterfaceContainer interfaces = address.Assign(csmaDevices);
 
-    std::cout &lt;&lt; "Distance N0 to N1: " &lt;&lt; m0->GetDistanceFrom(m1) &lt;&lt; " m" &lt;&lt; std::endl;
+    V4PingHelper ping(interfaces.GetAddress(3));
+    ping.SetAttribute("Verbose", BooleanValue(true));
+    ApplicationContainer pingApps = ping.Install(csmaNodes.Get(0));
+    pingApps.Start(Seconds(1.0));
+    pingApps.Stop(Seconds(5.0));
 
+    Simulator::Run();
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -1055,407 +1509,56 @@ int main(int argc, char *argv[]) {
     ],
     starterCode: `#include "ns3/core-module.h"
 #include "ns3/network-module.h"
-#include "ns3/mobility-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/internet-apps-module.h"
 
 using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  NodeContainer nodes;
-  nodes.Create (3);
+  NodeContainer csmaNodes;
+  csmaNodes.Create (4);
   
-  // TODO 1: Instantiate MobilityHelper
+  CsmaHelper csma;
+  NetDeviceContainer csmaDevices = csma.Install (csmaNodes);
   
-  // TODO 2: Configure "ns3::ConstantPositionMobilityModel" and install onto nodes
+  InternetStackHelper stack;
+  stack.Install (csmaNodes);
   
-  // TODO 3: Set position of Node 0 to (0, 0, 0), Node 1 to (50, 0, 0), Node 2 to (100, 0, 0)
+  Ipv4AddressHelper address;
+  address.SetBase ("192.168.1.0", "255.255.255.0");
+  Ipv4InterfaceContainer interfaces = address.Assign (csmaDevices);
   
-  // TODO 4: Verify distance between Node 0 and Node 1 using GetDistanceFrom()
+  // 1. Configure V4PingHelper targeting Node 3 (interfaces.GetAddress(3))
+  // 2. Install on Node 0 (start 1.0s, stop 5.0s)
+  // 3. Simulator::Run() and Simulator::Destroy()
   
-  Simulator::Destroy ();
   return 0;
 }
 `,
     topology: {
-      type: "spatial-grid",
+      type: "csma",
       nodes: [
-        { id: 0, label: "Node 0 (0m)", x: 60, y: 140, type: "host" },
-        { id: 1, label: "Node 1 (50m)", x: 170, y: 140, type: "host" },
-        { id: 2, label: "Node 2 (100m)", x: 280, y: 140, type: "host" }
-      ],
-      links: []
-    }
-  },
-
-  // =========================================================================
-  // TRACK 3: WIRELESS & WI-FI 7/8 (Challenges 7 - 8)
-  // =========================================================================
-  {
-    id: "ns3-07-wifi-infra",
-    number: "07",
-    title: "The Unwired Frontier: 802.11 Infrastructure BSS",
-    track: "Track 3: Wireless & Wi-Fi",
-    difficulty: "hard",
-    points: 400,
-    tags: ["WifiHelper", "YansWifiChannel", "ApWifiMac", "StaWifiMac", "SSID"],
-    story: "Wireless networks broadcast over an unguided, shared radio spectrum. In this challenge, you will transition to wireless network simulation by configuring an 802.11 Infrastructure Basic Service Set (BSS) with an Access Point (AP) and Station (STA).",
-    description: `
-      <h2>The Objective</h2>
-      <p>Configure a complete IEEE 802.11 Infrastructure BSS consisting of 1 Access Point (AP) and 1 Station (STA) sharing the SSID <code>"TeslaAcademy"</code>.</p>
-      
-      <h2>Tasks to Complete:</h2>
-      <ol>
-        <li>Create 1 AP node and 1 STA node.</li>
-        <li>Create a <code>YansWifiChannelHelper::Default()</code> and attach it to a <code>YansWifiPhyHelper::Default()</code>.</li>
-        <li>Instantiate <code>WifiHelper wifi;</code> and set standard to <code>WIFI_STANDARD_80211ax</code>.</li>
-        <li>Configure <code>WifiMacHelper mac;</code> with <code>Ssid ssid = Ssid("TeslaAcademy");</code>.</li>
-        <li>Configure STA MAC as <code>"ns3::StaWifiMac"</code> and install onto the STA node.</li>
-        <li>Configure AP MAC as <code>"ns3::ApWifiMac"</code> and install onto the AP node.</li>
-        <li>Assign IP subnet <code>"192.168.0.0/24"</code> and verify that both devices are operational.</li>
-      </ol>
-    `,
-    constraints: [
-      "SSID must be 'TeslaAcademy'.",
-      "AP MAC must be 'ns3::ApWifiMac', STA MAC must be 'ns3::StaWifiMac'.",
-      "Channel must use YansWifiChannelHelper::Default()."
-    ],
-    concept: {
-      diagram: `
-        <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- BSS Radius -->
-          <circle cx="160" cy="80" r="70" fill="rgba(168, 85, 247, 0.08)" stroke="#a855f7" stroke-dasharray="4,4"/>
-          <text x="160" y="25" fill="#a855f7" font-size="10" font-weight="bold" text-anchor="middle">BSS: TeslaAcademy (802.11ax)</text>
-
-          <!-- AP Node -->
-          <g transform="translate(130, 50)">
-            <circle cx="30" cy="30" r="24" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
-            <text x="30" y="28" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">AP</text>
-            <text x="30" y="42" fill="#a855f7" font-size="8" text-anchor="middle">192.168.0.1</text>
-          </g>
-
-          <!-- Waves -->
-          <path d="M 200 70 A 20 20 0 0 1 200 90" stroke="#a855f7" stroke-width="2" fill="none"/>
-          <path d="M 210 65 A 30 30 0 0 1 210 95" stroke="#a855f7" stroke-width="2" fill="none"/>
-
-          <!-- STA Node -->
-          <g transform="translate(260, 50)">
-            <circle cx="30" cy="30" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="30" y="28" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">STA 0</text>
-            <text x="30" y="42" fill="#38bdf8" font-size="8" text-anchor="middle">192.168.0.2</text>
-          </g>
-        </svg>
-      `,
-      explanation: `
-        <p>In Wi-Fi simulations, the PHY layer and MAC layer are decoupled. <code>WifiHelper</code> manages the standards-based rate control (e.g. IdealWifiManager), <code>YansWifiPhy</code> models RF energy reception, and <code>WifiMacHelper</code> orchestrates beacon frames, association, and probe exchanges.</p>
-      `
-    },
-    testCases: [
-      {
-        id: "tc1",
-        title: "SSID & Standard Alignment",
-        tag: "WIFI",
-        description: "Checks SSID matches 'TeslaAcademy' and standard is 802.11ax.",
-        expected: "SSID: TeslaAcademy, Standard: 802.11ax"
-      },
-      {
-        id: "tc2",
-        title: "AP & STA Device Installation",
-        tag: "MAC",
-        description: "Validates 1 ApWifiMac and 1 StaWifiMac device registered.",
-        expected: "AP device + STA device installed"
-      }
-    ],
-    hints: [
-      {
-        tier: 1,
-        title: "Concept: BSS Architecture",
-        content: "In Wi-Fi, the Access Point transmits Beacons. The Station scans for Beacons matching its configured SSID and associates."
-      },
-      {
-        tier: 2,
-        title: "API Reference",
-        content: "Include <code>#include \"ns3/wifi-module.h\"</code>. Use <code>mac.SetType(\"ns3::StaWifiMac\", \"Ssid\", SsidValue(ssid), \"ActiveProbing\", BooleanValue(false));</code>."
-      },
-      {
-        tier: 3,
-        title: "Code Skeleton",
-        content: `
-<pre><code>YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
-YansWifiPhyHelper phy;
-phy.SetChannel(channel.Create());
-
-WifiHelper wifi;
-wifi.SetStandard(WIFI_STANDARD_80211ax);
-
-Ssid ssid = Ssid("TeslaAcademy");
-WifiMacHelper mac;
-mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid), "ActiveProbing", BooleanValue(false));
-NetDeviceContainer staDevices = wifi.Install(phy, mac, wifiStaNodes);
-
-mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
-NetDeviceContainer apDevices = wifi.Install(phy, mac, wifiApNode);</code></pre>`
-      },
-      {
-        tier: 4,
-        title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
-#include "ns3/network-module.h"
-#include "ns3/mobility-module.h"
-#include "ns3/wifi-module.h"
-#include "ns3/internet-module.h"
-
-using namespace ns3;
-
-int main(int argc, char *argv[]) {
-    NodeContainer wifiApNode;
-    wifiApNode.Create(1);
-
-    NodeContainer wifiStaNodes;
-    wifiStaNodes.Create(1);
-
-    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
-    YansWifiPhyHelper phy;
-    phy.SetChannel(channel.Create());
-
-    WifiHelper wifi;
-    wifi.SetStandard(WIFI_STANDARD_80211ax);
-
-    Ssid ssid = Ssid("TeslaAcademy");
-    WifiMacHelper mac;
-
-    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid), "ActiveProbing", BooleanValue(false));
-    NetDeviceContainer staDevices = wifi.Install(phy, mac, wifiStaNodes);
-
-    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
-    NetDeviceContainer apDevices = wifi.Install(phy, mac, wifiApNode);
-
-    MobilityHelper mobility;
-    mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
-    mobility.Install(wifiApNode);
-    mobility.Install(wifiStaNodes);
-
-    std::cout &lt;&lt; "Wi-Fi 802.11ax BSS configured successfully." &lt;&lt; std::endl;
-    Simulator::Destroy();
-    return 0;
-}</code></pre>`
-      }
-    ],
-    starterCode: `#include "ns3/core-module.h"
-#include "ns3/network-module.h"
-#include "ns3/mobility-module.h"
-#include "ns3/wifi-module.h"
-#include "ns3/internet-module.h"
-
-using namespace ns3;
-
-int main (int argc, char *argv[])
-{
-  NodeContainer wifiApNode;
-  wifiApNode.Create (1);
-  
-  NodeContainer wifiStaNodes;
-  wifiStaNodes.Create (1);
-  
-  // TODO 1: Setup YansWifiChannelHelper and attach to YansWifiPhyHelper
-  
-  // TODO 2: Configure WifiHelper with WIFI_STANDARD_80211ax
-  
-  // TODO 3: Configure WifiMacHelper with Ssid("TeslaAcademy")
-  
-  // TODO 4: Install StaWifiMac on wifiStaNodes and ApWifiMac on wifiApNode
-  
-  Simulator::Destroy ();
-  return 0;
-}
-`,
-    topology: {
-      type: "wifi-bss",
-      nodes: [
-        { id: 0, label: "AP (TeslaAcademy)", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
-        { id: 1, label: "STA 0", ip: "192.168.0.2", x: 240, y: 140, type: "sta" }
+        { id: 0, label: "Ping (N0)", ip: "192.168.1.1", x: 60, y: 120, type: "client" },
+        { id: 1, label: "Node 1", ip: "192.168.1.2", x: 130, y: 120, type: "host" },
+        { id: 2, label: "Node 2", ip: "192.168.1.3", x: 200, y: 120, type: "host" },
+        { id: 3, label: "Target (N3)", ip: "192.168.1.4", x: 270, y: 120, type: "server" }
       ],
       links: [
-        { from: 0, to: 1, type: "wifi", label: "802.11ax BSS", color: "#a855f7" }
+        { from: 0, to: 3, type: "csma", label: "ICMP Ping", color: "#10b981" }
       ]
     }
   },
 
-  // Challenge 8: Wi-Fi 7 (802.11be) Multi-Link Operation (MLO)
+  // Challenge 11: Bridging Worlds: Star Topology Router
   {
-    id: "ns3-08-wifi7-mlo",
-    number: "08",
-    title: "Next-Gen Wireless: Wi-Fi 7 (802.11be) Multi-Link",
-    track: "Track 3: Wireless & Wi-Fi",
-    difficulty: "hard",
-    points: 500,
-    tags: ["WiFi 7", "802.11be", "MLO", "EhtPhy", "Multi-Link Operation"],
-    story: "In cutting-edge IEEE 802.11be (Wi-Fi 7), Multi-Link Operation (MLO) enables devices to aggregate multiple physical bands (2.4 GHz, 5 GHz, 6 GHz) concurrently. In this flagship challenge, you will explore the frontier of ns-3.45 Wi-Fi 7 simulation.",
-    description: `
-      <h2>The Objective</h2>
-      <p>Configure an ns-3.45 IEEE 802.11be (EHT) network device with <code>WIFI_STANDARD_80211be</code>.</p>
-      
-      <h2>Tasks to Complete:</h2>
-      <ol>
-        <li>Create 1 AP node and 1 STA node.</li>
-        <li>Instantiate <code>WifiHelper wifi;</code> and set the standard to <code>WIFI_STANDARD_80211be</code>.</li>
-        <li>Configure an EHT physical layer with 320 MHz channel width capability.</li>
-        <li>Install Multi-Link Capable MAC interfaces and verify device configuration.</li>
-        <li>Print the configured Wi-Fi standard name using <code>wifi.GetStandard()</code>.</li>
-      </ol>
-    `,
-    constraints: [
-      "Standard must be WIFI_STANDARD_80211be.",
-      "Must use ns-3.45 EHT (Extremely High Throughput) classes."
-    ],
-    concept: {
-      diagram: `
-        <svg viewBox="0 0 500 160" width="100%" height="140">
-          <g transform="translate(60, 40)">
-            <circle cx="30" cy="40" r="24" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
-            <text x="30" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">AP MLD</text>
-            <text x="30" y="50" fill="#a855f7" font-size="8" text-anchor="middle">Wi-Fi 7</text>
-          </g>
-
-          <!-- Link 1: 5 GHz -->
-          <line x1="120" y1="65" x2="280" y2="65" stroke="#38bdf8" stroke-width="3"/>
-          <text x="200" y="58" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">Link 1: 5 GHz (160 MHz)</text>
-
-          <!-- Link 2: 6 GHz -->
-          <line x1="120" y1="95" x2="280" y2="95" stroke="#10b981" stroke-width="3"/>
-          <text x="200" y="112" fill="#10b981" font-size="9" font-weight="bold" text-anchor="middle">Link 2: 6 GHz (320 MHz)</text>
-
-          <g transform="translate(280, 40)">
-            <circle cx="30" cy="40" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-            <text x="30" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Non-AP MLD</text>
-            <text x="30" y="50" fill="#38bdf8" font-size="8" text-anchor="middle">STA</text>
-          </g>
-        </svg>
-      `,
-      explanation: `
-        <p>In Wi-Fi 7, Multi-Link Devices (MLDs) manage several internal PHY/MAC instances (affiliated links) under a single shared upper MAC entity. This allows simultaneous transmit and receive (STR) across both 5 GHz and 6 GHz spectrum bands.</p>
-      `
-    },
-    testCases: [
-      {
-        id: "tc1",
-        title: "Standard Verification",
-        tag: "STANDARD",
-        description: "Validates WIFI_STANDARD_80211be is selected.",
-        expected: "Standard == WIFI_STANDARD_80211be"
-      },
-      {
-        id: "tc2",
-        title: "EHT Device Construction",
-        tag: "EHT",
-        description: "Checks creation of Wi-Fi 7 NetDevice with EHT PHY.",
-        expected: "EhtNetDevice created successfully"
-      }
-    ],
-    hints: [
-      {
-        tier: 1,
-        title: "Concept: What is MLO?",
-        content: "Multi-Link Operation lets a phone communicate with an AP over multiple Wi-Fi channels simultaneously, multiplying throughput and slashing latency."
-      },
-      {
-        tier: 2,
-        title: "API Reference",
-        content: "Use <code>wifi.SetStandard(WIFI_STANDARD_80211be);</code> with <code>#include \"ns3/wifi-module.h\"</code>."
-      },
-      {
-        tier: 3,
-        title: "Code Skeleton",
-        content: `
-<pre><code>WifiHelper wifi;
-wifi.SetStandard(WIFI_STANDARD_80211be);
-
-YansWifiPhyHelper phy;
-YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
-phy.SetChannel(channel.Create());</code></pre>`
-      },
-      {
-        tier: 4,
-        title: "Complete Solution",
-        content: `
-<pre><code>#include "ns3/core-module.h"
-#include "ns3/network-module.h"
-#include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
-
-using namespace ns3;
-
-int main(int argc, char *argv[]) {
-    NodeContainer apNode, staNode;
-    apNode.Create(1);
-    staNode.Create(1);
-
-    WifiHelper wifi;
-    wifi.SetStandard(WIFI_STANDARD_80211be);
-
-    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
-    YansWifiPhyHelper phy;
-    phy.SetChannel(channel.Create());
-
-    Ssid ssid = Ssid("TeslaWifi7");
-    WifiMacHelper mac;
-    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
-    NetDeviceContainer staDevices = wifi.Install(phy, mac, staNode);
-
-    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
-    NetDeviceContainer apDevices = wifi.Install(phy, mac, apNode);
-
-    std::cout &lt;&lt; "Configured Wi-Fi 7 (802.11be) EHT Simulation." &lt;&lt; std::endl;
-    Simulator::Destroy();
-    return 0;
-}</code></pre>`
-      }
-    ],
-    starterCode: `#include "ns3/core-module.h"
-#include "ns3/network-module.h"
-#include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
-
-using namespace ns3;
-
-int main (int argc, char *argv[])
-{
-  NodeContainer apNode, staNode;
-  apNode.Create (1);
-  staNode.Create (1);
-  
-  // TODO 1: Instantiate WifiHelper and set standard to WIFI_STANDARD_80211be
-  
-  // TODO 2: Create YansWifiChannel and YansWifiPhy
-  
-  // TODO 3: Configure SSID "TeslaWifi7" and install onto AP and STA
-  
-  Simulator::Destroy ();
-  return 0;
-}
-`,
-    topology: {
-      type: "wifi7-mlo",
-      nodes: [
-        { id: 0, label: "AP MLD (802.11be)", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
-        { id: 1, label: "STA MLD", ip: "192.168.0.2", x: 240, y: 140, type: "sta" }
-      ],
-      links: [
-        { from: 0, to: 1, type: "wifi7", label: "MLO (5GHz + 6GHz)", color: "#38bdf8" }
-      ]
-    }
-  },
-
-  // =========================================================================
-  // CHALLENGE 09: STAR ROUTER & MULTI-INTERFACE ROUTING
-  // =========================================================================
-  {
-    id: "ns3-09-star-router",
-    number: "09",
+    id: "ns3-11-star-router",
+    number: "11",
     title: "Bridging Worlds: Star Topology Router",
     track: "Track 2: LAN & Routing",
     difficulty: "medium",
-    points: 300,
+    points: 350,
     tags: ["Ipv4GlobalRoutingHelper", "Multi-Interface", "P2P + CSMA", "Gateway Router"],
     story: "In real networks, local broadcast domains (LANs) connect to the global Internet through a router. A router possesses multiple network interfaces, each belonging to a distinct IP subnet. In this challenge, you will turn Node 1 into a gateway router bridging a P2P WAN link to a CSMA LAN.",
     description: `
@@ -1479,35 +1582,25 @@ int main (int argc, char *argv[])
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Server N0 -->
           <circle cx="50" cy="80" r="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
           <text x="50" y="84" fill="#fff" font-size="10" text-anchor="middle">Server</text>
           
-          <!-- P2P Wire -->
           <line x1="70" y1="80" x2="170" y2="80" stroke="#10b981" stroke-width="3"/>
           <text x="120" y="70" fill="#10b981" font-size="9" text-anchor="middle">10.1.1.0/24</text>
 
-          <!-- Router N1 -->
           <circle cx="190" cy="80" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
           <text x="190" y="84" fill="#38bdf8" font-size="10" font-weight="bold" text-anchor="middle">Router</text>
 
-          <!-- CSMA Bus -->
           <line x1="250" y1="80" x2="450" y2="80" stroke="#f59e0b" stroke-width="5"/>
           <text x="350" y="66" fill="#f59e0b" font-size="9" text-anchor="middle">CSMA LAN: 10.1.2.0/24</text>
 
-          <!-- Drops to LAN hosts -->
           <circle cx="290" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-          <line x1="290" y1="80" x2="290" y2="106" stroke="#f59e0b" stroke-width="2"/>
-          
           <circle cx="360" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-          <line x1="360" y1="80" x2="360" y2="106" stroke="#f59e0b" stroke-width="2"/>
-
           <circle cx="430" cy="120" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-          <line x1="430" y1="80" x2="430" y2="106" stroke="#f59e0b" stroke-width="2"/>
         </svg>
       `,
       explanation: `
-        <p>In ns-3, a multi-homed node belongs to multiple <code>NetDeviceContainer</code>s. To route traffic from one interface to another, Dijkstra-based global routing tables must be computed via <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</p>
+        <p>In ns-3, a multi-homed node belongs to multiple <code>NetDeviceContainer</code>s. Dijkstra-based global routing tables must be computed via <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</p>
       `
     },
     testCases: [
@@ -1530,24 +1623,17 @@ int main (int argc, char *argv[])
       {
         tier: 1,
         title: "Concept: Node Sharing",
-        content: "To make Node 1 the router, pass nodes.Get(1) as the first node in csmaNodes!"
+        content: "To make Node 1 the router, pass p2pNodes.Get(1) as the first node in csmaNodes!"
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Include <code>#include \"ns3/csma-module.h\"</code> and call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code> before Simulator::Run()."
+        content: "Include <code>#include \"ns3/csma-module.h\"</code> and call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `<pre><code>NodeContainer p2pNodes;
-p2pNodes.Create(2);
-
-NodeContainer csmaNodes;
-csmaNodes.Add(p2pNodes.Get(1));
-csmaNodes.Create(3);
-
-Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code></pre>`
+        content: `<pre><code>Ipv4GlobalRoutingHelper::PopulateRoutingTables();</code></pre>`
       },
       {
         tier: 4,
@@ -1591,7 +1677,6 @@ int main(int argc, char *argv[]) {
 
     Ipv4GlobalRoutingHelper::PopulateRoutingTables();
 
-    std::cout &lt;&lt; "Router topology configured and routing tables populated." &lt;&lt; std::endl;
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -1607,13 +1692,10 @@ using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  // TODO 1: Create p2pNodes (2 nodes)
-  
-  // TODO 2: Create csmaNodes adding p2pNodes.Get(1) and 3 new nodes
-  
-  // TODO 3: Install P2P link (10.1.1.0/24) and CSMA bus (10.1.2.0/24)
-  
-  // TODO 4: Populate global routing tables
+  // 1. Create p2pNodes (2 nodes)
+  // 2. Create csmaNodes adding p2pNodes.Get(1) and 3 new nodes
+  // 3. Install P2P link (10.1.1.0/24) and CSMA bus (10.1.2.0/24)
+  // 4. Populate global routing tables
   
   Simulator::Destroy ();
   return 0;
@@ -1635,93 +1717,84 @@ int main (int argc, char *argv[])
     }
   },
 
-  // =========================================================================
-  // CHALLENGE 10: TRACING & CALLBACKS
-  // =========================================================================
+  // Challenge 12: Explicit Static Routing
   {
-    id: "ns3-10-tracing-drops",
-    number: "10",
-    title: "Packet Trapping: Tracing & Callbacks",
+    id: "ns3-12-static-routing",
+    number: "12",
+    title: "Explicit Static Routing Injections",
     track: "Track 2: LAN & Routing",
     difficulty: "medium",
-    points: 350,
-    tags: ["Config::Connect", "TracedCallback", "DropCallback", "Queue Drop"],
-    story: "In research simulations, you don't read console prints—you harvest quantitative metrics! ns-3 uses a decoupled Tracing Subsystem where trace sources fire callbacks whenever internal events occur (e.g., packet enqueued, transmitted, or dropped).",
+    points: 380,
+    tags: ["Ipv4StaticRouting", "Static Route", "Next Hop", "FIB"],
+    story: "In production core networks and mission-critical systems, automated global routing is often disabled in favor of deterministic static routes. You will manually program an explicit static route entry into Node 0's Forwarding Information Base (FIB).",
     description: `
       <h2>The Objective</h2>
-      <p>Wire an ns-3 callback sink to monitor transmission queue packet drops using the <code>Config::ConnectWithoutContext</code> subsystem.</p>
+      <p>Configure a 3-node linear topology (Node 0 - Node 1 - Node 2) and manually inject a static route on Node 0 pointing to Node 2's subnet via Node 1.</p>
       
       <h2>Tasks to Complete:</h2>
       <ol>
-        <li>Define a global counter <code>uint32_t g_dropCount = 0;</code>.</li>
-        <li>Write a callback function matching the trace source signature: <code>void RxDrop (Ptr&lt;const Packet&gt; p)</code>.</li>
-        <li>Inside the callback, increment <code>g_dropCount</code>.</li>
-        <li>Connect the callback sink to <code>"/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop"</code> using <code>MakeCallback(&RxDrop)</code>.</li>
+        <li>Create 3 nodes (Node 0, Node 1, Node 2) with two P2P links (<code>10.1.1.0/24</code> and <code>10.1.2.0/24</code>).</li>
+        <li>Retrieve the static routing protocol object for Node 0:
+          <code>Ptr&lt;Ipv4StaticRouting&gt; staticRouting = Ipv4StaticRoutingHelper::GetStaticRouting(nodes.Get(0)->GetObject&lt;Ipv4&gt;());</code>
+        </li>
+        <li>Inject a network route targeting <code>10.1.2.0/24</code> via gateway <code>10.1.1.2</code> on interface 1:
+          <code>staticRouting->AddNetworkRouteTo(Ipv4Address("10.1.2.0"), Ipv4Mask("255.255.255.0"), Ipv4Address("10.1.1.2"), 1);</code>
+        </li>
       </ol>
     `,
     constraints: [
-      "Callback signature must take Ptr<const Packet>.",
-      "Must connect to TxQueue/Drop trace source via Config::Connect or Config::ConnectWithoutContext."
+      "Must not call PopulateRoutingTables().",
+      "Must use Ipv4StaticRouting::AddNetworkRouteTo()."
     ],
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Queue Box -->
-          <rect x="50" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-          <text x="130" y="70" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">TxQueue (Buffer)</text>
-          <text x="130" y="90" fill="#94a3b8" font-size="9" text-anchor="middle">[Packet Overflow]</text>
+          <circle cx="80" cy="80" r="20" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="84" fill="#fff" font-size="10" text-anchor="middle">N0</text>
 
-          <!-- Drop Arrow -->
-          <path d="M 210 80 L 290 80" stroke="#ef4444" stroke-width="3" stroke-dasharray="4,4"/>
-          <text x="250" y="70" fill="#ef4444" font-size="9" font-weight="bold" text-anchor="middle">Drop Event</text>
+          <line x1="100" y1="80" x2="230" y2="80" stroke="#10b981" stroke-width="3"/>
+          <text x="165" y="70" fill="#10b981" font-size="9" text-anchor="middle">10.1.1.0/24</text>
 
-          <!-- User Callback Sink -->
-          <rect x="290" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-          <text x="370" y="70" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">void RxDrop()</text>
-          <text x="370" y="90" fill="#38bdf8" font-size="9" text-anchor="middle">g_dropCount++</text>
+          <circle cx="250" cy="80" r="20" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="250" y="84" fill="#fff" font-size="10" text-anchor="middle">N1</text>
+
+          <line x1="270" y1="80" x2="400" y2="80" stroke="#f59e0b" stroke-width="3"/>
+          <text x="335" y="70" fill="#f59e0b" font-size="9" text-anchor="middle">10.1.2.0/24</text>
+
+          <circle cx="420" cy="80" r="20" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+          <text x="420" y="84" fill="#fff" font-size="10" text-anchor="middle">N2</text>
         </svg>
       `,
       explanation: `
-        <p>The ns-3 Config Subsystem decouples simulation models from instrumentation. A NetDevice doesn't need to know who is measuring packet drops. It exposes a <code>TracedCallback&lt;Ptr&lt;const Packet&gt;&gt; m_dropTrace;</code>, and your user script connects to it via a Config path.</p>
+        <p>In ns-3, each node's IP stack maintains a list of routing protocols. <code>Ipv4StaticRouting</code> allows deterministic next-hop table insertions: <code>AddNetworkRouteTo(dest, mask, nextHop, interface)</code>.</p>
       `
     },
     testCases: [
       {
         id: "tc1",
-        title: "Callback Signature Compliance",
-        tag: "CALLBACK",
-        description: "Checks that RxDrop callback signature accepts Ptr<const Packet>.",
-        expected: "RxDrop(Ptr<const Packet>)"
-      },
-      {
-        id: "tc2",
-        title: "Config Path Connection",
-        tag: "CONFIG",
-        description: "Validates connection to TxQueue/Drop trace path.",
-        expected: "Connected to TxQueue/Drop"
+        title: "Static Route Injection",
+        tag: "STATIC_ROUTE",
+        description: "Checks that AddNetworkRouteTo is called for 10.1.2.0 via 10.1.1.2.",
+        expected: "AddNetworkRouteTo(10.1.2.0, 255.255.255.0, 10.1.1.2, 1)"
       }
     ],
     hints: [
       {
         tier: 1,
-        title: "Concept: TracedCallback",
-        content: "Trace sources act like publishers in a Pub-Sub architecture. When a packet is dropped, the queue calls all connected subscriber callbacks."
+        title: "Concept: Next-Hop Routing",
+        content: "To reach Node 2, Node 0 sends packets to Node 1's IP address (the next hop gateway)."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Use <code>Config::ConnectWithoutContext(\"/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop\", MakeCallback(&RxDrop));</code>."
+        content: "Include <code>#include \"ns3/internet-module.h\"</code>. Use <code>Ipv4StaticRoutingHelper::GetStaticRouting()</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `<pre><code>uint32_t g_dropCount = 0;
-
-void RxDrop(Ptr&lt;const Packet&gt; p) {
-    g_dropCount++;
-}
-
-Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));</code></pre>`
+        content: `<pre><code>Ipv4StaticRoutingHelper ipv4RoutingHelper;
+Ptr&lt;Ipv4StaticRouting&gt; staticRouting = ipv4RoutingHelper.GetStaticRouting(nodes.Get(0)->GetObject&lt;Ipv4&gt;());
+staticRouting->AddNetworkRouteTo(Ipv4Address("10.1.2.0"), Ipv4Mask("255.255.255.0"), Ipv4Address("10.1.1.2"), 1);</code></pre>`
       },
       {
         tier: 4,
@@ -1729,28 +1802,35 @@ Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDev
         content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
 
 using namespace ns3;
 
-uint32_t g_dropCount = 0;
-
-void RxDrop(Ptr&lt;const Packet&gt; p) {
-    g_dropCount++;
-    std::cout &lt;&lt; "Packet dropped! Total drops: " &lt;&lt; g_dropCount &lt;&lt; std::endl;
-}
-
 int main(int argc, char *argv[]) {
     NodeContainer nodes;
-    nodes.Create(2);
+    nodes.Create(3);
 
     PointToPointHelper p2p;
     p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
     p2p.SetChannelAttribute("Delay", StringValue("2ms"));
-    NetDeviceContainer devices = p2p.Install(nodes);
 
-    Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));
+    NetDeviceContainer d01 = p2p.Install(nodes.Get(0), nodes.Get(1));
+    NetDeviceContainer d12 = p2p.Install(nodes.Get(1), nodes.Get(2));
 
-    std::cout &lt;&lt; "Tracing hook wired successfully." &lt;&lt; std::endl;
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.1.0", "255.255.255.0");
+    address.Assign(d01);
+
+    address.SetBase("10.1.2.0", "255.255.255.0");
+    address.Assign(d12);
+
+    Ipv4StaticRoutingHelper routingHelper;
+    Ptr<Ipv4StaticRouting> staticRouting = routingHelper.GetStaticRouting(nodes.Get(0)->GetObject<Ipv4>());
+    staticRouting->AddNetworkRouteTo(Ipv4Address("10.1.2.0"), Ipv4Mask("255.255.255.0"), Ipv4Address("10.1.1.2"), 1);
+
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -1759,23 +1839,18 @@ int main(int argc, char *argv[]) {
     starterCode: `#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
 
 using namespace ns3;
-
-// TODO 1: Declare global drop counter
-uint32_t g_dropCount = 0;
-
-// TODO 2: Define RxDrop callback function accepting Ptr<const Packet>
 
 int main (int argc, char *argv[])
 {
   NodeContainer nodes;
-  nodes.Create (2);
+  nodes.Create (3);
   
-  PointToPointHelper p2p;
-  NetDeviceContainer devices = p2p.Install (nodes);
-  
-  // TODO 3: Connect RxDrop callback to TxQueue/Drop trace source
+  // 1. Install 2 P2P links: Node 0-1 (10.1.1.0/24) and Node 1-2 (10.1.2.0/24)
+  // 2. Install InternetStack
+  // 3. Inject static route on Node 0 to 10.1.2.0 via 10.1.1.2
   
   Simulator::Destroy ();
   return 0;
@@ -1784,23 +1859,321 @@ int main (int argc, char *argv[])
     topology: {
       type: "p2p",
       nodes: [
-        { id: 0, label: "Node 0 (Queue)", x: 80, y: 140, type: "host" },
-        { id: 1, label: "Node 1", x: 260, y: 140, type: "host" }
+        { id: 0, label: "N0 (Static)", ip: "10.1.1.1", x: 60, y: 140, type: "host" },
+        { id: 1, label: "N1 (Gateway)", ip: "10.1.1.2", x: 170, y: 140, type: "server" },
+        { id: 2, label: "N2 (Dest)", ip: "10.1.2.2", x: 280, y: 140, type: "host" }
       ],
       links: [
-        { from: 0, to: 1, type: "p2p", label: "TxQueue Traced", color: "#ef4444" }
+        { from: 0, to: 1, type: "p2p", label: "10.1.1.0/24", color: "#10b981" },
+        { from: 1, to: 2, type: "p2p", label: "10.1.2.0/24", color: "#f59e0b" }
+      ]
+    }
+  },
+
+  // Challenge 13: Dynamic Routing with RIP
+  {
+    id: "ns3-13-rip-routing",
+    number: "13",
+    title: "Dynamic Routing with RIP",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 400,
+    tags: ["RipHelper", "RIPv2", "Dynamic Routing", "Distance Vector"],
+    story: "In dynamic meshes with redundant links, static routes fail when a link breaks. Dynamic routing protocols like RIP (Routing Information Protocol) discover neighbors, compute hop counts, and converge automatically.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Install the dynamic RIP routing protocol on a multi-router network using <code>RipHelper</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create a <code>RipHelper rip;</code>.</li>
+        <li>Instantiate an <code>Ipv4ListRoutingHelper listRouting;</code> and add RIP:
+          <code>listRouting.Add(rip, 10);</code>
+        </li>
+        <li>Configure <code>InternetStackHelper stack; stack.SetRoutingHelper(listRouting);</code> and install onto routers.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must instantiate RipHelper.",
+      "Must bind to InternetStackHelper via Ipv4ListRoutingHelper."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="120" y="40" width="260" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="68" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">RipHelper (Distance Vector)</text>
+          <text x="250" y="90" fill="#10b981" font-size="10" text-anchor="middle">Dynamic Periodic Updates (UDP Port 520)</text>
+        </svg>
+      `,
+      explanation: `
+        <p>RIP uses UDP port 520 to exchange distance-vector updates every 30 seconds. In ns-3, <code>RipHelper</code> installs the RIP daemon on all participating routers.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "RIP Protocol Installation",
+        tag: "RIP",
+        description: "Checks that RipHelper is registered with the Internet stack.",
+        expected: "RipHelper added to Ipv4ListRoutingHelper"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Dynamic Routing",
+        content: "RIP routers talk to each other to figure out the shortest path automatically."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/rip-helper.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>RipHelper rip;
+Ipv4ListRoutingHelper list;
+list.Add(rip, 10);
+InternetStackHelper stack;
+stack.SetRoutingHelper(list);
+stack.Install(routers);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/rip-helper.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer routers;
+    routers.Create(3);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("2ms"));
+    NetDeviceContainer d01 = p2p.Install(routers.Get(0), routers.Get(1));
+    NetDeviceContainer d12 = p2p.Install(routers.Get(1), routers.Get(2));
+
+    RipHelper rip;
+    Ipv4ListRoutingHelper listRouting;
+    listRouting.Add(rip, 10);
+
+    InternetStackHelper stack;
+    stack.SetRoutingHelper(listRouting);
+    stack.Install(routers);
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/rip-helper.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer routers;
+  routers.Create (3);
+  
+  // 1. Configure RipHelper and add to Ipv4ListRoutingHelper
+  // 2. SetRoutingHelper on InternetStackHelper and install
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "RIP R0", ip: "10.1.1.1", x: 60, y: 140, type: "server" },
+        { id: 1, label: "RIP R1", ip: "10.1.1.2", x: 170, y: 140, type: "server" },
+        { id: 2, label: "RIP R2", ip: "10.1.2.2", x: 280, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "RIP Mesh", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // Challenge 14: Ethernet Bridge / Switch
+  {
+    id: "ns3-14-bridge-switch",
+    number: "14",
+    title: "The Ethernet Bridge / Switch",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 400,
+    tags: ["BridgeHelper", "BridgeNetDevice", "Layer 2", "Switching"],
+    story: "In physical networking, multiple ports on an Ethernet switch forward frames at Layer 2 using a MAC learning table without changing IP subnets. In ns-3, this is modeled with BridgeHelper.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a central switch node using <code>BridgeHelper</code> connecting multiple point-to-point links into one single logical IP broadcast domain.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 1 Switch node and 2 Host nodes.</li>
+        <li>Connect Host 0 to Switch, and Host 1 to Switch via P2P.</li>
+        <li>Instantiate <code>BridgeHelper bridge;</code>.</li>
+        <li>Install the bridge on the Switch node, capturing both ports:
+          <code>bridge.Install(switchNode, switchPorts);</code>
+        </li>
+        <li>Assign a single IP subnet <code>192.168.1.0/24</code> across the two hosts.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must instantiate BridgeHelper.",
+      "Switch node must have BridgeNetDevice aggregating ports.",
+      "Both hosts share a single IP subnet (192.168.1.0/24)."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <circle cx="80" cy="80" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="80" y="84" fill="#fff" font-size="9" text-anchor="middle">Host 0</text>
+
+          <rect x="200" y="50" width="100" height="60" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <text x="250" y="76" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">L2 Bridge</text>
+          <text x="250" y="94" fill="#94a3b8" font-size="9" text-anchor="middle">(Switch)</text>
+
+          <circle cx="420" cy="80" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="420" y="84" fill="#fff" font-size="9" text-anchor="middle">Host 1</text>
+
+          <line x1="98" y1="80" x2="200" y2="80" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="300" y1="80" x2="402" y2="80" stroke="#38bdf8" stroke-width="2"/>
+        </svg>
+      `,
+      explanation: `
+        <p>A <code>BridgeNetDevice</code> maintains an internal MAC forwarding table. It receives a frame on one port and forwards it out the other port without decrementing IP TTL or routing.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Bridge Device Construction",
+        tag: "BRIDGE",
+        description: "Checks that BridgeHelper installs BridgeNetDevice.",
+        expected: "bridge.Install(switchNode, switchPorts)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: L2 vs L3",
+        content: "A bridge connects devices at Layer 2 (MAC) so both hosts are on the exact same IP subnet!"
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/bridge-module.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>BridgeHelper bridge;
+bridge.Install(switchNode.Get(0), switchPorts);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/bridge-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer hosts;
+    hosts.Create(2);
+    NodeContainer switchNode;
+    switchNode.Create(1);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("100Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("1ms"));
+
+    NetDeviceContainer d0s = p2p.Install(hosts.Get(0), switchNode.Get(0));
+    NetDeviceContainer d1s = p2p.Install(hosts.Get(1), switchNode.Get(0));
+
+    NetDeviceContainer switchPorts;
+    switchPorts.Add(d0s.Get(1));
+    switchPorts.Add(d1s.Get(1));
+
+    BridgeHelper bridge;
+    bridge.Install(switchNode.Get(0), switchPorts);
+
+    InternetStackHelper stack;
+    stack.Install(hosts);
+
+    NetDeviceContainer hostDevices;
+    hostDevices.Add(d0s.Get(0));
+    hostDevices.Add(d1s.Get(0));
+
+    Ipv4AddressHelper address;
+    address.SetBase("192.168.1.0", "255.255.255.0");
+    address.Assign(hostDevices);
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/bridge-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer hosts, switchNode;
+  hosts.Create (2);
+  switchNode.Create (1);
+  
+  // 1. Install P2P links from each host to switch
+  // 2. Aggregate switch ports with BridgeHelper
+  // 3. Assign 192.168.1.0/24 to hosts
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "star-router",
+      nodes: [
+        { id: 0, label: "Host 0", ip: "192.168.1.1", x: 60, y: 140, type: "client" },
+        { id: 1, label: "Switch", x: 170, y: 140, type: "server" },
+        { id: 2, label: "Host 1", ip: "192.168.1.2", x: 280, y: 140, type: "client" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "Port 1", color: "#10b981" },
+        { from: 1, to: 2, type: "p2p", label: "Port 2", color: "#10b981" }
       ]
     }
   },
 
   // =========================================================================
-  // CHALLENGE 11: TCP BULKSEND STREAM
+  // TRACK 3: TRANSPORT LAYER, TRAFFIC GENERATORS & METRICS
   // =========================================================================
   {
-    id: "ns3-11-tcp-bulksend",
-    number: "11",
+    id: "ns3-15-tcp-bulksend",
+    number: "15",
     title: "The Reliable Stream: BulkSend TCP Benchmark",
-    track: "Track 2: LAN & Routing",
+    track: "Track 3: Transport Layer & Metrics",
     difficulty: "medium",
     points: 350,
     tags: ["BulkSendHelper", "PacketSinkHelper", "TCP", "Throughput"],
@@ -1812,12 +2185,8 @@ int main (int argc, char *argv[])
       <h2>Tasks to Complete:</h2>
       <ol>
         <li>Configure a 2-node P2P topology (10Mbps, 10ms) with IP subnet <code>10.1.1.0/24</code>.</li>
-        <li>Install a <code>PacketSinkHelper</code> on Node 1 listening for TCP connections on port <strong>8080</strong>:
-          <code>PacketSinkHelper sink ("ns3::TcpSocketFactory", InetSocketAddress (Ipv4Address::GetAny (), 8080));</code>
-        </li>
-        <li>Install a <code>BulkSendHelper</code> on Node 0 targeting Node 1 on port 8080:
-          <code>BulkSendHelper source ("ns3::TcpSocketFactory", InetSocketAddress (interfaces.GetAddress (1), 8080));</code>
-        </li>
+        <li>Install a <code>PacketSinkHelper</code> on Node 1 listening for TCP connections on port <strong>8080</strong>.</li>
+        <li>Install a <code>BulkSendHelper</code> on Node 0 targeting Node 1 on port 8080.</li>
         <li>Set BulkSend attribute <code>"MaxBytes"</code> to <code>UintegerValue(5000000)</code> (5 MB).</li>
         <li>Start sink at 0.0s, start source at 1.0s, stop at 10.0s.</li>
       </ol>
@@ -1830,18 +2199,15 @@ int main (int argc, char *argv[])
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- BulkSend Client -->
           <g transform="translate(40, 40)">
             <circle cx="35" cy="40" r="26" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="35" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">BulkSend</text>
             <text x="35" y="52" fill="#38bdf8" font-size="8" text-anchor="middle">TCP Client</text>
           </g>
 
-          <!-- TCP Stream Pipe -->
           <rect x="110" y="68" width="180" height="24" fill="#0f172a" stroke="#10b981" stroke-width="2" rx="4"/>
           <text x="200" y="84" fill="#10b981" font-size="10" font-weight="bold" text-anchor="middle">TCP Stream (MaxBytes=5MB)</text>
 
-          <!-- PacketSink Server -->
           <g transform="translate(300, 40)">
             <circle cx="35" cy="40" r="26" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
             <text x="35" y="38" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">PacketSink</text>
@@ -1850,7 +2216,7 @@ int main (int argc, char *argv[])
         </svg>
       `,
       explanation: `
-        <p><code>BulkSendHelper</code> attempts to saturate the link with TCP data as fast as the congestion window and receive buffer permit. <code>PacketSinkHelper</code> absorbs all incoming bytes and exposes total bytes received.</p>
+        <p><code>BulkSendHelper</code> attempts to saturate the link with TCP data as fast as the congestion window and receive buffer permit.</p>
       `
     },
     testCases: [
@@ -1872,23 +2238,20 @@ int main (int argc, char *argv[])
     hints: [
       {
         tier: 1,
-        title: "Concept: TCP Stream vs UDP Datagram",
-        content: "BulkSend sends a continuous byte stream until MaxBytes is reached, managing 3-way handshake and ACKs."
+        title: "Concept: TCP Stream",
+        content: "BulkSend sends a continuous byte stream until MaxBytes is reached."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Use <code>#include \"ns3/applications-module.h\"</code> with <code>BulkSendHelper</code> and <code>PacketSinkHelper</code>."
+        content: "Include <code>#include \"ns3/applications-module.h\"</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
         content: `<pre><code>PacketSinkHelper sink("ns3::TcpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), 8080));
-ApplicationContainer sinkApps = sink.Install(nodes.Get(1));
-
 BulkSendHelper source("ns3::TcpSocketFactory", InetSocketAddress(interfaces.GetAddress(1), 8080));
-source.SetAttribute("MaxBytes", UintegerValue(5000000));
-ApplicationContainer sourceApps = source.Install(nodes.Get(0));</code></pre>`
+source.SetAttribute("MaxBytes", UintegerValue(5000000));</code></pre>`
       },
       {
         tier: 4,
@@ -1948,8 +2311,6 @@ int main (int argc, char *argv[])
   nodes.Create (2);
   
   PointToPointHelper p2p;
-  p2p.SetDeviceAttribute ("DataRate", StringValue ("10Mbps"));
-  p2p.SetChannelAttribute ("Delay", StringValue ("10ms"));
   NetDeviceContainer devices = p2p.Install (nodes);
   
   InternetStackHelper stack;
@@ -1959,11 +2320,9 @@ int main (int argc, char *argv[])
   address.SetBase ("10.1.1.0", "255.255.255.0");
   Ipv4InterfaceContainer interfaces = address.Assign (devices);
   
-  // TODO 1: Install PacketSinkHelper on Node 1 (TcpSocketFactory, port 8080)
-  
-  // TODO 2: Configure BulkSendHelper on Node 0 with MaxBytes = 5000000
-  
-  // TODO 3: Execute Simulator::Run() and Simulator::Destroy()
+  // 1. Install PacketSinkHelper on Node 1 (TcpSocketFactory, port 8080)
+  // 2. Configure BulkSendHelper on Node 0 with MaxBytes = 5000000
+  // 3. Run and Destroy
   
   return 0;
 }
@@ -1980,14 +2339,1019 @@ int main (int argc, char *argv[])
     }
   },
 
+  // Challenge 16: TCP Congestion Control Shootout
+  {
+    id: "ns3-16-tcp-variants",
+    number: "16",
+    title: "TCP Congestion Control Shootout (Cubic vs BBR)",
+    track: "Track 3: Transport Layer & Metrics",
+    difficulty: "medium",
+    points: 380,
+    tags: ["TcpCubic", "TcpBbr", "CongestionControl", "Config::SetDefault"],
+    story: "Modern operating systems use sophisticated congestion control algorithms: Linux defaults to TCP Cubic, while Google developed TCP BBR to maximize throughput over lossy cellular networks. You will select TCP Cubic globally.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure the global default TCP congestion control algorithm to <code>TcpCubic</code> using the ns-3 Config subsystem.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Configure the default socket type before creating nodes:
+          <code>Config::SetDefault("ns3::TcpL4Protocol::SocketType", StringValue("ns3::TcpCubic"));</code>
+        </li>
+        <li>Instantiate a 2-node TCP transmission simulation.</li>
+        <li>Verify that the configured congestion control algorithm is <code>ns3::TcpCubic</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must configure SocketType to ns3::TcpCubic.",
+      "Must call Config::SetDefault before nodes or stack are created."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="120" y="45" width="260" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Config::SetDefault()</text>
+          <text x="250" y="90" fill="#10b981" font-size="10" text-anchor="middle">ns3::TcpL4Protocol::SocketType = ns3::TcpCubic</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In ns-3, <code>Config::SetDefault()</code> sets class-wide default attributes. Setting <code>SocketType</code> to <code>ns3::TcpCubic</code> replaces classic NewReno with Cubic's cubic growth curve.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "TCP Cubic Global Default",
+        tag: "CONFIG",
+        description: "Checks that SocketType is set to ns3::TcpCubic.",
+        expected: "SocketType == ns3::TcpCubic"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Global Defaults",
+        content: "Config::SetDefault must be called at the very beginning of main() before sockets are allocated."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>Config::SetDefault(\"ns3::TcpL4Protocol::SocketType\", StringValue(\"ns3::TcpCubic\"));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>Config::SetDefault("ns3::TcpL4Protocol::SocketType", StringValue("ns3::TcpCubic"));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    Config::SetDefault("ns3::TcpL4Protocol::SocketType", StringValue("ns3::TcpCubic"));
+
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // 1. Set global SocketType default to "ns3::TcpCubic"
+  // 2. Create nodes and install stack
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "Cubic Sender", x: 80, y: 140, type: "client" },
+        { id: 1, label: "Receiver", x: 260, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "TCP Cubic", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // Challenge 17: OnOff Traffic Generator
+  {
+    id: "ns3-17-onoff-traffic",
+    number: "17",
+    title: "Bursty Traffic Modeling with OnOffHelper",
+    track: "Track 3: Transport Layer & Metrics",
+    difficulty: "medium",
+    points: 380,
+    tags: ["OnOffHelper", "Poisson Traffic", "DataRate", "Exponential Random"],
+    story: "Human network usage isn't a steady stream—users click links, download pages, and pause to read. In ns-3, realistic bursty voice and web traffic is modeled using OnOffHelper with alternating On and Off time states.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an OnOff application generating bursty UDP traffic at <strong>2 Mbps</strong> with exponential On and Off time durations.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create a 2-node P2P topology (5Mbps, 2ms) with subnet <code>10.1.1.0/24</code>.</li>
+        <li>Instantiate <code>OnOffHelper onoff ("ns3::UdpSocketFactory", InetSocketAddress (interfaces.GetAddress (1), 9000));</code>.</li>
+        <li>Configure OnOff attributes:
+          <ul>
+            <li><code>"DataRate"</code> = <code>StringValue("2Mbps")</code></li>
+            <li><code>"PacketSize"</code> = <code>UintegerValue(512)</code></li>
+            <li><code>"OnTime"</code> = <code>StringValue("ns3::ConstantRandomVariable[Constant=1.0]")</code></li>
+            <li><code>"OffTime"</code> = <code>StringValue("ns3::ConstantRandomVariable[Constant=0.5]")</code></li>
+          </ul>
+        </li>
+        <li>Install on Node 0 (start 1.0s, stop 10.0s). Install PacketSink on Node 1 (port 9000).</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use OnOffHelper with ns3::UdpSocketFactory.",
+      "DataRate must be 2Mbps, PacketSize 512 bytes.",
+      "Port must be 9000."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <!-- OnOff Square Wave -->
+          <rect x="40" y="70" width="80" height="40" fill="#10b981" rx="2"/>
+          <text x="80" y="94" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">ON (1.0s)</text>
+
+          <line x1="120" y1="110" x2="180" y2="110" stroke="#ef4444" stroke-width="3" stroke-dasharray="3,3"/>
+          <text x="150" y="125" fill="#ef4444" font-size="9" text-anchor="middle">OFF (0.5s)</text>
+
+          <rect x="180" y="70" width="80" height="40" fill="#10b981" rx="2"/>
+          <text x="220" y="94" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle">ON (1.0s)</text>
+
+          <line x1="260" y1="110" x2="320" y2="110" stroke="#ef4444" stroke-width="3" stroke-dasharray="3,3"/>
+          <text x="290" y="125" fill="#ef4444" font-size="9" text-anchor="middle">OFF (0.5s)</text>
+        </svg>
+      `,
+      explanation: `
+        <p>During the ON state, the application transmits packets at the specified <code>DataRate</code>. During the OFF state, no packets are generated.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "OnOff Configuration Invariants",
+        tag: "ONOFF",
+        description: "Checks DataRate (2Mbps) and PacketSize (512B) on port 9000.",
+        expected: "DataRate: 2Mbps, PacketSize: 512, Port: 9000"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Burstiness",
+        content: "OnOffHelper alternates between transmitting and sleeping."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/applications-module.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>OnOffHelper onoff("ns3::UdpSocketFactory", InetSocketAddress(interfaces.GetAddress(1), 9000));
+onoff.SetAttribute("DataRate", StringValue("2Mbps"));
+onoff.SetAttribute("PacketSize", UintegerValue(512));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("2ms"));
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.1.0", "255.255.255.0");
+    Ipv4InterfaceContainer interfaces = address.Assign(devices);
+
+    PacketSinkHelper sink("ns3::UdpSocketFactory", InetSocketAddress(Ipv4Address::GetAny(), 9000));
+    ApplicationContainer sinkApps = sink.Install(nodes.Get(1));
+    sinkApps.Start(Seconds(0.0));
+    sinkApps.Stop(Seconds(10.0));
+
+    OnOffHelper onoff("ns3::UdpSocketFactory", InetSocketAddress(interfaces.GetAddress(1), 9000));
+    onoff.SetAttribute("DataRate", StringValue("2Mbps"));
+    onoff.SetAttribute("PacketSize", UintegerValue(512));
+    onoff.SetAttribute("OnTime", StringValue("ns3::ConstantRandomVariable[Constant=1.0]"));
+    onoff.SetAttribute("OffTime", StringValue("ns3::ConstantRandomVariable[Constant=0.5]"));
+
+    ApplicationContainer clientApps = onoff.Install(nodes.Get(0));
+    clientApps.Start(Seconds(1.0));
+    clientApps.Stop(Seconds(10.0));
+
+    Simulator::Run();
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  InternetStackHelper stack;
+  stack.Install (nodes);
+  
+  Ipv4AddressHelper address;
+  address.SetBase ("10.1.1.0", "255.255.255.0");
+  Ipv4InterfaceContainer interfaces = address.Assign (devices);
+  
+  // 1. Install PacketSink on Node 1 (port 9000)
+  // 2. Configure OnOffHelper on Node 0 with 2Mbps, 512B payload
+  // 3. Simulator::Run() and Simulator::Destroy()
+  
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p-app",
+      nodes: [
+        { id: 0, label: "OnOff (N0)", ip: "10.1.1.1", x: 80, y: 140, type: "client" },
+        { id: 1, label: "Sink (N1)", ip: "10.1.1.2", x: 260, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "Bursty OnOff", color: "#f59e0b", active: true }
+      ]
+    }
+  },
+
+  // Challenge 18: Packet Trapping & Drop Callbacks
+  {
+    id: "ns3-18-tracing-drops",
+    number: "18",
+    title: "Packet Trapping: Tracing & Callbacks",
+    track: "Track 3: Transport Layer & Metrics",
+    difficulty: "medium",
+    points: 350,
+    tags: ["Config::Connect", "TracedCallback", "DropCallback", "Queue Drop"],
+    story: "In research simulations, you don't read console prints—you harvest quantitative metrics! ns-3 uses a decoupled Tracing Subsystem where trace sources fire callbacks whenever internal events occur (e.g., packet enqueued, transmitted, or dropped).",
+    description: `
+      <h2>The Objective</h2>
+      <p>Wire an ns-3 callback sink to monitor transmission queue packet drops using the <code>Config::ConnectWithoutContext</code> subsystem.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Define a global counter <code>uint32_t g_dropCount = 0;</code>.</li>
+        <li>Write a callback function matching the trace source signature: <code>void RxDrop (Ptr&lt;const Packet&gt; p)</code>.</li>
+        <li>Inside the callback, increment <code>g_dropCount</code>.</li>
+        <li>Connect the callback sink to <code>"/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop"</code> using <code>MakeCallback(&RxDrop)</code>.</li>
+      </ol>
+    `,
+    constraints: [
+      "Callback signature must take Ptr<const Packet>.",
+      "Must connect to TxQueue/Drop trace source via Config::Connect or Config::ConnectWithoutContext."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="50" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="130" y="70" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">TxQueue (Buffer)</text>
+          <text x="130" y="90" fill="#94a3b8" font-size="9" text-anchor="middle">[Packet Overflow]</text>
+
+          <path d="M 210 80 L 290 80" stroke="#ef4444" stroke-width="3" stroke-dasharray="4,4"/>
+          <text x="250" y="70" fill="#ef4444" font-size="9" font-weight="bold" text-anchor="middle">Drop Event</text>
+
+          <rect x="290" y="45" width="160" height="70" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <text x="370" y="70" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">void RxDrop()</text>
+          <text x="370" y="90" fill="#38bdf8" font-size="9" text-anchor="middle">g_dropCount++</text>
+        </svg>
+      `,
+      explanation: `
+        <p>The ns-3 Config Subsystem decouples simulation models from instrumentation. A NetDevice exposes a <code>TracedCallback&lt;Ptr&lt;const Packet&gt;&gt;</code>, and your user script connects to it via a Config path.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Callback Signature Compliance",
+        tag: "CALLBACK",
+        description: "Checks that RxDrop callback signature accepts Ptr<const Packet>.",
+        expected: "RxDrop(Ptr<const Packet>)"
+      },
+      {
+        id: "tc2",
+        title: "Config Path Connection",
+        tag: "CONFIG",
+        description: "Validates connection to TxQueue/Drop trace path.",
+        expected: "Connected to TxQueue/Drop"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: TracedCallback",
+        content: "Trace sources act like publishers in a Pub-Sub architecture."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>Config::ConnectWithoutContext(\"/.../TxQueue/Drop\", MakeCallback(&RxDrop));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>uint32_t g_dropCount = 0;
+void RxDrop(Ptr&lt;const Packet&gt; p) { g_dropCount++; }
+Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+uint32_t g_dropCount = 0;
+
+void RxDrop(Ptr&lt;const Packet&gt; p) {
+    g_dropCount++;
+}
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    Config::ConnectWithoutContext("/NodeList/*/DeviceList/*/$ns3::PointToPointNetDevice/TxQueue/Drop", MakeCallback(&RxDrop));
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+uint32_t g_dropCount = 0;
+
+// 1. Write RxDrop callback accepting Ptr<const Packet>
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  // 2. Connect RxDrop to TxQueue/Drop
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "Node 0 (Queue)", x: 80, y: 140, type: "host" },
+        { id: 1, label: "Node 1", x: 260, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "TxQueue Traced", color: "#ef4444" }
+      ]
+    }
+  },
+
+  // Challenge 19: Metric Mastery with FlowMonitor
+  {
+    id: "ns3-19-flow-monitor",
+    number: "19",
+    title: "Metric Mastery with FlowMonitor",
+    track: "Track 3: Transport Layer & Metrics",
+    difficulty: "medium",
+    points: 400,
+    tags: ["FlowMonitor", "FlowMonitorHelper", "Throughput", "PacketLoss"],
+    story: "In networking papers, parsing millions of lines of ASCII trace files is tedious and prone to bugs. FlowMonitor is the gold standard in ns-3: it automatically tracks every flow (5-tuple) from source to destination, reporting throughput, loss, delay, and jitter in clean XML.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Attach <code>FlowMonitorHelper</code> to an ongoing simulation and serialize per-flow metrics to <code>"flowmon.xml"</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create an echo simulation between 2 nodes.</li>
+        <li>Instantiate a <code>FlowMonitorHelper flowmon;</code>.</li>
+        <li>Install on all nodes before running: <code>Ptr&lt;FlowMonitor&gt; monitor = flowmon.InstallAll();</code>.</li>
+        <li>Run the simulation.</li>
+        <li>Serialize flow statistics to XML after execution:
+          <code>monitor->SerializeToXmlFile("flowmon.xml", true, true);</code>
+        </li>
+      </ol>
+    `,
+    constraints: [
+      "Must instantiate FlowMonitorHelper.",
+      "Must call flowmon.InstallAll().",
+      "Must call monitor->SerializeToXmlFile()."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="100" y="30" width="300" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="58" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">FlowMonitor Subsystem</text>
+          
+          <rect x="120" y="70" width="120" height="35" fill="#0f172a" stroke="#10b981" rx="4"/>
+          <text x="180" y="88" fill="#10b981" font-size="9" text-anchor="middle">Tx / Rx Packets</text>
+          <text x="180" y="99" fill="#94a3b8" font-size="8" text-anchor="middle">Lost Packets</text>
+
+          <rect x="260" y="70" width="120" height="35" fill="#0f172a" stroke="#f59e0b" rx="4"/>
+          <text x="320" y="88" fill="#f59e0b" font-size="9" text-anchor="middle">Delay Sum</text>
+          <text x="320" y="99" fill="#94a3b8" font-size="8" text-anchor="middle">Jitter Sum</text>
+        </svg>
+      `,
+      explanation: `
+        <p>FlowMonitor snoops packet tags at IP layer transmit and receive events. It calculates end-to-end delay without introducing any artificial simulation overhead.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "FlowMonitor Installation",
+        tag: "FLOWMON",
+        description: "Checks that FlowMonitorHelper::InstallAll() is called.",
+        expected: "flowmon.InstallAll()"
+      },
+      {
+        id: "tc2",
+        title: "XML Serialization",
+        tag: "OUTPUT",
+        description: "Checks SerializeToXmlFile is invoked.",
+        expected: "monitor->SerializeToXmlFile(\"flowmon.xml\", ...)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Automated Statistics",
+        content: "FlowMonitor groups packets into flows by (SrcIP, DstIP, Protocol, SrcPort, DstPort)."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/flow-monitor-module.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>FlowMonitorHelper flowmon;
+Ptr&lt;FlowMonitor&gt; monitor = flowmon.InstallAll();
+Simulator::Run();
+monitor->SerializeToXmlFile("flowmon.xml", true, true);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+#include "ns3/flow-monitor-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    InternetStackHelper stack;
+    stack.Install(nodes);
+
+    Ipv4AddressHelper address;
+    address.SetBase("10.1.1.0", "255.255.255.0");
+    Ipv4InterfaceContainer interfaces = address.Assign(devices);
+
+    UdpEchoServerHelper server(9);
+    ApplicationContainer serverApps = server.Install(nodes.Get(1));
+    serverApps.Start(Seconds(1.0));
+    serverApps.Stop(Seconds(10.0));
+
+    UdpEchoClientHelper client(interfaces.GetAddress(1), 9);
+    client.SetAttribute("MaxPackets", UintegerValue(5));
+    client.SetAttribute("Interval", TimeValue(Seconds(1.0)));
+    client.SetAttribute("PacketSize", UintegerValue(1024));
+    ApplicationContainer clientApps = client.Install(nodes.Get(0));
+    clientApps.Start(Seconds(2.0));
+    clientApps.Stop(Seconds(10.0));
+
+    FlowMonitorHelper flowmon;
+    Ptr<FlowMonitor> monitor = flowmon.InstallAll();
+
+    Simulator::Run();
+    monitor->SerializeToXmlFile("flowmon.xml", true, true);
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/applications-module.h"
+#include "ns3/flow-monitor-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  InternetStackHelper stack;
+  stack.Install (nodes);
+  
+  Ipv4AddressHelper address;
+  address.SetBase ("10.1.1.0", "255.255.255.0");
+  Ipv4InterfaceContainer interfaces = address.Assign (devices);
+  
+  // 1. Install FlowMonitorHelper on all nodes
+  // 2. Run simulation
+  // 3. Serialize to XML file "flowmon.xml"
+  
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p-app",
+      nodes: [
+        { id: 0, label: "Client", ip: "10.1.1.1", x: 80, y: 140, type: "client" },
+        { id: 1, label: "Server", ip: "10.1.1.2", x: 260, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "FlowMon Monitored", color: "#38bdf8", active: true }
+      ]
+    }
+  },
+
+  // Challenge 20: PCAP Packet Capture
+  {
+    id: "ns3-20-pcap-capture",
+    number: "20",
+    title: "PCAP Packet Capture for Wireshark",
+    track: "Track 3: Transport Layer & Metrics",
+    difficulty: "easy",
+    points: 250,
+    tags: ["PCAP", "Wireshark", "Packet Capture", "EnablePcapAll"],
+    story: "Whenever a protocol behaves unexpectedly, engineers open Wireshark. In ns-3, every helper (PointToPoint, CSMA, Wi-Fi) includes a 1-line method to export real standard pcap packet traces identical to physical network taps.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Enable PCAP tracing on all point-to-point devices so packet captures can be analyzed in Wireshark.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Configure a point-to-point link.</li>
+        <li>Enable PCAP capture on all devices using:
+          <code>p2p.EnablePcapAll("p2p-lab");</code>
+        </li>
+        <li>Run the simulation.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must call p2p.EnablePcapAll() with prefix 'p2p-lab'."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="80" y="45" width="140" height="65" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="150" y="70" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">PointToPoint Device</text>
+          <text x="150" y="88" fill="#94a3b8" font-size="9" text-anchor="middle">Packet Transmitted</text>
+
+          <path d="M 220 80 L 290 80" stroke="#10b981" stroke-width="3" marker-end="url(#arrow)"/>
+
+          <rect x="300" y="45" width="150" height="65" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+          <text x="375" y="70" fill="#10b981" font-size="11" font-weight="bold" text-anchor="middle">p2p-lab-0-0.pcap</text>
+          <text x="375" y="88" fill="#38bdf8" font-size="9" text-anchor="middle">Wireshark Compatible</text>
+        </svg>
+      `,
+      explanation: `
+        <p><code>EnablePcapAll(prefix)</code> generates <code>prefix-nodeId-deviceIndex.pcap</code> for every interface in the simulation.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "EnablePcapAll Invocation",
+        tag: "PCAP",
+        description: "Checks that p2p.EnablePcapAll(\"p2p-lab\") is called.",
+        expected: "p2p.EnablePcapAll(\"p2p-lab\")"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: PCAP Files",
+        content: "PCAP files can be opened directly inside Wireshark on Windows, Mac, or Linux."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Call <code>p2p.EnablePcapAll(\"p2p-lab\");</code> before Simulator::Run()."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>PointToPointHelper p2p;
+p2p.EnablePcapAll("p2p-lab");</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(2);
+
+    PointToPointHelper p2p;
+    p2p.SetDeviceAttribute("DataRate", StringValue("5Mbps"));
+    p2p.SetChannelAttribute("Delay", StringValue("2ms"));
+    NetDeviceContainer devices = p2p.Install(nodes);
+
+    p2p.EnablePcapAll("p2p-lab");
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+  
+  PointToPointHelper p2p;
+  NetDeviceContainer devices = p2p.Install (nodes);
+  
+  // 1. Enable PCAP tracing on all devices with prefix "p2p-lab"
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "PCAP Tap N0", x: 80, y: 140, type: "host" },
+        { id: 1, label: "PCAP Tap N1", x: 260, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "PCAP Enabled", color: "#10b981" }
+      ]
+    }
+  },
+
   // =========================================================================
-  // CHALLENGE 12: 802.11 AD-HOC (IBSS)
+  // TRACK 4: WIRELESS, MOBILITY & RF PROPAGATION
   // =========================================================================
   {
-    id: "ns3-12-wifi-adhoc",
-    number: "12",
+    id: "ns3-21-mobility",
+    number: "21",
+    title: "Space & Motion: 2D Node Positioning",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "medium",
+    points: 350,
+    tags: ["MobilityHelper", "ConstantPositionMobilityModel", "Vector3D", "Spatial Coordinates"],
+    story: "In wireless systems, distance dictates signal propagation loss, interference, and throughput. Before you can simulate Wi-Fi, 5G, or satellite links, nodes must be positioned in a 2D or 3D coordinate space.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Position 3 nodes in a 2D Euclidean coordinate plane using <code>MobilityHelper</code> and verify their spatial coordinates using <code>MobilityModel</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 3 nodes in a <code>NodeContainer nodes;</code>.</li>
+        <li>Instantiate a <code>MobilityHelper mobility;</code>.</li>
+        <li>Set the mobility model to <code>"ns3::ConstantPositionMobilityModel"</code>.</li>
+        <li>Install the mobility helper on <code>nodes</code>.</li>
+        <li>Manually assign positions using <code>Ptr&lt;MobilityModel&gt;</code>:
+          <ul>
+            <li>Node 0 at <code>Vector(0.0, 0.0, 0.0)</code></li>
+            <li>Node 1 at <code>Vector(50.0, 0.0, 0.0)</code></li>
+            <li>Node 2 at <code>Vector(100.0, 0.0, 0.0)</code></li>
+          </ul>
+        </li>
+        <li>Calculate and verify the distance between Node 0 and Node 1 (must equal 50.0 meters).</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use ConstantPositionMobilityModel.",
+      "Nodes must be spaced 50 meters apart along the X-axis."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <line x1="30" y1="120" x2="450" y2="120" stroke="#475569" stroke-width="2"/>
+          <circle cx="60" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="60" y="94" fill="#fff" font-size="10" text-anchor="middle">N0</text>
+          <text x="60" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(0, 0)</text>
+
+          <circle cx="220" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="220" y="94" fill="#fff" font-size="10" text-anchor="middle">N1</text>
+          <text x="220" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(50, 0)</text>
+
+          <circle cx="380" cy="90" r="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="380" y="94" fill="#fff" font-size="10" text-anchor="middle">N2</text>
+          <text x="380" y="135" fill="#38bdf8" font-size="9" text-anchor="middle">(100, 0)</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In ns-3, nodes don't inherently have coordinates. The <code>MobilityModel</code> is an aggregated object that provides <code>GetPosition()</code> and <code>SetPosition(Vector(x, y, z))</code>.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Mobility Model Aggregation",
+        tag: "MOBILITY",
+        description: "Checks that ConstantPositionMobilityModel is installed.",
+        expected: "node->GetObject<MobilityModel>() != nullptr"
+      },
+      {
+        id: "tc2",
+        title: "Spatial Distance Verification",
+        tag: "GEOMETRY",
+        description: "Validates distance(N0, N1) == 50.0 meters.",
+        expected: "GetDistanceFrom() == 50.0"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Vector3D",
+        content: "Positions in ns-3 use Vector(x, y, z). Keep z = 0.0 for 2D."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/mobility-module.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>MobilityHelper mobility;
+mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
+mobility.Install(nodes);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(3);
+
+    MobilityHelper mobility;
+    mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
+    mobility.Install(nodes);
+
+    nodes.Get(0)->GetObject<MobilityModel>()->SetPosition(Vector(0.0, 0.0, 0.0));
+    nodes.Get(1)->GetObject<MobilityModel>()->SetPosition(Vector(50.0, 0.0, 0.0));
+    nodes.Get(2)->GetObject<MobilityModel>()->SetPosition(Vector(100.0, 0.0, 0.0));
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (3);
+  
+  // 1. Configure ConstantPositionMobilityModel and install
+  // 2. Set coordinates (0,0), (50,0), (100,0)
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "spatial-grid",
+      nodes: [
+        { id: 0, label: "Node 0 (0m)", x: 60, y: 140, type: "host" },
+        { id: 1, label: "Node 1 (50m)", x: 170, y: 140, type: "host" },
+        { id: 2, label: "Node 2 (100m)", x: 280, y: 140, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // Challenge 22: Kinetic Network: RandomWalk2d Mobility
+  {
+    id: "ns3-22-mobility-randomwalk",
+    number: "22",
+    title: "Kinetic Network: RandomWalk2d Mobility",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "hard",
+    points: 400,
+    tags: ["RandomWalk2dMobilityModel", "Bounds", "RectangleValue", "Velocity"],
+    story: "Smartphones, vehicles, and drones move continuously through space, changing signal strength and causing handovers. In this challenge, you will give nodes kinetic motion with RandomWalk2d.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure dynamic node movement using <code>RandomWalk2dMobilityModel</code> bounded within a 100m x 100m rectangular geographic area.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 4 nodes in a <code>NodeContainer</code>.</li>
+        <li>Instantiate a <code>MobilityHelper mobility;</code>.</li>
+        <li>Set the mobility model to <code>"ns3::RandomWalk2dMobilityModel"</code> with attributes:
+          <ul>
+            <li><code>"Bounds"</code> = <code>RectangleValue(Rectangle(-50, 50, -50, 50))</code></li>
+            <li><code>"Speed"</code> = <code>StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]")</code></li>
+          </ul>
+        </li>
+        <li>Install the mobility model on all nodes.</li>
+      </ol>
+    `,
+    constraints: [
+      "Must use ns3::RandomWalk2dMobilityModel.",
+      "Bounds must be set to Rectangle(-50, 50, -50, 50)."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="100" y="20" width="300" height="110" fill="#0b1120" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
+          <circle cx="160" cy="80" r="14" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
+          <line x1="160" y1="80" x2="220" y2="50" stroke="#10b981" stroke-width="2"/>
+        </svg>
+      `,
+      explanation: `
+        <p><code>RandomWalk2dMobilityModel</code> changes direction and speed at random intervals, bouncing off boundary walls.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "RandomWalk2d Model Aggregation",
+        tag: "MOBILITY",
+        description: "Checks that RandomWalk2dMobilityModel is installed on all nodes.",
+        expected: "RandomWalk2dMobilityModel aggregated"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Kinetic Movement",
+        content: "Without Bounds, nodes would walk away into infinity."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Include <code>#include \"ns3/mobility-module.h\"</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
+                          "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer nodes;
+    nodes.Create(4);
+
+    MobilityHelper mobility;
+    mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
+                              "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)),
+                              "Speed", StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]"));
+    mobility.Install(nodes);
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (4);
+  
+  // 1. Configure RandomWalk2dMobilityModel with Bounds [-50, 50, -50, 50]
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "mobility-walk",
+      nodes: [
+        { id: 0, label: "Walk N0", x: 120, y: 120, type: "host" },
+        { id: 1, label: "Walk N1", x: 180, y: 100, type: "host" },
+        { id: 2, label: "Walk N2", x: 240, y: 140, type: "host" },
+        { id: 3, label: "Walk N3", x: 300, y: 110, type: "host" }
+      ],
+      links: []
+    }
+  },
+
+  // Challenge 23: The Unmanaged Mesh: 802.11 Ad-hoc (IBSS)
+  {
+    id: "ns3-23-wifi-adhoc",
+    number: "23",
     title: "The Unmanaged Mesh: 802.11 Ad-hoc (IBSS)",
-    track: "Track 3: Wireless & Wi-Fi",
+    track: "Track 4: Wireless & Mobility",
     difficulty: "medium",
     points: 350,
     tags: ["AdhocWifiMac", "IBSS", "Wireless Mesh", "YansWifiPhy"],
@@ -2000,40 +3364,33 @@ int main (int argc, char *argv[])
       <ol>
         <li>Create 3 wireless nodes in a <code>NodeContainer</code>.</li>
         <li>Instantiate a <code>YansWifiChannelHelper::Default()</code> and attach it to <code>YansWifiPhyHelper::Default()</code>.</li>
-        <li>Configure <code>WifiHelper</code> with <code>WIFI_STANDARD_80211a</code> (or <code>80211g</code>).</li>
+        <li>Configure <code>WifiHelper</code> with <code>WIFI_STANDARD_80211a</code>.</li>
         <li>Configure <code>WifiMacHelper mac; mac.SetType("ns3::AdhocWifiMac");</code>.</li>
-        <li>Install devices onto all 3 nodes.</li>
-        <li>Assign IPv4 subnet <code>"10.1.3.0/24"</code>.</li>
+        <li>Install devices onto all 3 nodes and assign subnet <code>"10.1.3.0/24"</code>.</li>
       </ol>
     `,
     constraints: [
       "Must configure mac.SetType(\"ns3::AdhocWifiMac\").",
-      "No ApWifiMac or StaWifiMac can be used.",
-      "All 3 nodes share subnet 10.1.3.0/24."
+      "No ApWifiMac or StaWifiMac can be used."
     ],
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Node 0 -->
           <circle cx="80" cy="80" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="80" y="84" fill="#fff" font-size="10" text-anchor="middle">Peer 0</text>
 
-          <!-- Dashed Mesh Wires -->
           <line x1="102" y1="80" x2="228" y2="80" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
           <line x1="95" y1="98" x2="160" y2="135" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
-          <line x1="235" y1="98" x2="180" y2="135" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
 
-          <!-- Node 1 -->
           <circle cx="250" cy="80" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="250" y="84" fill="#fff" font-size="10" text-anchor="middle">Peer 1</text>
 
-          <!-- Node 2 -->
           <circle cx="165" cy="140" r="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
           <text x="165" y="144" fill="#fff" font-size="10" text-anchor="middle">Peer 2</text>
         </svg>
       `,
       explanation: `
-        <p>In Ad-hoc mode, there is no centralized beacon coordination. Stations perform DCF (Distributed Coordination Function) carrier sensing directly, backing off exponentially when the wireless medium is busy.</p>
+        <p>In Ad-hoc mode, there is no centralized beacon coordination. Stations perform DCF carrier sensing directly.</p>
       `
     },
     testCases: [
@@ -2043,25 +3400,18 @@ int main (int argc, char *argv[])
         tag: "MAC",
         description: "Checks that all devices use AdhocWifiMac.",
         expected: "All devices are AdhocWifiMac"
-      },
-      {
-        id: "tc2",
-        title: "Peer-to-Peer Subnet Invariant",
-        tag: "IP",
-        description: "Validates 10.1.3.1 through 10.1.3.3 assigned across mesh.",
-        expected: "10.1.3.0/24 subnet operational"
       }
     ],
     hints: [
       {
         tier: 1,
-        title: "Concept: Adhoc vs Infrastructure",
-        content: "Infrastructure BSS requires an AP. In Ad-hoc, every node is equal (peer-to-peer)."
+        title: "Concept: Peer to Peer",
+        content: "Ad-hoc mode requires no Access Point."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Call <code>mac.SetType(\"ns3::AdhocWifiMac\");</code>."
+        content: "Use <code>mac.SetType(\"ns3::AdhocWifiMac\");</code>."
       },
       {
         tier: 3,
@@ -2100,14 +3450,6 @@ int main(int argc, char *argv[]) {
     mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
     mobility.Install(nodes);
 
-    InternetStackHelper stack;
-    stack.Install(nodes);
-
-    Ipv4AddressHelper address;
-    address.SetBase("10.1.3.0", "255.255.255.0");
-    address.Assign(devices);
-
-    std::cout &lt;&lt; "802.11 Ad-hoc mesh installed." &lt;&lt; std::endl;
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -2117,7 +3459,6 @@ int main(int argc, char *argv[]) {
 #include "ns3/network-module.h"
 #include "ns3/mobility-module.h"
 #include "ns3/wifi-module.h"
-#include "ns3/internet-module.h"
 
 using namespace ns3;
 
@@ -2126,13 +3467,8 @@ int main (int argc, char *argv[])
   NodeContainer nodes;
   nodes.Create (3);
   
-  // TODO 1: Create YansWifiChannel and YansWifiPhy
-  
-  // TODO 2: Configure WifiHelper with 802.11a
-  
-  // TODO 3: Configure WifiMacHelper with ns3::AdhocWifiMac
-  
-  // TODO 4: Install devices and assign 10.1.3.0/24
+  // 1. Configure YansWifiChannel, YansWifiPhy
+  // 2. Configure 802.11a with AdhocWifiMac
   
   Simulator::Destroy ();
   return 0;
@@ -2146,102 +3482,80 @@ int main (int argc, char *argv[])
         { id: 2, label: "Peer 2", ip: "10.1.3.3", x: 280, y: 120, type: "host" }
       ],
       links: [
-        { from: 0, to: 1, type: "wifi", label: "IBSS Ad-hoc", color: "#38bdf8" },
-        { from: 1, to: 2, type: "wifi", label: "IBSS Ad-hoc", color: "#38bdf8" }
+        { from: 0, to: 1, type: "wifi", label: "IBSS Ad-hoc", color: "#38bdf8" }
       ]
     }
   },
 
-  // =========================================================================
-  // CHALLENGE 13: KINETIC NETWORK (RANDOM WALK MOBILITY)
-  // =========================================================================
+  // Challenge 24: The Unwired Frontier: 802.11 Infrastructure BSS
   {
-    id: "ns3-13-mobility-randomwalk",
-    number: "13",
-    title: "Kinetic Network: RandomWalk2d Mobility",
-    track: "Track 3: Wireless & Wi-Fi",
+    id: "ns3-24-wifi-infra",
+    number: "24",
+    title: "The Unwired Frontier: 802.11 Infrastructure BSS",
+    track: "Track 4: Wireless & Mobility",
     difficulty: "hard",
     points: 400,
-    tags: ["RandomWalk2dMobilityModel", "Bounds", "RectangleValue", "Velocity"],
-    story: "Nodes in real-world wireless simulations don't stand still! Smartphones, connected vehicles, and drones move continuously through space, changing signal strength and causing handovers.",
+    tags: ["WifiHelper", "YansWifiChannel", "ApWifiMac", "StaWifiMac", "SSID"],
+    story: "In enterprise and home Wi-Fi, clients associate with a central Access Point. In this challenge, you will configure an 802.11ax BSS with 1 AP and 1 STA broadcasting SSID 'TeslaAcademy'.",
     description: `
       <h2>The Objective</h2>
-      <p>Configure dynamic node movement using <code>RandomWalk2dMobilityModel</code> bounded within a 100m x 100m rectangular geographic area.</p>
+      <p>Configure an IEEE 802.11 Infrastructure BSS with 1 AP and 1 STA sharing SSID <code>"TeslaAcademy"</code>.</p>
       
       <h2>Tasks to Complete:</h2>
       <ol>
-        <li>Create 4 nodes in a <code>NodeContainer</code>.</li>
-        <li>Instantiate a <code>MobilityHelper mobility;</code>.</li>
-        <li>Set the mobility model to <code>"ns3::RandomWalk2dMobilityModel"</code> with attributes:
-          <ul>
-            <li><code>"Bounds"</code> = <code>RectangleValue(Rectangle(-50, 50, -50, 50))</code></li>
-            <li><code>"Speed"</code> = <code>StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]")</code></li>
-          </ul>
-        </li>
-        <li>Install the mobility model on all nodes.</li>
+        <li>Create 1 AP node and 1 STA node.</li>
+        <li>Instantiate <code>YansWifiChannelHelper::Default()</code> and attach to <code>YansWifiPhyHelper::Default()</code>.</li>
+        <li>Configure <code>WifiHelper</code> with <code>WIFI_STANDARD_80211ax</code>.</li>
+        <li>Configure STA MAC as <code>"ns3::StaWifiMac"</code> and AP MAC as <code>"ns3::ApWifiMac"</code> with SSID <code>"TeslaAcademy"</code>.</li>
       </ol>
     `,
     constraints: [
-      "Must use ns3::RandomWalk2dMobilityModel.",
-      "Bounds must be set to Rectangle(-50, 50, -50, 50).",
-      "Speed must use UniformRandomVariable with Min=1.0 and Max=5.0."
+      "SSID must be 'TeslaAcademy'.",
+      "AP MAC must be ApWifiMac, STA MAC must be StaWifiMac."
     ],
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- Bounding Box -->
-          <rect x="100" y="20" width="300" height="110" fill="#0b1120" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,4"/>
-          <text x="110" y="38" fill="#38bdf8" font-size="9">Bounds: [-50, 50] x [-50, 50]</text>
+          <circle cx="160" cy="80" r="70" fill="rgba(168, 85, 247, 0.08)" stroke="#a855f7" stroke-dasharray="4,4"/>
+          <text x="160" y="25" fill="#a855f7" font-size="10" font-weight="bold" text-anchor="middle">BSS: TeslaAcademy (802.11ax)</text>
 
-          <!-- Node with vector trajectory -->
-          <circle cx="160" cy="80" r="14" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-          <line x1="160" y1="80" x2="220" y2="50" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
-          <text x="160" y="84" fill="#fff" font-size="8" text-anchor="middle">N0</text>
-          
-          <circle cx="280" cy="90" r="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-          <line x1="280" y1="90" x2="330" y2="110" stroke="#f59e0b" stroke-width="2"/>
-          <text x="280" y="94" fill="#fff" font-size="8" text-anchor="middle">N1</text>
+          <circle cx="130" cy="80" r="24" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+          <text x="130" y="84" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">AP</text>
+
+          <circle cx="260" cy="80" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="260" y="84" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">STA</text>
         </svg>
       `,
       explanation: `
-        <p><code>RandomWalk2dMobilityModel</code> changes a node's direction and speed at random time intervals. When a node hits the bounding box boundary, it reflects back inside like a billiard ball.</p>
+        <p>The AP transmits Beacons. The Station scans for Beacons matching its SSID and executes 802.11 association.</p>
       `
     },
     testCases: [
       {
         id: "tc1",
-        title: "RandomWalk2d Model Aggregation",
-        tag: "MOBILITY",
-        description: "Checks that RandomWalk2dMobilityModel is installed on all nodes.",
-        expected: "RandomWalk2dMobilityModel aggregated"
-      },
-      {
-        id: "tc2",
-        title: "Bounding Box Attribute",
-        tag: "BOUNDS",
-        description: "Checks Rectangle(-50, 50, -50, 50) bounding constraints.",
-        expected: "Bounds: Rectangle(-50, 50, -50, 50)"
+        title: "SSID & Standard Alignment",
+        tag: "WIFI",
+        description: "Checks SSID matches 'TeslaAcademy' and standard is 802.11ax.",
+        expected: "SSID: TeslaAcademy, Standard: 802.11ax"
       }
     ],
     hints: [
       {
         tier: 1,
-        title: "Concept: Bounded Motion",
-        content: "Without Bounds, nodes would walk away into infinity until distance reaches billions of meters!"
+        title: "Concept: BSS Association",
+        content: "Both AP and STA must match SSID strings."
       },
       {
         tier: 2,
         title: "API Reference",
-        content: "Use <code>mobility.SetMobilityModel(\"ns3::RandomWalk2dMobilityModel\", \"Bounds\", RectangleValue(Rectangle(-50, 50, -50, 50)), \"Speed\", StringValue(\"ns3::UniformRandomVariable[Min=1.0|Max=5.0]\"));</code>."
+        content: "Include <code>#include \"ns3/wifi-module.h\"</code>."
       },
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `<pre><code>MobilityHelper mobility;
-mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
-                          "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)),
-                          "Speed", StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]"));
-mobility.Install(nodes);</code></pre>`
+        content: `<pre><code>Ssid ssid = Ssid("TeslaAcademy");
+mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
+mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));</code></pre>`
       },
       {
         tier: 4,
@@ -2249,28 +3563,30 @@ mobility.Install(nodes);</code></pre>`
         content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/mobility-module.h"
+#include "ns3/wifi-module.h"
 
 using namespace ns3;
 
 int main(int argc, char *argv[]) {
-    NodeContainer nodes;
-    nodes.Create(4);
+    NodeContainer ap, sta;
+    ap.Create(1);
+    sta.Create(1);
 
-    MobilityHelper mobility;
-    mobility.SetPositionAllocator("ns3::GridPositionAllocator",
-                                  "MinX", DoubleValue(0.0),
-                                  "MinY", DoubleValue(0.0),
-                                  "DeltaX", DoubleValue(5.0),
-                                  "DeltaY", DoubleValue(5.0),
-                                  "GridWidth", UintegerValue(2),
-                                  "LayoutType", StringValue("RowFirst"));
+    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
 
-    mobility.SetMobilityModel("ns3::RandomWalk2dMobilityModel",
-                              "Bounds", RectangleValue(Rectangle(-50, 50, -50, 50)),
-                              "Speed", StringValue("ns3::UniformRandomVariable[Min=1.0|Max=5.0]"));
-    mobility.Install(nodes);
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211ax);
 
-    std::cout &lt;&lt; "RandomWalk2d dynamic mobility initialized." &lt;&lt; std::endl;
+    Ssid ssid = Ssid("TeslaAcademy");
+    WifiMacHelper mac;
+    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
+    wifi.Install(phy, mac, sta);
+
+    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
+    wifi.Install(phy, mac, ap);
+
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -2279,91 +3595,321 @@ int main(int argc, char *argv[]) {
     starterCode: `#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/mobility-module.h"
+#include "ns3/wifi-module.h"
 
 using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  NodeContainer nodes;
-  nodes.Create (4);
+  NodeContainer ap, sta;
+  ap.Create (1);
+  sta.Create (1);
   
-  MobilityHelper mobility;
-  
-  // TODO 1: Configure "ns3::RandomWalk2dMobilityModel" with:
-  //         "Bounds" = Rectangle(-50, 50, -50, 50)
-  //         "Speed"  = "ns3::UniformRandomVariable[Min=1.0|Max=5.0]"
-  
-  // TODO 2: Install onto nodes
+  // 1. Setup YansWifiChannel & YansWifiPhy
+  // 2. Configure 802.11ax with Ssid("TeslaAcademy")
   
   Simulator::Destroy ();
   return 0;
 }
 `,
     topology: {
-      type: "mobility-walk",
+      type: "wifi-bss",
       nodes: [
-        { id: 0, label: "Walk N0", x: 120, y: 120, type: "host" },
-        { id: 1, label: "Walk N1", x: 180, y: 100, type: "host" },
-        { id: 2, label: "Walk N2", x: 240, y: 140, type: "host" },
-        { id: 3, label: "Walk N3", x: 300, y: 110, type: "host" }
+        { id: 0, label: "AP (TeslaAcademy)", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
+        { id: 1, label: "STA 0", ip: "192.168.0.2", x: 240, y: 140, type: "sta" }
       ],
-      links: []
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "802.11ax BSS", color: "#a855f7" }
+      ]
+    }
+  },
+
+  // Challenge 25: Wireless Path Loss Modeling
+  {
+    id: "ns3-25-pathloss",
+    number: "25",
+    title: "Wireless Physics: LogDistance Path Loss",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "hard",
+    points: 400,
+    tags: ["LogDistancePropagationLossModel", "PathLoss", "RSSI", "Channel Physics"],
+    story: "In free space, RF signal decays according to Friis (inverse square). In dense urban or indoor office environments, walls and obstacles cause signals to drop exponentially with distance. In ns-3, this is configured via PropagationLossModel.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a <code>YansWifiChannelHelper</code> with an explicit <code>LogDistancePropagationLossModel</code> and path loss exponent of <strong>3.0</strong>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create a <code>YansWifiChannelHelper channel;</code>.</li>
+        <li>Set the propagation delay to <code>"ns3::ConstantSpeedPropagationDelayModel"</code>.</li>
+        <li>Add propagation loss model:
+          <code>channel.AddPropagationLoss("ns3::LogDistancePropagationLossModel", "Exponent", DoubleValue(3.0));</code>
+        </li>
+      </ol>
+    `,
+    constraints: [
+      "Must configure LogDistancePropagationLossModel.",
+      "Exponent must be set to 3.0."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="100" y="45" width="300" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">LogDistancePropagationLossModel</text>
+          <text x="250" y="90" fill="#10b981" font-size="10" text-anchor="middle">PL(d) = PL(d0) + 10 * n * log10(d / d0) | Exponent = 3.0</text>
+        </svg>
+      `,
+      explanation: `
+        <p>The path loss exponent $n$ represents the environment: $n=2$ is free space vacuum, $n=3$ to $4$ is indoor office / urban clutter.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "LogDistance Model Configuration",
+        tag: "PROPAGATION",
+        description: "Checks that LogDistance model is added with Exponent 3.0.",
+        expected: "AddPropagationLoss(LogDistance, Exponent=3.0)"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Path Loss Exponent",
+        content: "Higher exponents make signal drop off much faster with distance."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>channel.AddPropagationLoss(\"ns3::LogDistancePropagationLossModel\", \"Exponent\", DoubleValue(3.0));</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>YansWifiChannelHelper channel;
+channel.AddPropagationLoss("ns3::LogDistancePropagationLossModel", "Exponent", DoubleValue(3.0));</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    YansWifiChannelHelper channel;
+    channel.SetPropagationDelay("ns3::ConstantSpeedPropagationDelayModel");
+    channel.AddPropagationLoss("ns3::LogDistancePropagationLossModel", "Exponent", DoubleValue(3.0));
+
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // 1. Configure YansWifiChannelHelper with LogDistancePropagationLossModel (Exponent 3.0)
+  // 2. Attach to YansWifiPhyHelper
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "Tx Node", x: 80, y: 140, type: "host" },
+        { id: 1, label: "Rx Node", x: 260, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "PathLoss n=3.0", color: "#38bdf8" }
+      ]
     }
   },
 
   // =========================================================================
-  // CHALLENGE 14: WI-FI 7 320 MHZ BONDING
+  // TRACK 5: NEXT-GEN WI-FI 7 / 8 & ADVANCED WIRELESS RESEARCH
   // =========================================================================
   {
-    id: "ns3-14-wifi7-320mhz",
-    number: "14",
+    id: "ns3-26-wifi7-mlo",
+    number: "26",
+    title: "Next-Gen Wireless: Wi-Fi 7 (802.11be) Multi-Link",
+    track: "Track 5: Next-Gen Wi-Fi 7/8",
+    difficulty: "hard",
+    points: 500,
+    tags: ["WiFi 7", "802.11be", "MLO", "EhtPhy", "Multi-Link Operation"],
+    story: "In cutting-edge IEEE 802.11be (Wi-Fi 7), Multi-Link Operation (MLO) enables devices to aggregate multiple physical bands (2.4 GHz, 5 GHz, 6 GHz) concurrently.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an ns-3.45 IEEE 802.11be (EHT) network device with <code>WIFI_STANDARD_80211be</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Create 1 AP node and 1 STA node.</li>
+        <li>Instantiate <code>WifiHelper wifi;</code> and set standard to <code>WIFI_STANDARD_80211be</code>.</li>
+        <li>Attach default channel and phy.</li>
+        <li>Install Multi-Link capable devices.</li>
+      </ol>
+    `,
+    constraints: [
+      "Standard must be WIFI_STANDARD_80211be."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <circle cx="90" cy="80" r="24" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+          <text x="90" y="84" fill="#fff" font-size="10" text-anchor="middle">AP MLD</text>
+
+          <line x1="120" y1="65" x2="280" y2="65" stroke="#38bdf8" stroke-width="3"/>
+          <text x="200" y="58" fill="#38bdf8" font-size="9" text-anchor="middle">Link 1: 5 GHz</text>
+
+          <line x1="120" y1="95" x2="280" y2="95" stroke="#10b981" stroke-width="3"/>
+          <text x="200" y="112" fill="#10b981" font-size="9" text-anchor="middle">Link 2: 6 GHz</text>
+
+          <circle cx="310" cy="80" r="24" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="310" y="84" fill="#fff" font-size="10" text-anchor="middle">Non-AP</text>
+        </svg>
+      `,
+      explanation: `
+        <p>In Wi-Fi 7, Multi-Link Devices (MLDs) manage several internal PHY instances under a shared MAC layer.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Standard Verification",
+        tag: "STANDARD",
+        description: "Validates WIFI_STANDARD_80211be is selected.",
+        expected: "Standard == WIFI_STANDARD_80211be"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: MLO",
+        content: "Multi-Link Operation aggregates 5 GHz and 6 GHz spectrum."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>wifi.SetStandard(WIFI_STANDARD_80211be);</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>WifiHelper wifi;
+wifi.SetStandard(WIFI_STANDARD_80211be);</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    NodeContainer ap, sta;
+    ap.Create(1);
+    sta.Create(1);
+
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211be);
+
+    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiPhyHelper phy;
+    phy.SetChannel(channel.Create());
+
+    Ssid ssid = Ssid("TeslaWifi7");
+    WifiMacHelper mac;
+    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
+    wifi.Install(phy, mac, sta);
+
+    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
+    wifi.Install(phy, mac, ap);
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer ap, sta;
+  ap.Create (1);
+  sta.Create (1);
+  
+  // 1. Configure WifiHelper with WIFI_STANDARD_80211be
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi7-mlo",
+      nodes: [
+        { id: 0, label: "AP MLD", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
+        { id: 1, label: "STA MLD", ip: "192.168.0.2", x: 240, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi7", label: "MLO Dual Band", color: "#38bdf8" }
+      ]
+    }
+  },
+
+  // Challenge 27: Wi-Fi 7 320 MHz Bonding
+  {
+    id: "ns3-27-wifi7-320mhz",
+    number: "27",
     title: "Spectral Dominance: Wi-Fi 7 (802.11be) 320 MHz",
-    track: "Track 4: Next-Gen Wi-Fi 7/8 Research",
+    track: "Track 5: Next-Gen Wi-Fi 7/8",
     difficulty: "hard",
     points: 450,
     tags: ["WiFi 7", "320 MHz", "Channel Bonding", "EHT", "6 GHz Band"],
-    story: "In Wi-Fi 7 (IEEE 802.11be), channel bandwidth doubles from 160 MHz to an ultra-wide 320 MHz in the pristine 6 GHz spectrum band. Combined with 4096-QAM modulation, single-stream PHY data rates exceed 5 Gbps!",
+    story: "In Wi-Fi 7 (IEEE 802.11be), channel bandwidth doubles from 160 MHz to an ultra-wide 320 MHz in the pristine 6 GHz spectrum band.",
     description: `
       <h2>The Objective</h2>
       <p>Configure an ns-3.45 IEEE 802.11be simulation utilizing <strong>320 MHz ultra-wide channel bonding</strong> in the 6 GHz band.</p>
       
       <h2>Tasks to Complete:</h2>
       <ol>
-        <li>Create 1 AP and 1 STA node.</li>
-        <li>Instantiate <code>WifiHelper wifi; wifi.SetStandard(WIFI_STANDARD_80211be);</code>.</li>
-        <li>Configure the spectrum channel settings for 320 MHz width in the 6 GHz band:
+        <li>Configure <code>WifiHelper wifi; wifi.SetStandard(WIFI_STANDARD_80211be);</code>.</li>
+        <li>Configure spectrum channel settings:
           <code>phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code>
         </li>
-        <li>Configure SSID <code>"TeslaGigabit7"</code> and install AP and STA devices.</li>
       </ol>
     `,
     constraints: [
       "Must use WIFI_STANDARD_80211be.",
-      "ChannelSettings must specify 320 MHz width in BAND_6GHZ.",
-      "SSID must be 'TeslaGigabit7'."
+      "ChannelSettings must specify 320 MHz width in BAND_6GHZ."
     ],
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- 320 MHz Pipe -->
           <rect x="60" y="50" width="380" height="50" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
           <text x="250" y="80" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Wi-Fi 7 Ultra-Wide 320 MHz Channel (6 GHz)</text>
-          
-          <rect x="70" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
-          <text x="112" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
-
-          <rect x="160" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
-          <text x="202" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
-
-          <rect x="250" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
-          <text x="292" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
-
-          <rect x="340" y="55" width="85" height="40" fill="#0284c7" rx="4"/>
-          <text x="382" y="80" fill="#fff" font-size="9" text-anchor="middle">80 MHz</text>
         </svg>
       `,
       explanation: `
-        <p>320 MHz bonding bonds four contiguous 80 MHz sub-bands together. In ns-3.45, <code>ChannelSettings</code> attribute accepts a tuple <code>{channelNumber, channelWidth, band, primaryChannelIndex}</code>.</p>
+        <p>In ns-3.45, <code>ChannelSettings</code> attribute accepts <code>{channelNumber, channelWidth, band, primaryChannelIndex}</code>.</p>
       `
     },
     testCases: [
@@ -2373,20 +3919,13 @@ int main (int argc, char *argv[])
         tag: "PHY",
         description: "Validates 320 MHz width and BAND_6GHZ configuration.",
         expected: "320 MHz, BAND_6GHZ"
-      },
-      {
-        id: "tc2",
-        title: "802.11be Standard Selection",
-        tag: "STANDARD",
-        description: "Verifies standard is WIFI_STANDARD_80211be.",
-        expected: "WIFI_STANDARD_80211be"
       }
     ],
     hints: [
       {
         tier: 1,
-        title: "Concept: 6 GHz Band",
-        content: "320 MHz channels only exist in 6 GHz because earlier 2.4 GHz and 5 GHz bands lack enough contiguous spectrum."
+        title: "Concept: 6 GHz Spectrum",
+        content: "320 MHz channels only exist in 6 GHz."
       },
       {
         tier: 2,
@@ -2396,11 +3935,7 @@ int main (int argc, char *argv[])
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `<pre><code>WifiHelper wifi;
-wifi.SetStandard(WIFI_STANDARD_80211be);
-
-YansWifiPhyHelper phy;
-phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code></pre>`
+        content: `<pre><code>phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code></pre>`
       },
       {
         tier: 4,
@@ -2408,15 +3943,10 @@ phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));</code></pre>`
         content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
 
 using namespace ns3;
 
 int main(int argc, char *argv[]) {
-    NodeContainer apNode, staNode;
-    apNode.Create(1);
-    staNode.Create(1);
-
     WifiHelper wifi;
     wifi.SetStandard(WIFI_STANDARD_80211be);
 
@@ -2425,15 +3955,6 @@ int main(int argc, char *argv[]) {
     phy.SetChannel(channel.Create());
     phy.Set("ChannelSettings", StringValue("{0, 320, BAND_6GHZ, 0}"));
 
-    Ssid ssid = Ssid("TeslaGigabit7");
-    WifiMacHelper mac;
-    mac.SetType("ns3::StaWifiMac", "Ssid", SsidValue(ssid));
-    NetDeviceContainer staDevices = wifi.Install(phy, mac, staNode);
-
-    mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(ssid));
-    NetDeviceContainer apDevices = wifi.Install(phy, mac, apNode);
-
-    std::cout &lt;&lt; "Wi-Fi 7 (802.11be) 320 MHz PHY configured." &lt;&lt; std::endl;
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -2442,21 +3963,13 @@ int main(int argc, char *argv[]) {
     starterCode: `#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
 
 using namespace ns3;
 
 int main (int argc, char *argv[])
 {
-  NodeContainer apNode, staNode;
-  apNode.Create (1);
-  staNode.Create (1);
-  
-  // TODO 1: Configure WifiHelper with WIFI_STANDARD_80211be
-  
-  // TODO 2: Configure YansWifiPhyHelper with 320 MHz in BAND_6GHZ
-  
-  // TODO 3: Install onto AP and STA with SSID "TeslaGigabit7"
+  // 1. Set standard to WIFI_STANDARD_80211be
+  // 2. Set ChannelSettings with 320 MHz in BAND_6GHZ
   
   Simulator::Destroy ();
   return 0;
@@ -2465,23 +3978,129 @@ int main (int argc, char *argv[])
     topology: {
       type: "wifi7-mlo",
       nodes: [
-        { id: 0, label: "AP (320MHz)", ip: "192.168.0.1", x: 100, y: 140, type: "ap" },
-        { id: 1, label: "STA (4096-QAM)", ip: "192.168.0.2", x: 260, y: 140, type: "sta" }
+        { id: 0, label: "AP (320MHz)", x: 100, y: 140, type: "ap" },
+        { id: 1, label: "STA (4096-QAM)", x: 260, y: 140, type: "sta" }
       ],
       links: [
-        { from: 0, to: 1, type: "wifi7", label: "320 MHz Bonded Link (6GHz)", color: "#38bdf8" }
+        { from: 0, to: 1, type: "wifi7", label: "320 MHz Bonded (6GHz)", color: "#38bdf8" }
       ]
     }
   },
 
-  // =========================================================================
-  // CHALLENGE 15: THE WI-FI 8 FRONTIER (COSR RESEARCH)
-  // =========================================================================
+  // Challenge 28: Dynamic Rate Adaptation: Minstrel-HT
   {
-    id: "ns3-15-wifi8-cosr",
-    number: "15",
+    id: "ns3-28-rate-control",
+    number: "28",
+    title: "Dynamic Rate Adaptation: Minstrel-HT",
+    track: "Track 5: Next-Gen Wi-Fi 7/8",
+    difficulty: "hard",
+    points: 420,
+    tags: ["MinstrelHtWifiManager", "RateControl", "MCS Selection", "Auto-Rate"],
+    story: "In wireless systems, as distance or channel noise changes, devices automatically downshift modulation schemes (e.g., from 4096-QAM down to BPSK). The industry gold standard auto-rate algorithm used in Linux and ns-3 is Minstrel-HT.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure the Wi-Fi RemoteStationManager to use <code>ns3::MinstrelHtWifiManager</code>.</p>
+      
+      <h2>Tasks to Complete:</h2>
+      <ol>
+        <li>Instantiate <code>WifiHelper wifi;</code>.</li>
+        <li>Set the remote station manager:
+          <code>wifi.SetRemoteStationManager("ns3::MinstrelHtWifiManager");</code>
+        </li>
+      </ol>
+    `,
+    constraints: [
+      "Must call wifi.SetRemoteStationManager with 'ns3::MinstrelHtWifiManager'."
+    ],
+    concept: {
+      diagram: `
+        <svg viewBox="0 0 500 160" width="100%" height="140">
+          <rect x="100" y="45" width="300" height="70" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <text x="250" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">MinstrelHtWifiManager</text>
+          <text x="250" y="90" fill="#10b981" font-size="10" text-anchor="middle">Dynamic Multi-Rate Sampling & Exponential Moving Average</text>
+        </svg>
+      `,
+      explanation: `
+        <p>Minstrel-HT probes candidate Modulation and Coding Schemes (MCS) at 10% sample rates to find the optimal throughput rate.</p>
+      `
+    },
+    testCases: [
+      {
+        id: "tc1",
+        title: "Minstrel-HT Manager Selection",
+        tag: "RATE_CONTROL",
+        description: "Checks that SetRemoteStationManager is set to ns3::MinstrelHtWifiManager.",
+        expected: "wifi.SetRemoteStationManager(\"ns3::MinstrelHtWifiManager\")"
+      }
+    ],
+    hints: [
+      {
+        tier: 1,
+        title: "Concept: Auto-Rate",
+        content: "Minstrel-HT prevents packet loss by dropping rate when channel conditions worsen."
+      },
+      {
+        tier: 2,
+        title: "API Reference",
+        content: "Use <code>wifi.SetRemoteStationManager(\"ns3::MinstrelHtWifiManager\");</code>."
+      },
+      {
+        tier: 3,
+        title: "Code Skeleton",
+        content: `<pre><code>wifi.SetRemoteStationManager("ns3::MinstrelHtWifiManager");</code></pre>`
+      },
+      {
+        tier: 4,
+        title: "Complete Solution",
+        content: `<pre><code>#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main(int argc, char *argv[]) {
+    WifiHelper wifi;
+    wifi.SetStandard(WIFI_STANDARD_80211ax);
+    wifi.SetRemoteStationManager("ns3::MinstrelHtWifiManager");
+
+    Simulator::Destroy();
+    return 0;
+}</code></pre>`
+      }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  WifiHelper wifi;
+  // 1. Set RemoteStationManager to "ns3::MinstrelHtWifiManager"
+  
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-bss",
+      nodes: [
+        { id: 0, label: "Minstrel AP", x: 100, y: 140, type: "ap" },
+        { id: 1, label: "STA Client", x: 240, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "Minstrel Rate Control", color: "#10b981" }
+      ]
+    }
+  },
+
+  // Challenge 29: The Wi-Fi 8 Frontier: Coordinated Spatial Reuse
+  {
+    id: "ns3-29-wifi8-cosr",
+    number: "29",
     title: "The Wi-Fi 8 Frontier: Coordinated Spatial Reuse",
-    track: "Track 4: Next-Gen Wi-Fi 7/8 Research",
+    track: "Track 5: Next-Gen Wi-Fi 7/8",
     difficulty: "hard",
     points: 500,
     tags: ["WiFi 8", "802.11bn", "CoSR", "Multi-AP", "Ultra High Reliability"],
@@ -2505,21 +4124,18 @@ int main (int argc, char *argv[])
     concept: {
       diagram: `
         <svg viewBox="0 0 500 160" width="100%" height="140">
-          <!-- BSS A Circle -->
           <circle cx="140" cy="80" r="60" fill="rgba(56, 189, 248, 0.08)" stroke="#38bdf8" stroke-dasharray="3,3"/>
           <text x="140" y="35" fill="#38bdf8" font-size="9" font-weight="bold" text-anchor="middle">BSS A (AP1)</text>
 
-          <!-- BSS B Circle -->
           <circle cx="280" cy="80" r="60" fill="rgba(168, 85, 247, 0.08)" stroke="#a855f7" stroke-dasharray="3,3"/>
           <text x="280" y="35" fill="#a855f7" font-size="9" font-weight="bold" text-anchor="middle">BSS B (AP2)</text>
 
-          <!-- Coordinated Reuse Banner -->
           <rect x="150" y="115" width="120" height="20" fill="#0f172a" stroke="#10b981" rx="4"/>
           <text x="210" y="129" fill="#10b981" font-size="8" font-weight="bold" text-anchor="middle">CoSR: -72 dBm OBSS/PD</text>
         </svg>
       `,
       explanation: `
-        <p>In legacy Wi-Fi, if AP1 senses any energy above -82 dBm from neighboring AP2, it defers transmission. In Wi-Fi 8 CoSR, AP1 identifies the packet as belonging to an overlapping BSS (OBSS) and raises its threshold to -72 dBm, transmitting concurrently with controlled power.</p>
+        <p>In legacy Wi-Fi, if AP1 senses any energy above -82 dBm from AP2, it defers. In Wi-Fi 8 CoSR, AP1 raises its threshold to -72 dBm, transmitting concurrently with controlled power.</p>
       `
     },
     testCases: [
@@ -2542,7 +4158,7 @@ int main (int argc, char *argv[])
       {
         tier: 1,
         title: "Concept: Spatial Reuse",
-        content: "CoSR enables two neighboring Wi-Fi cells on the exact same frequency to transmit at the exact same millisecond without stepping on each other."
+        content: "CoSR enables two neighboring Wi-Fi cells on the same frequency to transmit concurrently."
       },
       {
         tier: 2,
@@ -2552,9 +4168,7 @@ int main (int argc, char *argv[])
       {
         tier: 3,
         title: "Code Skeleton",
-        content: `<pre><code>phy.Set("ObssPdLevel", DoubleValue(-72.0));
-// Install BSS 1 with SSID "BSSA"
-// Install BSS 2 with SSID "BSSB"</code></pre>`
+        content: `<pre><code>phy.Set("ObssPdLevel", DoubleValue(-72.0));</code></pre>`
       },
       {
         tier: 4,
@@ -2562,7 +4176,6 @@ int main (int argc, char *argv[])
         content: `<pre><code>#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
 
 using namespace ns3;
 
@@ -2586,7 +4199,6 @@ int main(int argc, char *argv[]) {
     mac.SetType("ns3::ApWifiMac", "Ssid", SsidValue(Ssid("BSS-B")));
     wifi.Install(phy, mac, apNodes.Get(1));
 
-    std::cout &lt;&lt; "Wi-Fi 8 Coordinated Spatial Reuse (CoSR) prototype configured." &lt;&lt; std::endl;
     Simulator::Destroy();
     return 0;
 }</code></pre>`
@@ -2595,7 +4207,6 @@ int main(int argc, char *argv[]) {
     starterCode: `#include "ns3/core-module.h"
 #include "ns3/network-module.h"
 #include "ns3/wifi-module.h"
-#include "ns3/mobility-module.h"
 
 using namespace ns3;
 
@@ -2605,11 +4216,9 @@ int main (int argc, char *argv[])
   apNodes.Create (2);
   staNodes.Create (2);
   
-  // TODO 1: Setup YansWifiChannel and YansWifiPhy
-  
-  // TODO 2: Configure "ObssPdLevel" attribute to -72.0 dBm
-  
-  // TODO 3: Configure BSS-A (AP 0, STA 0) and BSS-B (AP 1, STA 1)
+  // 1. Setup YansWifiChannel & YansWifiPhy
+  // 2. Set "ObssPdLevel" attribute to -72.0 dBm
+  // 3. Configure BSS-A and BSS-B
   
   Simulator::Destroy ();
   return 0;
