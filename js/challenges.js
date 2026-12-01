@@ -1234,6 +1234,300 @@ int main (int argc, char *argv[])
       ]
     }
   },
+  {
+    id: "ns3-30-event-schedule",
+    number: "09",
+    title: "Discrete-Event Scheduling: Simulator::Schedule",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 110,
+    tags: ["Simulator::Schedule", "Discrete-Event", "Seconds", "Callbacks"],
+    story: "ns-3 is a discrete-event simulator: time does not tick millisecond by millisecond—it jumps directly from one scheduled event to the next. Learning Simulator::Schedule() lets you trigger any C++ function at an exact future timestamp.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Schedule two custom C++ event callbacks using <code>Simulator::Schedule()</code> so they execute at <strong>1.0s</strong> and <strong>2.5s</strong> in virtual simulation time.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Define a helper function <code>void PrintEvent (std::string msg)</code> that logs the message and current time using <code>Simulator::Now().GetSeconds()</code>.</li>
+        <li>Schedule <code>PrintEvent</code> at <code>Seconds (1.0)</code> and <code>Seconds (2.5)</code> using <code>Simulator::Schedule()</code>.</li>
+        <li>Run the event loop with <code>Simulator::Run()</code> and tear down cleanly with <code>Simulator::Destroy()</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must invoke Simulator::Schedule() at least twice",
+      "Must use Seconds() time units",
+      "Must call Simulator::Run() and Simulator::Destroy()"
+    ],
+    concept: {
+      diagram: `
+[t = 0.0s] Simulator::Run() starts
+    │
+    ├──► Jumps directly to [t = 1.0s] -> PrintEvent("Link Up")
+    │
+    └──► Jumps directly to [t = 2.5s] -> PrintEvent("Packet Sent")
+    │
+[Queue Empty] Simulator::Destroy() cleans up`,
+      explanation: "Because ns-3 skips idle time between events, simulating 10 minutes of quiet network takes less than 1 millisecond of real CPU time!"
+    },
+    testCases: [
+      { title: "Event Scheduling Calls", tag: "Core", description: "Verifies Simulator::Schedule() is invoked with Seconds() timestamps." },
+      { title: "Simulation Clock Inspection", tag: "Time", description: "Verifies Simulator::Now() is queried inside the callback." },
+      { title: "Event Loop Execution", tag: "Lifecycle", description: "Verifies Simulator::Run() and Simulator::Destroy()." }
+    ],
+    hints: [
+      { tier: 1, title: "Syntax for Simulator::Schedule", content: "Pass the delay, function pointer, and arguments: <code>Simulator::Schedule (Seconds (1.0), &PrintEvent, \"Link Up\");</code>" },
+      { tier: 2, title: "Reading Current Virtual Time", content: "Inside your callback, call <code>Simulator::Now ().GetSeconds ()</code> to read the exact simulation timestamp." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include <iostream>
+
+using namespace ns3;
+
+void PrintEvent (std::string msg)
+{
+  // TYPE: Print current time using Simulator::Now().GetSeconds() and msg
+  std::cout << "[" << Simulator::Now ().GetSeconds () << "s] " << msg << std::endl;
+}
+
+int main (int argc, char *argv[])
+{
+  // TYPE: 1. Schedule PrintEvent at Seconds(1.0) with message "Link Up"
+
+  // TYPE: 2. Schedule PrintEvent at Seconds(2.5) with message "Packet Sent"
+
+  // TYPE: 3. Execute Simulator::Run() and Simulator::Destroy()
+
+  return 0;
+}
+`,
+    topology: {
+      type: "nodes-only",
+      nodes: [
+        { id: 0, label: "Event @ 1.0s", x: 95, y: 140, type: "host" },
+        { id: 1, label: "Event @ 2.5s", x: 245, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "Event Queue", color: "#38bdf8" }
+      ]
+    }
+  },
+  {
+    id: "ns3-31-smart-pointers",
+    number: "10",
+    title: "Memory Safety: Ptr<T> & CreateObject<T>",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 120,
+    tags: ["Ptr", "CreateObject", "Smart Pointers", "Memory"],
+    story: "In ns-3 C++, you almost never use raw 'new' or 'delete'. Instead, ns-3 uses reference-counted smart pointers (Ptr<T>) and an Object Factory (CreateObject<T>()) to prevent memory leaks across thousands of simulated nodes and packets.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Manually instantiate two ns-3 <code>Node</code> objects using <code>CreateObject&lt;Node&gt;()</code>, store them in <code>Ptr&lt;Node&gt;</code> smart pointers, and add them into a <code>NodeContainer</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create <code>Ptr&lt;Node&gt; n0 = CreateObject&lt;Node&gt; ();</code> and <code>Ptr&lt;Node&gt; n1 = CreateObject&lt;Node&gt; ();</code>.</li>
+        <li>Declare a <code>NodeContainer</code> and attach both smart pointers using <code>.Add (n0)</code> and <code>.Add (n1)</code>.</li>
+        <li>Verify clean teardown with <code>Simulator::Destroy()</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use Ptr<Node> smart pointer type",
+      "Must use CreateObject<Node>() factory",
+      "Must add both Ptr<Node> objects to a NodeContainer"
+    ],
+    concept: {
+      diagram: `
+CreateObject<Node>() ──► Allocates Node on Heap (RefCount = 1)
+         │
+         ▼
+   Ptr<Node> n0 ───────► Passed into NodeContainer::Add(n0) (RefCount = 2)
+         │
+   Scope ends ─────────► RefCount drops to 0 -> Auto-freed safely!`,
+      explanation: "Ptr<T> works like std::shared_ptr tailored for ns-3's ns3::Object base class, enabling runtime aggregation (GetObject<Ipv4>()) and automatic cleanup."
+    },
+    testCases: [
+      { title: "Ptr<Node> Smart Pointer Declaration", tag: "Memory", description: "Verifies Ptr<Node> is declared." },
+      { title: "CreateObject<Node>() Factory Call", tag: "Object", description: "Verifies CreateObject<Node>() is invoked." },
+      { title: "Container Registration", tag: "Topology", description: "Verifies nodes are added to NodeContainer via Add()." }
+    ],
+    hints: [
+      { tier: 1, title: "Instantiating with CreateObject", content: "Write: <code>Ptr&lt;Node&gt; n0 = CreateObject&lt;Node&gt; ();</code>" },
+      { tier: 2, title: "Adding to NodeContainer", content: "Create <code>NodeContainer nodes;</code> then call <code>nodes.Add (n0); nodes.Add (n1);</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TYPE: 1. Create Ptr<Node> n0 using CreateObject<Node>()
+
+  // TYPE: 2. Create Ptr<Node> n1 using CreateObject<Node>()
+
+  // TYPE: 3. Create a NodeContainer and Add(n0) and Add(n1)
+
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "nodes-only",
+      nodes: [
+        { id: 0, label: "Ptr<Node> n0", x: 100, y: 140, type: "host" },
+        { id: 1, label: "Ptr<Node> n1", x: 240, y: 140, type: "host" }
+      ],
+      links: []
+    }
+  },
+  {
+    id: "ns3-32-sim-stop",
+    number: "11",
+    title: "Controlling Time: Simulator::Stop()",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 130,
+    tags: ["Simulator::Stop", "Time", "Seconds", "Lifecycle"],
+    story: "Many networking protocols (like routing beacons, ARP caches, or Wi-Fi AP beacons) generate periodic events forever. Without an explicit stop time, Simulator::Run() would run indefinitely!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a bounded simulation horizon of <strong>10.0 seconds</strong> using <code>Simulator::Stop()</code> before calling <code>Simulator::Run()</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create a <code>NodeContainer</code> with 2 nodes.</li>
+        <li>Set a hard stop time of <code>Seconds (10.0)</code> using <code>Simulator::Stop (Seconds (10.0));</code>.</li>
+        <li>Execute <code>Simulator::Run ()</code> and <code>Simulator::Destroy ()</code> in the proper order (Stop → Run → Destroy).</li>
+      </ul>
+    `,
+    constraints: [
+      "Simulator::Stop(Seconds(10.0)) must be called BEFORE Simulator::Run()",
+      "Must call Simulator::Run() and Simulator::Destroy()"
+    ],
+    concept: {
+      diagram: `
+Simulator::Stop (Seconds (10.0));   // 1. Register stop event at t=10s
+Simulator::Run ();                  // 2. Process events until t=10s
+Simulator::Destroy ();              // 3. Free all simulation memory`,
+      explanation: "Always place Simulator::Stop() BEFORE Simulator::Run(). Calling Stop() after Run() has no effect because Run() blocks until the simulation finishes."
+    },
+    testCases: [
+      { title: "Bounded Stop Time", tag: "Time", description: "Verifies Simulator::Stop(Seconds(10.0)) is configured." },
+      { title: "Correct Lifecycle Ordering", tag: "Lifecycle", description: "Verifies Stop() appears before Run() and Destroy()." }
+    ],
+    hints: [
+      { tier: 1, title: "Where to call Simulator::Stop", content: "Call <code>Simulator::Stop (Seconds (10.0));</code> right before <code>Simulator::Run ();</code>." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+
+  // TYPE: 1. Set simulation stop time to Seconds(10.0) using Simulator::Stop()
+
+  // TYPE: 2. Call Simulator::Run()
+
+  // TYPE: 3. Call Simulator::Destroy()
+
+  return 0;
+}
+`,
+    topology: {
+      type: "nodes-only",
+      nodes: [
+        { id: 0, label: "Start: 0.0s", x: 85, y: 140, type: "client" },
+        { id: 1, label: "Stop: 10.0s", x: 255, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "Bounded 10s Clock", color: "#f59e0b" }
+      ]
+    }
+  },
+  {
+    id: "ns3-33-netanim-basics",
+    number: "12",
+    title: "Visual Debugging: First NetAnim Trace",
+    track: "Track 1: Foundations",
+    difficulty: "easy",
+    points: 150,
+    tags: ["NetAnim", "AnimationInterface", "Visualization", "XML"],
+    story: "Seeing packets move visually makes debugging topologies 10x faster. ns-3's AnimationInterface exports an XML trace file that you can open in NetAnim to watch nodes, colors, and live packet flows.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Attach <code>AnimationInterface</code> to a 2-node Point-to-Point topology, position both nodes at fixed 2D coordinates, assign custom RGB colors, and enable packet metadata.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Include <code>"ns3/netanim-module.h"</code>.</li>
+        <li>Instantiate <code>AnimationInterface anim ("first-anim.xml");</code>.</li>
+        <li>Position Node 0 at <code>(10.0, 20.0)</code> and Node 1 at <code>(50.0, 20.0)</code> via <code>anim.SetConstantPosition()</code>.</li>
+        <li>Set a node color using <code>anim.UpdateNodeColor()</code> and enable <code>anim.EnablePacketMetadata (true)</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must include ns3/netanim-module.h",
+      "Must instantiate AnimationInterface with an .xml filename",
+      "Must call SetConstantPosition() and EnablePacketMetadata(true)"
+    ],
+    concept: {
+      diagram: `
+AnimationInterface anim ("first-anim.xml");
+  ├── anim.SetConstantPosition (nodes.Get(0), 10.0, 20.0);
+  ├── anim.SetConstantPosition (nodes.Get(1), 50.0, 20.0);
+  ├── anim.UpdateNodeColor (nodes.Get(0), 0, 128, 255);
+  └── anim.EnablePacketMetadata (true);`,
+      explanation: "AnimationInterface must be created AFTER installing network devices and IP stacks, and BEFORE calling Simulator::Run()."
+    },
+    testCases: [
+      { title: "NetAnim Module & XML Output", tag: "NetAnim", description: "Verifies netanim-module.h and AnimationInterface XML trace." },
+      { title: "Node Coordinates & Metadata", tag: "Visual", description: "Verifies SetConstantPosition() and EnablePacketMetadata(true)." }
+    ],
+    hints: [
+      { tier: 1, title: "Creating AnimationInterface", content: "<code>AnimationInterface anim (\"first-anim.xml\");</code>" },
+      { tier: 2, title: "Positioning & Coloring", content: "<code>anim.SetConstantPosition (nodes.Get (0), 10.0, 20.0);</code> and <code>anim.UpdateNodeColor (nodes.Get (0), 0, 200, 255);</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+// TYPE: Include ns3/netanim-module.h below:
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+
+  PointToPointHelper p2p;
+  p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));
+  p2p.SetChannelAttribute ("Delay", StringValue ("2ms"));
+  p2p.Install (nodes);
+
+  // TYPE: 1. Create AnimationInterface anim ("first-anim.xml")
+
+  // TYPE: 2. Call anim.SetConstantPosition() for nodes.Get(0) and nodes.Get(1)
+
+  // TYPE: 3. Call anim.UpdateNodeColor() and anim.EnablePacketMetadata(true)
+
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "N0 (10, 20)", x: 80, y: 140, type: "client" },
+        { id: 1, label: "N1 (50, 20)", x: 260, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "NetAnim XML", color: "#a855f7", active: true }
+      ]
+    }
+  },
 
   // =========================================================================
   // TRACK 2: LOCAL AREA NETWORKS & BRIDGING
@@ -2162,6 +2456,341 @@ int main (int argc, char *argv[])
       links: [
         { from: 0, to: 1, type: "p2p", label: "Port 1", color: "#10b981" },
         { from: 1, to: 2, type: "p2p", label: "Port 2", color: "#10b981" }
+      ]
+    }
+  },
+  {
+    id: "ns3-34-multihop-chain",
+    number: "19",
+    title: "Multi-Hop Chain: Dual-Subnet Forwarding",
+    track: "Track 2: LAN & Routing",
+    difficulty: "easy",
+    points: 210,
+    tags: ["Multi-Hop", "Subnets", "Router", "Ipv4GlobalRoutingHelper"],
+    story: "Before building complex enterprise networks, every network engineer masters the 3-node multi-hop chain: Host A -> Router -> Host B across two separate IPv4 subnets.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Wire a 3-node linear chain (<code>N0 -- N1 -- N2</code>) using two Point-to-Point links, assign two distinct IPv4 subnets (<code>10.1.1.0/24</code> and <code>10.1.2.0/24</code>), and populate global routing tables so packets hop across <code>N1</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create 3 nodes (<code>nodes.Create(3)</code>) and install <code>InternetStackHelper</code>.</li>
+        <li>Install P2P link 1 between <code>(0, 1)</code> and P2P link 2 between <code>(1, 2)</code>.</li>
+        <li>Assign <code>10.1.1.0/24</code> to link 1 and <code>10.1.2.0/24</code> to link 2.</li>
+        <li>Call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must create 3 nodes and 2 separate P2P links",
+      "Must assign both 10.1.1.0 and 10.1.2.0 subnets",
+      "Must populate global routing tables"
+    ],
+    concept: {
+      diagram: `
+[Host A (N0)] ── 10.1.1.0/24 ── [Router (N1)] ── 10.1.2.0/24 ── [Host B (N2)]
+  10.1.1.1                     10.1.1.2 | 10.1.2.1                10.1.2.2`,
+      explanation: "Node 1 acts as an IPv4 router automatically because it has two network interfaces on different subnets and global routing tables tell N0 to send 10.1.2.x traffic to N1."
+    },
+    testCases: [
+      { title: "3-Node Multi-Hop Wiring", tag: "Topology", description: "Verifies 3 nodes connected across two P2P links." },
+      { title: "Dual Subnet Addressing", tag: "IPv4", description: "Verifies 10.1.1.0 and 10.1.2.0 subnets are assigned." },
+      { title: "Global Routing Population", tag: "Routing", description: "Verifies PopulateRoutingTables() is called." }
+    ],
+    hints: [
+      { tier: 1, title: "Slicing Node Pairs", content: "Create <code>NodeContainer n0n1 (nodes.Get (0), nodes.Get (1));</code> and <code>NodeContainer n1n2 (nodes.Get (1), nodes.Get (2));</code>" },
+      { tier: 2, title: "Assigning Two Subnets", content: "Call <code>address.SetBase (\"10.1.1.0\", \"255.255.255.0\");</code> for link 1, then <code>address.SetBase (\"10.1.2.0\", \"255.255.255.0\");</code> for link 2." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (3);
+
+  InternetStackHelper stack;
+  stack.Install (nodes);
+
+  PointToPointHelper p2p;
+  p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));
+  p2p.SetChannelAttribute ("Delay", StringValue ("2ms"));
+
+  // TODO: 1. Create NodeContainer pairs (0,1) and (1,2) and install p2p on both
+
+  // TODO: 2. Assign 10.1.1.0/24 to link 1 and 10.1.2.0/24 to link 2 using Ipv4AddressHelper
+
+  // TODO: 3. Populate routing tables with Ipv4GlobalRoutingHelper::PopulateRoutingTables()
+
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "star-router",
+      nodes: [
+        { id: 0, label: "Host A (N0)", ip: "10.1.1.1", x: 55, y: 140, type: "client" },
+        { id: 1, label: "Router (N1)", ip: "10.1.1.2 / 10.1.2.1", x: 170, y: 140, type: "server" },
+        { id: 2, label: "Host B (N2)", ip: "10.1.2.2", x: 285, y: 140, type: "client" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "10.1.1.0/24", color: "#38bdf8" },
+        { from: 1, to: 2, type: "p2p", label: "10.1.2.0/24", color: "#10b981" }
+      ]
+    }
+  },
+  {
+    id: "ns3-35-hybrid-p2p-csma",
+    number: "20",
+    title: "Classic Hybrid Network (second.cc): P2P + CSMA",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 250,
+    tags: ["second.cc", "Hybrid", "PointToPoint", "CSMA", "Routing"],
+    story: "This is the iconic 'second.cc' topology from the official ns-3 tutorial! A remote host connects over a WAN Point-to-Point link to a gateway router that bridges into a local 4-node CSMA Ethernet bus.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Combine a <strong>Point-to-Point WAN link</strong> (2 nodes) with a <strong>CSMA Ethernet LAN</strong> (sharing the gateway node plus 3 extra LAN nodes) and route traffic across both networks.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create <code>p2pNodes.Create(2)</code> and <code>csmaNodes</code> containing <code>p2pNodes.Get(1)</code> + 3 new nodes (<code>csmaNodes.Create(3)</code>).</li>
+        <li>Install <code>PointToPointHelper</code> on <code>p2pNodes</code> and <code>CsmaHelper</code> on <code>csmaNodes</code>.</li>
+        <li>Assign <code>10.1.1.0/24</code> to the P2P link and <code>10.1.2.0/24</code> to the CSMA LAN.</li>
+        <li>Call <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must share p2pNodes.Get(1) inside csmaNodes",
+      "Must install both PointToPointHelper and CsmaHelper",
+      "Must assign two distinct subnets and populate global routing"
+    ],
+    concept: {
+      diagram: `
+[N0] ═══ P2P (10.1.1.0/24) ═══ [N1 (Gateway)]
+                                      │
+           ┌──────────────────────────┴──────────────────────────┐
+         [N2]                       [N3]                       [N4]
+                          CSMA Ethernet LAN (10.1.2.0/24)`,
+      explanation: "Node 1 sits in BOTH NodeContainers, automatically receiving one PointToPointNetDevice and one CsmaNetDevice—becoming a realistic WAN-to-LAN gateway router."
+    },
+    testCases: [
+      { title: "Shared Gateway Node", tag: "Topology", description: "Verifies p2pNodes.Get(1) is added to csmaNodes." },
+      { title: "Dual L2 Technologies", tag: "Hybrid", description: "Verifies PointToPointHelper and CsmaHelper installation." },
+      { title: "Inter-Network Routing", tag: "Routing", description: "Verifies 10.1.1.0, 10.1.2.0, and PopulateRoutingTables()." }
+    ],
+    hints: [
+      { tier: 1, title: "Sharing the Gateway", content: "<code>NodeContainer csmaNodes; csmaNodes.Add (p2pNodes.Get (1)); csmaNodes.Create (3);</code>" },
+      { tier: 2, title: "Avoid Double InternetStack", content: "Install InternetStack on <code>p2pNodes.Get(0)</code> and <code>csmaNodes</code> (so N1 only gets one stack!)." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer p2pNodes;
+  p2pNodes.Create (2);
+
+  // TODO: 1. Create csmaNodes, add p2pNodes.Get(1), and create 3 additional CSMA nodes
+
+  // TODO: 2. Configure and install PointToPointHelper (5Mbps, 2ms) & CsmaHelper (100Mbps, 6560ns)
+
+  // TODO: 3. Install InternetStackHelper (without duplicating on N1)
+
+  // TODO: 4. Assign 10.1.1.0/24 to P2P and 10.1.2.0/24 to CSMA, then PopulateRoutingTables()
+
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "star-router",
+      nodes: [
+        { id: 0, label: "Remote N0", ip: "10.1.1.1", x: 55, y: 140, type: "client" },
+        { id: 1, label: "Gateway N1", ip: "10.1.1.2", x: 155, y: 140, type: "server" },
+        { id: 2, label: "LAN N2", ip: "10.1.2.2", x: 270, y: 70, type: "host" },
+        { id: 3, label: "LAN N3", ip: "10.1.2.3", x: 270, y: 140, type: "host" },
+        { id: 4, label: "LAN N4", ip: "10.1.2.4", x: 270, y: 210, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "P2P", color: "#38bdf8" },
+        { from: 1, to: 2, type: "csma", label: "CSMA", color: "#10b981" },
+        { from: 1, to: 3, type: "csma", label: "CSMA", color: "#10b981" },
+        { from: 1, to: 4, type: "csma", label: "CSMA", color: "#10b981" }
+      ]
+    }
+  },
+  {
+    id: "ns3-36-dumbbell-bottleneck",
+    number: "21",
+    title: "The Dumbbell Bottleneck Topology",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 280,
+    tags: ["Dumbbell", "Bottleneck", "PointToPointDumbbellHelper", "Congestion"],
+    story: "Almost every networking research paper on TCP fairness, queueing, or QoS uses the Dumbbell topology: multiple senders on the left competing over one narrow bottleneck router link to multiple receivers on the right.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Construct a classic <strong>Dumbbell Topology</strong> with <strong>2 left leaf nodes</strong>, <strong>2 right leaf nodes</strong>, and a constrained <strong>2Mbps central bottleneck link</strong> using <code>PointToPointDumbbellHelper</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Include <code>"ns3/point-to-point-layout-module.h"</code>.</li>
+        <li>Configure <code>bottleneckP2p</code> (<code>2Mbps</code>, <code>10ms</code>) and <code>leafP2p</code> (<code>10Mbps</code>, <code>2ms</code>).</li>
+        <li>Instantiate <code>PointToPointDumbbellHelper d (2, leafP2p, 2, leafP2p, bottleneckP2p);</code>.</li>
+        <li>Install <code>InternetStackHelper</code> via <code>d.InstallStack (stack)</code>, assign IPv4 bases via <code>d.AssignIpv4Addresses(...)</code>, and populate global routing tables.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use PointToPointDumbbellHelper",
+      "Bottleneck DataRate must be slower than leaf DataRate (2Mbps vs 10Mbps)",
+      "Must call InstallStack(), AssignIpv4Addresses(), and PopulateRoutingTables()"
+    ],
+    concept: {
+      diagram: `
+[Left 0] ── 10Mbps ──┐                        ┌── 10Mbps ── [Right 0]
+                     ├── [R1] ══ 2Mbps ══ [R2] ──┤
+[Left 1] ── 10Mbps ──┘       (Bottleneck)      └── 10Mbps ── [Right 1]`,
+      explanation: "PointToPointDumbbellHelper automates creating leaf links, central routers, and non-overlapping subnets in just 4 lines of C++."
+    },
+    testCases: [
+      { title: "Dumbbell Helper Instantiation", tag: "Layout", description: "Verifies PointToPointDumbbellHelper with 2 left & 2 right leaves." },
+      { title: "Bottleneck Rate & Addressing", tag: "Congestion", description: "Verifies 2Mbps bottleneck, InstallStack(), and AssignIpv4Addresses()." },
+      { title: "Global Routing", tag: "Routing", description: "Verifies PopulateRoutingTables()." }
+    ],
+    hints: [
+      { tier: 1, title: "Assigning Dumbbell Subnets", content: "<code>d.AssignIpv4Addresses (Ipv4AddressHelper (\"10.1.1.0\", \"255.255.255.0\"), Ipv4AddressHelper (\"10.2.1.0\", \"255.255.255.0\"), Ipv4AddressHelper (\"10.3.1.0\", \"255.255.255.0\"));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/point-to-point-layout-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  PointToPointHelper bottleneckP2p;
+  bottleneckP2p.SetDeviceAttribute ("DataRate", StringValue ("2Mbps"));
+  bottleneckP2p.SetChannelAttribute ("Delay", StringValue ("10ms"));
+
+  PointToPointHelper leafP2p;
+  leafP2p.SetDeviceAttribute ("DataRate", StringValue ("10Mbps"));
+  leafP2p.SetChannelAttribute ("Delay", StringValue ("2ms"));
+
+  // TODO: 1. Create PointToPointDumbbellHelper d (2, leafP2p, 2, leafP2p, bottleneckP2p)
+
+  // TODO: 2. Install InternetStackHelper via d.InstallStack(stack)
+
+  // TODO: 3. Call d.AssignIpv4Addresses(...) and Ipv4GlobalRoutingHelper::PopulateRoutingTables()
+
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "star-router",
+      nodes: [
+        { id: 0, label: "Left 0", x: 50, y: 80, type: "client" },
+        { id: 1, label: "Left 1", x: 50, y: 200, type: "client" },
+        { id: 2, label: "Router L", x: 130, y: 140, type: "server" },
+        { id: 3, label: "Router R", x: 215, y: 140, type: "server" },
+        { id: 4, label: "Right 0", x: 295, y: 80, type: "host" },
+        { id: 5, label: "Right 1", x: 295, y: 200, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 2, type: "p2p", label: "10M", color: "#10b981" },
+        { from: 1, to: 2, type: "p2p", label: "10M", color: "#10b981" },
+        { from: 2, to: 3, type: "p2p", label: "2Mbps Bottleneck", color: "#ef4444", active: true },
+        { from: 3, to: 4, type: "p2p", label: "10M", color: "#10b981" },
+        { from: 3, to: 5, type: "p2p", label: "10M", color: "#10b981" }
+      ]
+    }
+  },
+  {
+    id: "ns3-37-error-model",
+    number: "22",
+    title: "Imperfect Links: RateErrorModel Packet Loss",
+    track: "Track 2: LAN & Routing",
+    difficulty: "medium",
+    points: 270,
+    tags: ["RateErrorModel", "Packet Loss", "ReceiveErrorModel", "Channel"],
+    story: "Real links aren't flawless—electromagnetic interference, noisy cables, and congested switches corrupt packets. In ns-3, attaching a RateErrorModel to a NetDevice lets you stress-test protocols under controlled packet loss.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Attach a <code>RateErrorModel</code> with a <strong>1% packet error rate (0.01)</strong> to the receiving <code>NetDevice</code> of a Point-to-Point link.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create a <code>Ptr&lt;RateErrorModel&gt; em = CreateObject&lt;RateErrorModel&gt; ();</code>.</li>
+        <li>Set <code>ErrorRate</code> attribute to <code>DoubleValue (0.01)</code> using <code>em-&gt;SetAttribute(...)</code>.</li>
+        <li>Attach it to <code>devices.Get(1)</code> via <code>SetAttribute ("ReceiveErrorModel", PointerValue (em))</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must instantiate RateErrorModel via CreateObject<RateErrorModel>()",
+      "Must set ErrorRate to 0.01",
+      "Must attach ReceiveErrorModel to devices.Get(1)"
+    ],
+    concept: {
+      diagram: `
+[N0] ──── 5Mbps P2P ────► [ReceiveErrorModel: 1% Loss] ──► [N1]
+                                 │
+                          1 in 100 packets
+                           dropped cleanly`,
+      explanation: "RateErrorModel intercepts incoming frames at the NetDevice layer before they reach IPv4, triggering realistic UDP losses or TCP Fast Retransmits."
+    },
+    testCases: [
+      { title: "RateErrorModel Creation", tag: "ErrorModel", description: "Verifies CreateObject<RateErrorModel>() and ErrorRate=0.01." },
+      { title: "Device Attachment", tag: "NetDevice", description: "Verifies ReceiveErrorModel attached via PointerValue." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting ErrorRate", content: "<code>em-&gt;SetAttribute (\"ErrorRate\", DoubleValue (0.01));</code>" },
+      { tier: 2, title: "Attaching to NetDevice", content: "<code>devices.Get (1)-&gt;SetAttribute (\"ReceiveErrorModel\", PointerValue (em));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/point-to-point-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+
+  PointToPointHelper p2p;
+  p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));
+  p2p.SetChannelAttribute ("Delay", StringValue ("2ms"));
+  NetDeviceContainer devices = p2p.Install (nodes);
+
+  // TODO: 1. Create Ptr<RateErrorModel> em = CreateObject<RateErrorModel>()
+
+  // TODO: 2. Set em->SetAttribute("ErrorRate", DoubleValue(0.01))
+
+  // TODO: 3. Attach ReceiveErrorModel to devices.Get(1) using PointerValue(em)
+
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "p2p",
+      nodes: [
+        { id: 0, label: "Sender N0", x: 75, y: 140, type: "client" },
+        { id: 1, label: "Lossy Rx N1", x: 265, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "p2p", label: "1% Packet Loss", color: "#ef4444", active: true }
       ]
     }
   },
@@ -3737,6 +4366,429 @@ int main (int argc, char *argv[])
       ]
     }
   },
+  {
+    id: "ns3-38-wifi-80211n-basics",
+    number: "34",
+    title: "Wi-Fi Step-by-Step: 802.11n (HT) PHY & MAC",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "medium",
+    points: 310,
+    tags: ["802.11n", "HT", "WifiHelper", "YansWifiPhyHelper"],
+    story: "Before diving into Wi-Fi 6/7/8, let's build a clean, rock-solid IEEE 802.11n (Wi-Fi 4, HT) wireless link from scratch so every piece of the ns-3 Wi-Fi stack—Channel, PHY, MAC, and Standard—is crystal clear.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an IEEE <strong>802.11n (HT)</strong> wireless network with 1 Access Point and 2 Stations using <code>WIFI_STANDARD_80211n</code> and <code>ConstantRateWifiManager</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create <code>YansWifiChannelHelper::Default()</code> and bind it to <code>YansWifiPhyHelper</code>.</li>
+        <li>Configure <code>WifiHelper wifi; wifi.SetStandard (WIFI_STANDARD_80211n);</code>.</li>
+        <li>Configure <code>WifiMacHelper</code> for <code>StaWifiMac</code> and <code>ApWifiMac</code> sharing SSID <code>"ns3-wifi4"</code>.</li>
+        <li>Install Wi-Fi devices on <code>staNodes</code> (2 nodes) and <code>apNode</code> (1 node).</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set WIFI_STANDARD_80211n",
+      "Must connect YansWifiChannelHelper to YansWifiPhyHelper",
+      "Must install both ApWifiMac and StaWifiMac"
+    ],
+    concept: {
+      diagram: `
+YansWifiChannelHelper ──► YansWifiPhyHelper (Radio / RF)
+                                 │
+WifiHelper (802.11n) ────► WifiMacHelper (ApWifiMac / StaWifiMac)
+                                 │
+                          wifi.Install(phy, mac, nodes)`,
+      explanation: "Every ns-3 Wi-Fi simulation follows this exact 4-layer recipe: Channel -> PHY -> MAC -> Install (+ Mobility!)."
+    },
+    testCases: [
+      { title: "802.11n Standard & Channel", tag: "PHY", description: "Verifies WIFI_STANDARD_80211n and YansWifiChannelHelper." },
+      { title: "AP & STA MAC Configuration", tag: "MAC", description: "Verifies ApWifiMac, StaWifiMac, and Ssid installation." }
+    ],
+    hints: [
+      { tier: 1, title: "Binding Channel to PHY", content: "<code>YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();</code><br><code>YansWifiPhyHelper phy; phy.SetChannel (channel.Create ());</code>" },
+      { tier: 2, title: "Setting AP & STA MAC", content: "Use <code>mac.SetType (\"ns3::StaWifiMac\", \"Ssid\", SsidValue (ssid));</code> and then switch to <code>\"ns3::ApWifiMac\"</code> for the AP." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer staNodes, apNode;
+  staNodes.Create (2);
+  apNode.Create (1);
+
+  // TODO: 1. Create YansWifiChannelHelper::Default() and attach to YansWifiPhyHelper
+
+  // TODO: 2. Configure WifiHelper with WIFI_STANDARD_80211n
+
+  // TODO: 3. Configure WifiMacHelper with Ssid("ns3-wifi4") for StaWifiMac & ApWifiMac and Install
+
+  MobilityHelper mobility;
+  mobility.SetMobilityModel ("ns3::ConstantPositionMobilityModel");
+  mobility.Install (apNode);
+  mobility.Install (staNodes);
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "AP (802.11n)", x: 170, y: 90, type: "ap" },
+        { id: 1, label: "STA 1", x: 90, y: 195, type: "sta" },
+        { id: 2, label: "STA 2", x: 250, y: 195, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "802.11n", color: "#38bdf8" },
+        { from: 0, to: 2, type: "wifi", label: "802.11n", color: "#38bdf8" }
+      ]
+    }
+  },
+  {
+    id: "ns3-39-hybrid-wifi-csma",
+    number: "35",
+    title: "Classic Hybrid Wi-Fi + Wired (third.cc)",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "medium",
+    points: 360,
+    tags: ["third.cc", "Hybrid", "Wi-Fi", "CSMA", "P2P"],
+    story: "This is the famous 'third.cc' capstone from the official ns-3 tutorial! A wireless Wi-Fi network (AP + mobile STAs) bridges over a Point-to-Point WAN link to a wired CSMA Ethernet LAN.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Combine all three network types—<strong>Wi-Fi</strong>, <strong>Point-to-Point</strong>, and <strong>CSMA</strong>—with <code>p2pNodes.Get(0)</code> acting as the Wi-Fi Access Point and <code>p2pNodes.Get(1)</code> bridging into the CSMA LAN.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create <code>p2pNodes.Create(2)</code>; assign <code>wifiApNode = p2pNodes.Get(0)</code> and add <code>p2pNodes.Get(1)</code> to <code>csmaNodes</code>.</li>
+        <li>Install <code>PointToPointHelper</code>, <code>CsmaHelper</code>, and <code>WifiHelper</code> (with 3 STAs + 1 AP).</li>
+        <li>Assign 3 subnets: <code>10.1.1.0/24</code> (P2P), <code>10.1.2.0/24</code> (CSMA), and <code>10.1.3.0/24</code> (Wi-Fi).</li>
+        <li>Populate routing with <code>Ipv4GlobalRoutingHelper::PopulateRoutingTables()</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must combine PointToPointHelper, CsmaHelper, and WifiHelper",
+      "Must assign 10.1.1.0, 10.1.2.0, and 10.1.3.0 subnets",
+      "Must populate global routing tables"
+    ],
+    concept: {
+      diagram: `
+[STA 0..2] ~~ Wi-Fi (10.1.3.0) ~~ [AP / N0] ══ P2P (10.1.1.0) ══ [N1] ── CSMA (10.1.2.0) ── [LAN 0..2]`,
+      explanation: "third.cc mirrors a real home/office router: your laptop connects via Wi-Fi to the AP, which routes traffic over a WAN link to wired servers."
+    },
+    testCases: [
+      { title: "Tri-Technology Integration", tag: "Hybrid", description: "Verifies P2P, CSMA, and Wi-Fi helpers installed together." },
+      { title: "3-Subnet Addressing & Routing", tag: "IPv4", description: "Verifies 10.1.1.0, 10.1.2.0, 10.1.3.0, and PopulateRoutingTables()." }
+    ],
+    hints: [
+      { tier: 1, title: "Assigning 3 Subnets", content: "Call <code>address.SetBase()</code> three times: <code>10.1.1.0</code> for P2P, <code>10.1.2.0</code> for CSMA, and <code>10.1.3.0</code> for Wi-Fi." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/point-to-point-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer p2pNodes;
+  p2pNodes.Create (2);
+
+  NodeContainer csmaNodes;
+  csmaNodes.Add (p2pNodes.Get (1));
+  csmaNodes.Create (3);
+
+  NodeContainer wifiStaNodes;
+  wifiStaNodes.Create (3);
+  NodeContainer wifiApNode = p2pNodes.Get (0);
+
+  // TODO: 1. Install PointToPointHelper, CsmaHelper, and WifiHelper (ApWifiMac & StaWifiMac)
+
+  // TODO: 2. Install MobilityHelper on wifiStaNodes & wifiApNode
+
+  // TODO: 3. Install InternetStackHelper and assign 10.1.1.0, 10.1.2.0, and 10.1.3.0
+
+  // TODO: 4. Populate global routing tables
+
+  Simulator::Stop (Seconds (10.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "STA 1", ip: "10.1.3.1", x: 50, y: 80, type: "sta" },
+        { id: 1, label: "STA 2", ip: "10.1.3.2", x: 50, y: 200, type: "sta" },
+        { id: 2, label: "Wi-Fi AP", ip: "10.1.1.1", x: 135, y: 140, type: "ap" },
+        { id: 3, label: "CSMA GW", ip: "10.1.1.2", x: 220, y: 140, type: "server" },
+        { id: 4, label: "LAN Server", ip: "10.1.2.2", x: 300, y: 140, type: "host" }
+      ],
+      links: [
+        { from: 0, to: 2, type: "wifi", label: "Wi-Fi", color: "#a855f7" },
+        { from: 1, to: 2, type: "wifi", label: "Wi-Fi", color: "#a855f7" },
+        { from: 2, to: 3, type: "p2p", label: "P2P", color: "#38bdf8" },
+        { from: 3, to: 4, type: "csma", label: "CSMA", color: "#10b981" }
+      ]
+    }
+  },
+  {
+    id: "ns3-40-wifi-rts-cts",
+    number: "36",
+    title: "Hidden Terminal Mitigation: RTS/CTS",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "medium",
+    points: 370,
+    tags: ["RTS/CTS", "Hidden Terminal", "WifiRemoteStationManager", "CSMA/CA"],
+    story: "When two Wi-Fi stations are out of range of each other but both transmit to a central AP, their frames collide—the classic Hidden Terminal Problem. Enabling RTS/CTS handshaking reserves the wireless medium before sending data.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Enable <strong>RTS/CTS protection</strong> globally for all frames larger than <strong>0 bytes</strong> using <code>Config::SetDefault</code> on <code>ns3::WifiRemoteStationManager::RtsCtsThreshold</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>Config::SetDefault ("ns3::WifiRemoteStationManager::RtsCtsThreshold", StringValue ("0"));</code> (or <code>UintegerValue(0)</code>).</li>
+        <li>Place 3 wireless nodes in a line: STA A at <code>(0, 0)</code>, AP at <code>(50, 0)</code>, and STA B at <code>(100, 0)</code> using <code>ListPositionAllocator</code>.</li>
+        <li>Install <code>WifiHelper</code> and <code>MobilityHelper</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set WifiRemoteStationManager::RtsCtsThreshold via Config::SetDefault",
+      "Must configure 3 wireless nodes with ListPositionAllocator"
+    ],
+    concept: {
+      diagram: `
+[STA A (0m)] ── RTS ──► [AP (50m)] ◄── (cannot hear STA A) ── [STA B (100m)]
+             ◄── CTS ──            ── CTS (sets NAV timer!) ──►`,
+      explanation: "When the AP replies with CTS, both STA A and STA B hear it. STA B sets its Network Allocation Vector (NAV) and stays silent while STA A transmits."
+    },
+    testCases: [
+      { title: "RTS/CTS Threshold Configuration", tag: "MAC", description: "Verifies RtsCtsThreshold configured via Config::SetDefault." },
+      { title: "3-Node Hidden Terminal Layout", tag: "Mobility", description: "Verifies ListPositionAllocator & WifiHelper setup." }
+    ],
+    hints: [
+      { tier: 1, title: "Enabling RTS/CTS", content: "<code>Config::SetDefault (\"ns3::WifiRemoteStationManager::RtsCtsThreshold\", StringValue (\"0\"));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TODO: 1. Enable RTS/CTS via Config::SetDefault("ns3::WifiRemoteStationManager::RtsCtsThreshold", StringValue("0"))
+
+  NodeContainer nodes;
+  nodes.Create (3);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+  WifiMacHelper mac;
+  mac.SetType ("ns3::AdhocWifiMac");
+  wifi.Install (phy, mac, nodes);
+
+  // TODO: 2. Place nodes at (0,0), (50,0), and (100,0) using ListPositionAllocator & MobilityHelper
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-adhoc",
+      nodes: [
+        { id: 0, label: "STA A (0m)", x: 55, y: 140, type: "sta" },
+        { id: 1, label: "AP (50m)", x: 170, y: 140, type: "ap" },
+        { id: 2, label: "STA B (100m)", x: 285, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "RTS/CTS", color: "#f59e0b", active: true },
+        { from: 1, to: 2, type: "wifi", label: "NAV Silent", color: "#38bdf8" }
+      ]
+    }
+  },
+  {
+    id: "ns3-41-wifi6-80211ax",
+    number: "37",
+    title: "Wi-Fi 6 (802.11ax HE): 80 MHz & HeMcs7",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "hard",
+    points: 410,
+    tags: ["Wi-Fi 6", "802.11ax", "HE", "HeMcs7", "80MHz"],
+    story: "Wi-Fi 6 (IEEE 802.11ax / High Efficiency) is the bridge between legacy Wi-Fi and Wi-Fi 7/8—introducing OFDMA, 1024-QAM, and 80/160 MHz channels in the 5 GHz band.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an IEEE <strong>802.11ax (Wi-Fi 6)</strong> Infrastructure BSS operating on an <strong>80 MHz</strong> channel in the 5 GHz band with fixed <code>HeMcs7</code> data rate.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>wifi.SetStandard (WIFI_STANDARD_80211ax);</code>.</li>
+        <li>Configure <code>ConstantRateWifiManager</code> with <code>DataMode</code> = <code>StringValue ("HeMcs7")</code>.</li>
+        <li>Configure PHY <code>ChannelSettings</code> to <code>"{0, 80, BAND_5GHZ, 0}"</code>.</li>
+        <li>Install <code>ApWifiMac</code> and <code>StaWifiMac</code> with Mobility.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use WIFI_STANDARD_80211ax",
+      "Must configure HeMcs7 DataMode",
+      "Must set 80 MHz BAND_5GHZ ChannelSettings"
+    ],
+    concept: {
+      diagram: `
+Wi-Fi 4 (802.11n) ──► Wi-Fi 6 (802.11ax HE, 80 MHz, 1024-QAM) ──► Wi-Fi 7 (802.11be EHT)`,
+      explanation: "In ns-3.45, ChannelSettings uses the 4-tuple {channelNumber, channelWidthMHz, band, primary20Index}, making 80 MHz 5 GHz configuration clean and explicit."
+    },
+    testCases: [
+      { title: "802.11ax HE Standard", tag: "Wi-Fi 6", description: "Verifies WIFI_STANDARD_80211ax and HeMcs7." },
+      { title: "80 MHz 5 GHz Channel", tag: "Spectrum", description: "Verifies ChannelSettings with 80 MHz and BAND_5GHZ." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting HeMcs7", content: "<code>wifi.SetRemoteStationManager (\"ns3::ConstantRateWifiManager\", \"DataMode\", StringValue (\"HeMcs7\"));</code>" },
+      { tier: 2, title: "Setting 80 MHz Channel", content: "<code>phy.Set (\"ChannelSettings\", StringValue (\"{0, 80, BAND_5GHZ, 0}\"));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNodes;
+  apNode.Create (1);
+  staNodes.Create (2);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  // TODO: 1. Set phy ChannelSettings to "{0, 80, BAND_5GHZ, 0}"
+
+  // TODO: 2. Configure WifiHelper with WIFI_STANDARD_80211ax and HeMcs7
+
+  // TODO: 3. Install ApWifiMac and StaWifiMac with MobilityHelper
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "Wi-Fi 6 AP", x: 170, y: 85, type: "ap" },
+        { id: 1, label: "HE STA 1", x: 85, y: 195, type: "sta" },
+        { id: 2, label: "HE STA 2", x: 255, y: 195, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "80MHz HeMcs7", color: "#38bdf8", active: true },
+        { from: 0, to: 2, type: "wifi", label: "80MHz HeMcs7", color: "#38bdf8", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-42-wifi-multi-ap-bss-color",
+    number: "38",
+    title: "Multi-AP Wi-Fi & BSS Coloring (OBSS)",
+    track: "Track 4: Wireless & Mobility",
+    difficulty: "hard",
+    points: 430,
+    tags: ["Multi-AP", "BSS Color", "HeConfiguration", "OBSS", "802.11ax"],
+    story: "In dense apartments and campuses, overlapping Access Points (OBSS) slow each other down. Wi-Fi 6 introduced BSS Coloring—a 6-bit tag in the PHY header—so STAs instantly distinguish their own AP's frames from a neighbor's!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Deploy <strong>2 neighboring 802.11ax Access Points</strong> (BSS A with <code>Ssid("BSS-A")</code> and BSS B with <code>Ssid("BSS-B")</code>) and configure distinct <code>BssColor</code> values via <code>HeConfiguration</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure <code>WIFI_STANDARD_80211ax</code> with 2 AP nodes and 2 STA nodes.</li>
+        <li>Configure distinct SSIDs (<code>"BSS-A"</code> and <code>"BSS-B"</code>) for the two Access Points.</li>
+        <li>Assign <code>BssColor</code> via <code>HeConfiguration</code> (e.g., <code>UintegerValue (1)</code> and <code>UintegerValue (2)</code>).</li>
+      </ul>
+    `,
+    constraints: [
+      "Must deploy 2 APs with distinct SSIDs (BSS-A and BSS-B)",
+      "Must use WIFI_STANDARD_80211ax",
+      "Must configure BssColor attribute on HeConfiguration"
+    ],
+    concept: {
+      diagram: `
+[AP 1: Color=1] ~~~ [STA 1]        [AP 2: Color=2] ~~~ [STA 2]
+   (BSS-A)           ◄── OBSS Spatial Reuse ──►           (BSS-B)`,
+      explanation: "BSS Coloring lays the direct foundation for Wi-Fi 7 MLO and Wi-Fi 8 Coordinated Spatial Reuse (CoSR) in Track 5!"
+    },
+    testCases: [
+      { title: "Dual-AP 802.11ax Topology", tag: "Multi-AP", description: "Verifies 2 APs with distinct SSIDs on 802.11ax." },
+      { title: "BSS Color Tagging", tag: "HeConfig", description: "Verifies BssColor configured on HeConfiguration." }
+    ],
+    hints: [
+      { tier: 1, title: "Accessing HeConfiguration", content: "<code>DynamicCast&lt;WifiNetDevice&gt; (apDevA.Get (0))-&gt;GetHeConfiguration ()-&gt;SetAttribute (\"BssColor\", UintegerValue (1));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNodes, staNodes;
+  apNodes.Create (2);
+  staNodes.Create (2);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211ax);
+
+  // TODO: 1. Install ApWifiMac & StaWifiMac for "BSS-A" and "BSS-B"
+
+  // TODO: 2. Configure BssColor = 1 on AP 0 and BssColor = 2 on AP 1 via GetHeConfiguration()
+
+  MobilityHelper mobility;
+  mobility.SetMobilityModel ("ns3::ConstantPositionMobilityModel");
+  mobility.Install (apNodes);
+  mobility.Install (staNodes);
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "AP 1 (Color 1)", x: 85, y: 85, type: "ap" },
+        { id: 1, label: "STA 1", x: 85, y: 195, type: "sta" },
+        { id: 2, label: "AP 2 (Color 2)", x: 255, y: 85, type: "ap" },
+        { id: 3, label: "STA 2", x: 255, y: 195, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "BSS-A", color: "#38bdf8", active: true },
+        { from: 2, to: 3, type: "wifi", label: "BSS-B", color: "#a855f7", active: true }
+      ]
+    }
+  },
 
   // =========================================================================
   // TRACK 5: NEXT-GEN WI-FI 7 / 8 & ADVANCED WIRELESS RESEARCH
@@ -4239,6 +5291,11 @@ int main (int argc, char *argv[])
     }
   }
 ];
+
+// Auto-assign clean sequential display numbers (01..42) while keeping stable IDs for Cloud Sync
+NS3_CHALLENGES.forEach((ch, idx) => {
+  ch.number = String(idx + 1).padStart(2, "0");
+});
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { NS3_CHALLENGES };

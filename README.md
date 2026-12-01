@@ -23,9 +23,9 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 
 ---
 
-## 🧭 Zero-to-Hero Curriculum Path (29 Interactive Challenges)
+## 🧭 Zero-to-Hero Curriculum Path (42 Interactive Challenges)
 
-### 🟢 Track 1: Foundations & Core Architecture (Guided Typing & Muscle Memory)
+### 🟢 Track 1: Foundations & Core Architecture (12 Challenges — Guided Typing)
 *Beginners type core ns-3 API calls line-by-line with guided typing markers (`// TYPE: ...`) to cement syntax and conventions.*
 
 | # | Challenge Name | Concept & Focus | Difficulty | XP |
@@ -34,63 +34,76 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 | **02** | **Slicing & Merging** | `NodeContainer::Get()`, `Add()`, Sub-topologies | Easy | 120 XP |
 | **03** | **Command-Line Arguments** | `CommandLine::AddValue()`, `Parse(argc, argv)` | Easy | 130 XP |
 | **04** | **Logging & Diagnostics** | `LogComponentEnable()`, `LOG_LEVEL_INFO`, `NS_LOG_INFO` | Easy | 140 XP |
-| **05** | **The Digital Wire** | `PointToPointHelper`, `SetDeviceAttribute("DataRate")`, `SetChannelAttribute("Delay")` | Easy | 150 XP |
+| **05** | **The Digital Wire** | `PointToPointHelper`, `DataRate`, `Delay` | Easy | 150 XP |
 | **06** | **MTU Configuration** | `PointToPointNetDevice`, `SetMtu(1400)` custom MTU | Easy | 160 XP |
-| **07** | **Digital Identity** | `InternetStackHelper`, `Ipv4AddressHelper::SetBase("10.1.1.0", "255.255.255.0")` | Easy | 180 XP |
-| **08** | **Hello World Echo** | `UdpEchoServerHelper(9)`, `UdpEchoClientHelper`, `SetAttribute`, `Simulator::Run()` | Easy | 200 XP |
+| **07** | **Digital Identity** | `InternetStackHelper`, `Ipv4AddressHelper` | Easy | 180 XP |
+| **08** | **Hello World Echo** | `UdpEchoServerHelper(9)`, `UdpEchoClientHelper`, `Simulator::Run()` | Medium | 250 XP |
+| **09** | **Discrete-Event Scheduling** | `Simulator::Schedule()`, `Seconds()`, `Simulator::Now()` | Easy | 110 XP |
+| **10** | **Memory Safety: Ptr & Factory** | `Ptr<Node>`, `CreateObject<Node>()`, `NodeContainer::Add()` | Easy | 120 XP |
+| **11** | **Controlling Time: Stop()** | `Simulator::Stop(Seconds(10.0))`, Stop → Run → Destroy | Easy | 130 XP |
+| **12** | **First NetAnim Trace** | `AnimationInterface`, `SetConstantPosition`, `UpdateNodeColor` | Easy | 150 XP |
 
 ---
 
-### 🟡 Track 2: LAN, Switching & Routing
-*Explore shared media CSMA, ping connectivity, star networks, static vs dynamic routing, and Ethernet switches.*
+### 🟡 Track 2: LAN, Topologies & Routing (10 Challenges)
+*Explore shared media CSMA, classic ns-3 topologies (`second.cc`, dumbbell), static vs dynamic routing, switches, and error models.*
 
 | # | Challenge Name | Concept & Focus | Difficulty | XP |
 |---|---|---|---|---|
-| **09** | **The Shared Bus** | `CsmaHelper`, Broadcast Domains, 100Mbps Bus, Collision Model | Medium | 220 XP |
-| **10** | **V4Ping Connectivity** | `V4PingHelper`, ICMP Echo Request/Reply diagnostics | Medium | 240 XP |
-| **11** | **Bridging Worlds** | Multi-Interface Star Topology Router, `Ipv4GlobalRoutingHelper::PopulateRoutingTables()` | Medium | 260 XP |
-| **12** | **Static Route Crafting** | `Ipv4StaticRoutingHelper`, Manual Next-Hop Gateway Route Injection | Medium | 280 XP |
-| **13** | **Dynamic RIP Routing** | `RipHelper`, Distance-Vector routing protocol exchange | Medium | 300 XP |
-| **14** | **Ethernet Switching** | `BridgeHelper`, L2 MAC-learning bridge switch | Medium | 320 XP |
+| **13** | **The Shared Bus** | `CsmaHelper`, Broadcast Domains, 100Mbps Bus | Medium | 300 XP |
+| **14** | **V4Ping Connectivity** | `V4PingHelper`, ICMP Echo Request/Reply diagnostics | Medium | 240 XP |
+| **15** | **Bridging Worlds** | Multi-Interface Star Topology Router, Global Routing | Medium | 300 XP |
+| **16** | **Static Route Crafting** | `Ipv4StaticRoutingHelper`, Manual Next-Hop Route Injection | Medium | 280 XP |
+| **17** | **Dynamic RIP Routing** | `RipHelper`, Distance-Vector routing protocol exchange | Medium | 300 XP |
+| **18** | **Ethernet Switching** | `BridgeHelper`, L2 MAC-learning bridge switch | Medium | 320 XP |
+| **19** | **Multi-Hop Chain** | 3-Node Linear Chain, Dual Subnets (`10.1.1.0` & `10.1.2.0`) | Easy | 210 XP |
+| **20** | **Classic Hybrid (`second.cc`)** | Shared Gateway Node bridging P2P WAN + CSMA Ethernet LAN | Medium | 250 XP |
+| **21** | **Dumbbell Bottleneck** | `PointToPointDumbbellHelper`, 2Mbps Bottleneck vs 10Mbps Leaves | Medium | 280 XP |
+| **22** | **Imperfect Links** | `RateErrorModel`, 1% `ReceiveErrorModel` packet loss injection | Medium | 270 XP |
 
 ---
 
-### 🔵 Track 3: Transport Layer & Metric Tracing
+### 🔵 Track 3: Transport Layer & Metric Tracing (6 Challenges)
 *Deep dive into TCP streams, congestion control shootouts, synthetic traffic generators, packet drop tracing, and FlowMonitor.*
 
 | # | Challenge Name | Concept & Focus | Difficulty | XP |
 |---|---|---|---|---|
-| **15** | **The Reliable Stream** | `BulkSendHelper`, `PacketSinkHelper`, TCP Stream Benchmark | Medium | 320 XP |
-| **16** | **Congestion Shootout** | `Config::SetDefault("ns3::TcpL4Protocol::SocketType", StringValue("ns3::TcpCubic"))` | Medium | 340 XP |
-| **17** | **Poisson Traffic Surge** | `OnOffHelper`, Synthetic Exponential burst generator | Medium | 350 XP |
-| **18** | **Packet Drop Trapping** | `Config::Connect` tracing callbacks, `MacTxDrop`, Drop Counters | Medium | 360 XP |
-| **19** | **FlowMonitor Analytics** | `FlowMonitorHelper`, Flow probe statistics, XML serialization | Hard | 380 XP |
-| **20** | **PCAP Packet Dissection** | `p2p.EnablePcapAll("ns3-trace")`, Wireshark-compatible packet captures | Medium | 350 XP |
+| **23** | **The Reliable Stream** | `BulkSendHelper`, `PacketSinkHelper`, TCP Stream Benchmark | Medium | 350 XP |
+| **24** | **Congestion Shootout** | `TcpCubic` vs `TcpBbr` SocketType configuration | Medium | 340 XP |
+| **25** | **Poisson Traffic Surge** | `OnOffHelper`, Synthetic burst traffic generator | Medium | 350 XP |
+| **26** | **Packet Drop Trapping** | `Config::Connect` tracing callbacks, Drop Counters | Medium | 350 XP |
+| **27** | **FlowMonitor Analytics** | `FlowMonitorHelper`, Flow probe statistics, XML serialization | Medium | 380 XP |
+| **28** | **PCAP Packet Dissection** | `EnablePcapAll()`, Wireshark-compatible packet captures | Easy | 350 XP |
 
 ---
 
-### 🟣 Track 4: Wireless LAN & Mobility Dynamics
-*Construct Wi-Fi physical & MAC layers, 2D coordinates, mobility trajectories, and path-loss attenuation models.*
+### 🟣 Track 4: Wireless LAN & Progressive Wi-Fi (10 Challenges)
+*Build Wi-Fi expertise step-by-step: 2D mobility → Ad-hoc → 802.11n → `third.cc` hybrid → RTS/CTS → Wi-Fi 6 (802.11ax) → Multi-AP BSS Coloring.*
 
 | # | Challenge Name | Concept & Focus | Difficulty | XP |
 |---|---|---|---|---|
-| **21** | **Space & Positioning** | `MobilityHelper`, `ListPositionAllocator`, `ConstantPositionMobilityModel` (2D) | Medium | 300 XP |
-| **22** | **Kinetic Random Walk** | `RandomWalk2dMobilityModel`, Speed, Bounds Rectangle | Hard | 380 XP |
-| **23** | **The Unmanaged Mesh** | 802.11 Ad-hoc (IBSS), `AdhocWifiMac`, Peer-to-Peer Wireless | Medium | 340 XP |
-| **24** | **The Unwired Frontier** | 802.11 Infrastructure BSS, `ApWifiMac`, `StaWifiMac`, `Ssid` | Hard | 400 XP |
-| **25** | **Path Loss Attenuation** | `YansWifiChannelHelper::AddPropagationLoss("ns3::LogDistancePropagationLossModel")` | Hard | 420 XP |
+| **29** | **Space & Positioning** | `MobilityHelper`, `ListPositionAllocator`, 2D Coordinates | Medium | 350 XP |
+| **30** | **Kinetic Random Walk** | `RandomWalk2dMobilityModel`, Speed, Bounds Rectangle | Hard | 400 XP |
+| **31** | **The Unmanaged Mesh** | 802.11 Ad-hoc (IBSS), `AdhocWifiMac`, Peer-to-Peer Wireless | Medium | 350 XP |
+| **32** | **The Unwired Frontier** | 802.11 Infrastructure BSS, `ApWifiMac`, `StaWifiMac`, `Ssid` | Hard | 400 XP |
+| **33** | **Path Loss Attenuation** | `LogDistancePropagationLossModel` RF physics | Hard | 420 XP |
+| **34** | **Wi-Fi Basics: 802.11n (HT)** | Step-by-step `WIFI_STANDARD_80211n`, Channel, PHY, MAC | Medium | 310 XP |
+| **35** | **Classic Hybrid (`third.cc`)** | Tri-Technology Wi-Fi + P2P + CSMA 3-subnet network | Medium | 360 XP |
+| **36** | **Hidden Terminal & RTS/CTS** | `WifiRemoteStationManager::RtsCtsThreshold` protection | Medium | 370 XP |
+| **37** | **Wi-Fi 6 (802.11ax HE)** | `WIFI_STANDARD_80211ax`, `HeMcs7`, 80 MHz @ 5 GHz | Hard | 410 XP |
+| **38** | **Multi-AP & BSS Coloring** | Dual-AP OBSS deployment with `HeConfiguration::BssColor` | Hard | 430 XP |
 
 ---
 
-### 🔥 Track 5: Next-Generation Wi-Fi 7 & 8 Research
+### 🔥 Track 5: Next-Generation Wi-Fi 7 & 8 Research (4 Challenges)
 *Tackle cutting-edge 802.11be (EHT) and 802.11bn (UHR) innovations: Multi-Link Operation, 320 MHz bonding, Minstrel-HT, and CoSR.*
 
 | # | Challenge Name | Concept & Focus | Difficulty | XP |
 |---|---|---|---|---|
-| **26** | **Next-Gen Wireless** | Wi-Fi 7 (802.11be), Multi-Link Operation (MLO), EHT PHY | Hard | 500 XP |
-| **27** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
-| **28** | **Adaptive Rate Control** | `WifiHelper::SetRemoteStationManager("ns3::MinstrelHtWifiManager")` | Hard | 420 XP |
-| **29** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR Prototype | Expert | 500 XP |
+| **39** | **Next-Gen Wireless** | Wi-Fi 7 (802.11be), Multi-Link Operation (MLO), EHT PHY | Hard | 500 XP |
+| **40** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
+| **41** | **Adaptive Rate Control** | `MinstrelHtWifiManager` dynamic MCS adaptation | Hard | 420 XP |
+| **42** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR | Hard | 500 XP |
 
 ---
 

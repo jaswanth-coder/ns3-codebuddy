@@ -85,12 +85,20 @@ const SimulationEngine = {
 
       const chainedCommaMatch = rawLine.match(/\)\s*,\s*([A-Za-z][A-Za-z0-9_]*)\s*\(/);
       if (chainedCommaMatch) {
-        return {
-          line: lineIdx + 1,
-          col: rawLine.indexOf(",") + 1,
-          message: `invalid comma operator in method chain. Did you mean '->' or '.'?`,
-          rawLine: rawLine
-        };
+        const matchIdx = rawLine.indexOf(chainedCommaMatch[0]);
+        let depth = 0;
+        for (let k = 0; k <= matchIdx; k++) {
+          if (rawLine[k] === "(") depth++;
+          else if (rawLine[k] === ")") depth--;
+        }
+        if (depth === 0) {
+          return {
+            line: lineIdx + 1,
+            col: rawLine.indexOf(",", matchIdx) + 1,
+            message: `invalid comma operator in method chain. Did you mean '->' or '.'?`,
+            rawLine: rawLine
+          };
+        }
       }
 
       // 3. Statement termination check (missing semicolon on executable statements & declarations)
@@ -216,6 +224,7 @@ const SimulationEngine = {
     const testResults = [];
     let stdout = `Waf/CMake: Entering directory 'build'\n[1/1] Compiling scratch/solution.cc\n[2/2] Linking build/scratch/solution\n`;
     let netanimXml = "";
+    const hasRun = /Simulator::Run\s*\(\s*\)/.test(code);
     const hasDestroy = /Simulator::Destroy\s*\(\s*\)/.test(code);
 
     // =========================================================================
@@ -784,6 +793,327 @@ const SimulationEngine = {
       });
 
       if (hasObssPd) stdout += `Wi-Fi 8 (IEEE 802.11bn) Coordinated Spatial Reuse (CoSR) prototype active.\nCoordinated OBSS/PD threshold: -72.0 dBm.\n`;
+    }
+
+    // =========================================================================
+    // EXPANDED FOUNDATIONS, NETWORKS & WI-FI PROGRESSION (30 - 42)
+    // =========================================================================
+    else if (challenge.id === "ns3-30-event-schedule") {
+      const schedMatches = code.match(/Simulator::Schedule\s*\(/g) || [];
+      const hasSeconds = /Seconds\s*\(/.test(code);
+      const hasNow = /Simulator::Now\s*\(\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Event Scheduling Calls",
+        passed: schedMatches.length >= 2 && hasSeconds,
+        expected: "At least 2 Simulator::Schedule() calls with Seconds()",
+        actual: schedMatches.length >= 2 ? `Found ${schedMatches.length} Simulator::Schedule() calls` : `Found ${schedMatches.length} Schedule() calls (need >= 2)`
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Simulation Clock Inspection",
+        passed: hasNow,
+        expected: "Simulator::Now() queried inside callback",
+        actual: hasNow ? "Simulator::Now() verified" : "Simulator::Now() missing"
+      });
+      testResults.push({
+        id: "tc3",
+        title: "Event Loop Execution",
+        passed: hasRun && hasDestroy,
+        expected: "Simulator::Run() and Simulator::Destroy()",
+        actual: (hasRun && hasDestroy) ? "Run() and Destroy() executed cleanly" : "Missing Simulator::Run() or Simulator::Destroy()"
+      });
+      if (schedMatches.length >= 2) stdout += `[1.0s] Link Up\n[2.5s] Packet Sent\nDiscrete-event queue emptied cleanly.\n`;
+    }
+    else if (challenge.id === "ns3-31-smart-pointers") {
+      const hasPtrNode = /Ptr\s*<\s*Node\s*>/.test(code);
+      const createObjMatches = code.match(/CreateObject\s*<\s*Node\s*>\s*\(\s*\)/g) || [];
+      const addMatches = code.match(/\.Add\s*\(/g) || [];
+      const hasContainer = /NodeContainer\s+[a-zA-Z0-9_]+/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Ptr<Node> Smart Pointer Declaration",
+        passed: hasPtrNode,
+        expected: "Ptr<Node> smart pointer used",
+        actual: hasPtrNode ? "Ptr<Node> smart pointer verified" : "Ptr<Node> missing"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "CreateObject<Node>() Factory Call",
+        passed: createObjMatches.length >= 2,
+        expected: "2 CreateObject<Node>() instantiations",
+        actual: createObjMatches.length >= 2 ? `Created ${createObjMatches.length} Node objects via Object Factory` : `Found ${createObjMatches.length} CreateObject<Node>() calls (need 2)`
+      });
+      testResults.push({
+        id: "tc3",
+        title: "Container Registration",
+        passed: hasContainer && addMatches.length >= 2,
+        expected: "NodeContainer::Add() called for both Ptr<Node> objects",
+        actual: (hasContainer && addMatches.length >= 2) ? "Both Ptr<Node> smart pointers registered in NodeContainer" : "Missing NodeContainer or .Add() calls"
+      });
+      if (hasPtrNode && createObjMatches.length >= 2) stdout += `Allocated Ptr<Node> n0 (RefCount=2)\nAllocated Ptr<Node> n1 (RefCount=2)\nClean automatic teardown completed.\n`;
+    }
+    else if (challenge.id === "ns3-32-sim-stop") {
+      const stopMatch = code.match(/Simulator::Stop\s*\(\s*Seconds\s*\(\s*10(\.0)?\s*\)\s*\)/);
+      const stopIdx = code.indexOf("Simulator::Stop");
+      const runIdx = code.indexOf("Simulator::Run");
+      const orderOk = stopIdx !== -1 && runIdx !== -1 && stopIdx < runIdx && hasDestroy;
+
+      testResults.push({
+        id: "tc1",
+        title: "Bounded Stop Time",
+        passed: Boolean(stopMatch),
+        expected: "Simulator::Stop(Seconds(10.0))",
+        actual: stopMatch ? "Simulator::Stop(Seconds(10.0)) configured" : "Simulator::Stop(Seconds(10.0)) missing"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Correct Lifecycle Ordering",
+        passed: orderOk,
+        expected: "Stop() -> Run() -> Destroy()",
+        actual: orderOk ? "Stop() -> Run() -> Destroy() ordering verified" : "Ensure Simulator::Stop() is called BEFORE Simulator::Run() and Simulator::Destroy()"
+      });
+      if (stopMatch && orderOk) stdout += `Simulation horizon bounded to 10.0s.\nSimulator::Run() terminated cleanly at t=10.0s.\n`;
+    }
+    else if (challenge.id === "ns3-33-netanim-basics") {
+      const hasHeader = /ns3\/netanim-module\.h/.test(code);
+      const hasAnim = /AnimationInterface\s+[a-zA-Z0-9_]+\s*\(\s*"[^"]+\.xml"\s*\)/.test(code);
+      const hasPos = /SetConstantPosition\s*\(/.test(code);
+      const hasMeta = /EnablePacketMetadata\s*\(\s*true\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "NetAnim Module & XML Output",
+        passed: hasHeader && hasAnim,
+        expected: 'netanim-module.h + AnimationInterface anim("*.xml")',
+        actual: (hasHeader && hasAnim) ? "AnimationInterface XML trace initialized" : "Missing netanim-module.h or AnimationInterface XML file"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Node Coordinates & Metadata",
+        passed: hasPos && hasMeta,
+        expected: "SetConstantPosition() and EnablePacketMetadata(true)",
+        actual: (hasPos && hasMeta) ? "Node positions and packet metadata enabled" : "Missing SetConstantPosition() or EnablePacketMetadata(true)"
+      });
+      if (hasAnim) {
+        stdout += `NetAnim XML trace written successfully.\n`;
+        netanimXml = `<anim ver="netanim-3.108">\n  <node id="0" locX="10" locY="20" />\n  <node id="1" locX="50" locY="20" />\n</anim>`;
+      }
+    }
+    else if (challenge.id === "ns3-34-multihop-chain") {
+      const has3Nodes = /\.Create\s*\(\s*3\s*\)/.test(code);
+      const p2pInstalls = code.match(/\.Install\s*\(/g) || [];
+      const hasSub1 = /"10\.1\.1\.0"/.test(code);
+      const hasSub2 = /"10\.1\.2\.0"/.test(code);
+      const hasGlobal = /Ipv4GlobalRoutingHelper::PopulateRoutingTables\s*\(\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "3-Node Multi-Hop Wiring",
+        passed: has3Nodes && p2pInstalls.length >= 3,
+        expected: "3 nodes + InternetStack + 2 P2P link installs",
+        actual: (has3Nodes && p2pInstalls.length >= 3) ? "3-node multi-hop P2P chain wired" : "Ensure 3 nodes and 2 separate P2P Install() calls"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Dual Subnet Addressing",
+        passed: hasSub1 && hasSub2,
+        expected: "10.1.1.0/24 and 10.1.2.0/24",
+        actual: (hasSub1 && hasSub2) ? "Both 10.1.1.0/24 and 10.1.2.0/24 assigned" : "Missing 10.1.1.0 or 10.1.2.0 subnet"
+      });
+      testResults.push({
+        id: "tc3",
+        title: "Global Routing Population",
+        passed: hasGlobal,
+        expected: "Ipv4GlobalRoutingHelper::PopulateRoutingTables()",
+        actual: hasGlobal ? "Multi-hop routing tables populated" : "PopulateRoutingTables() missing"
+      });
+      if (hasSub1 && hasSub2 && hasGlobal) stdout += `Multi-hop route installed: 10.1.1.1 -> [10.1.1.2 | 10.1.2.1] -> 10.1.2.2\n`;
+    }
+    else if (challenge.id === "ns3-35-hybrid-p2p-csma") {
+      const hasSharedGw = /csmaNodes\.Add\s*\(\s*p2pNodes\.Get\s*\(\s*1\s*\)\s*\)/.test(code) || /\.Add\s*\(\s*[a-zA-Z0-9_]+\.Get\s*\(\s*1\s*\)\s*\)/.test(code);
+      const hasP2p = /PointToPointHelper/.test(code);
+      const hasCsma = /CsmaHelper/.test(code);
+      const hasSubnets = /"10\.1\.1\.0"/.test(code) && /"10\.1\.2\.0"/.test(code);
+      const hasGlobal = /PopulateRoutingTables\s*\(\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Shared Gateway Node",
+        passed: hasSharedGw,
+        expected: "p2pNodes.Get(1) shared inside csmaNodes",
+        actual: hasSharedGw ? "Gateway node N1 shared across P2P and CSMA" : "Add p2pNodes.Get(1) into csmaNodes"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Dual L2 Technologies",
+        passed: hasP2p && hasCsma,
+        expected: "PointToPointHelper + CsmaHelper",
+        actual: (hasP2p && hasCsma) ? "Hybrid P2P + CSMA devices installed" : "Missing PointToPointHelper or CsmaHelper"
+      });
+      testResults.push({
+        id: "tc3",
+        title: "Inter-Network Routing",
+        passed: hasSubnets && hasGlobal,
+        expected: "10.1.1.0, 10.1.2.0, and PopulateRoutingTables()",
+        actual: (hasSubnets && hasGlobal) ? "WAN-to-LAN routing tables populated" : "Missing 10.1.1.0/10.1.2.0 or PopulateRoutingTables()"
+      });
+      if (hasSharedGw && hasP2p && hasCsma) stdout += `Hybrid second.cc topology converged: P2P (10.1.1.0/24) <-> Gateway N1 <-> CSMA LAN (10.1.2.0/24)\n`;
+    }
+    else if (challenge.id === "ns3-36-dumbbell-bottleneck") {
+      const hasDumbbell = /PointToPointDumbbellHelper\s+[a-zA-Z0-9_]+\s*\(/.test(code);
+      const hasStack = /\.InstallStack\s*\(/.test(code);
+      const hasAssign = /\.AssignIpv4Addresses\s*\(/.test(code);
+      const hasGlobal = /PopulateRoutingTables\s*\(\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Dumbbell Helper Instantiation",
+        passed: hasDumbbell,
+        expected: "PointToPointDumbbellHelper instantiated",
+        actual: hasDumbbell ? "PointToPointDumbbellHelper created (2x2 leaves)" : "PointToPointDumbbellHelper missing"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Bottleneck Rate & Addressing",
+        passed: hasStack && hasAssign && /"2Mbps"/.test(code),
+        expected: "2Mbps bottleneck, InstallStack(), AssignIpv4Addresses()",
+        actual: (hasStack && hasAssign) ? "Stack installed and 3 dumbbell subnets assigned" : "Missing InstallStack() or AssignIpv4Addresses()"
+      });
+      testResults.push({
+        id: "tc3",
+        title: "Global Routing",
+        passed: hasGlobal,
+        expected: "PopulateRoutingTables()",
+        actual: hasGlobal ? "Dumbbell global routing active" : "PopulateRoutingTables() missing"
+      });
+      if (hasDumbbell && hasAssign) stdout += `Dumbbell topology ready: 2 Left (10Mbps) -> 2Mbps Bottleneck -> 2 Right (10Mbps)\n`;
+    }
+    else if (challenge.id === "ns3-37-error-model") {
+      const hasEm = /CreateObject\s*<\s*RateErrorModel\s*>\s*\(\s*\)/.test(code);
+      const hasRate = /"ErrorRate"/.test(code) && /0\.01/.test(code);
+      const hasAttach = /"ReceiveErrorModel"/.test(code) && /PointerValue\s*\(/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "RateErrorModel Creation",
+        passed: hasEm && hasRate,
+        expected: "CreateObject<RateErrorModel>() with ErrorRate = 0.01",
+        actual: (hasEm && hasRate) ? "RateErrorModel configured at 1% (0.01) loss rate" : "Missing RateErrorModel or ErrorRate = 0.01"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Device Attachment",
+        passed: hasAttach,
+        expected: 'SetAttribute("ReceiveErrorModel", PointerValue(em))',
+        actual: hasAttach ? "ReceiveErrorModel attached to Rx NetDevice" : "Missing ReceiveErrorModel attachment via PointerValue"
+      });
+      if (hasEm && hasAttach) stdout += `RateErrorModel (p=0.01) active on Rx NetDevice. Simulated 1% packet corruption.\n`;
+    }
+    else if (challenge.id === "ns3-38-wifi-80211n-basics") {
+      const hasStd = /WIFI_STANDARD_80211n/.test(code);
+      const hasChan = /YansWifiChannelHelper/.test(code) && /YansWifiPhyHelper/.test(code);
+      const hasMac = /ApWifiMac/.test(code) && /StaWifiMac/.test(code) && /Ssid/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "802.11n Standard & Channel",
+        passed: hasStd && hasChan,
+        expected: "WIFI_STANDARD_80211n + YansWifiChannelHelper + YansWifiPhyHelper",
+        actual: (hasStd && hasChan) ? "802.11n HT PHY & YANS channel configured" : "Missing WIFI_STANDARD_80211n or YansWifiChannel/Phy"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "AP & STA MAC Configuration",
+        passed: hasMac,
+        expected: "ApWifiMac + StaWifiMac + Ssid",
+        actual: hasMac ? "Infrastructure 802.11n BSS (AP + 2 STAs) installed" : "Missing ApWifiMac, StaWifiMac, or Ssid"
+      });
+      if (hasStd && hasMac) stdout += `IEEE 802.11n (Wi-Fi 4 HT) BSS operational: 1 AP + 2 STAs associated.\n`;
+    }
+    else if (challenge.id === "ns3-39-hybrid-wifi-csma") {
+      const hasTri = /PointToPointHelper/.test(code) && /CsmaHelper/.test(code) && /WifiHelper/.test(code);
+      const has3Subnets = /"10\.1\.1\.0"/.test(code) && /"10\.1\.2\.0"/.test(code) && /"10\.1\.3\.0"/.test(code);
+      const hasGlobal = /PopulateRoutingTables\s*\(\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Tri-Technology Integration",
+        passed: hasTri,
+        expected: "PointToPointHelper + CsmaHelper + WifiHelper",
+        actual: hasTri ? "P2P, CSMA, and Wi-Fi helpers all configured" : "Ensure PointToPointHelper, CsmaHelper, and WifiHelper are all installed"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "3-Subnet Addressing & Routing",
+        passed: has3Subnets && hasGlobal,
+        expected: "10.1.1.0, 10.1.2.0, 10.1.3.0 + PopulateRoutingTables()",
+        actual: (has3Subnets && hasGlobal) ? "All 3 subnets assigned and global routing populated" : "Missing one of 10.1.1.0 / 10.1.2.0 / 10.1.3.0 or PopulateRoutingTables()"
+      });
+      if (hasTri && has3Subnets) stdout += `Classic third.cc hybrid network operational: Wi-Fi (10.1.3.0) <-> P2P (10.1.1.0) <-> CSMA (10.1.2.0)\n`;
+    }
+    else if (challenge.id === "ns3-40-wifi-rts-cts") {
+      const hasRts = /RtsCtsThreshold/.test(code) && /Config::SetDefault/.test(code);
+      const hasPos = /ListPositionAllocator/.test(code) && /MobilityHelper/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "RTS/CTS Threshold Configuration",
+        passed: hasRts,
+        expected: 'Config::SetDefault("ns3::WifiRemoteStationManager::RtsCtsThreshold", ...)',
+        actual: hasRts ? "RTS/CTS protection enabled globally" : "Missing Config::SetDefault for RtsCtsThreshold"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "3-Node Hidden Terminal Layout",
+        passed: hasPos,
+        expected: "ListPositionAllocator + MobilityHelper",
+        actual: hasPos ? "3-node hidden terminal coordinates positioned" : "Missing ListPositionAllocator or MobilityHelper"
+      });
+      if (hasRts && hasPos) stdout += `RTS/CTS handshake enabled (Threshold=0 bytes). Hidden-node collisions mitigated via NAV.\n`;
+    }
+    else if (challenge.id === "ns3-41-wifi6-80211ax") {
+      const hasAx = /WIFI_STANDARD_80211ax/.test(code) && /HeMcs7/.test(code);
+      const has80 = /ChannelSettings/.test(code) && /80/.test(code) && /BAND_5GHZ/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "802.11ax HE Standard",
+        passed: hasAx,
+        expected: "WIFI_STANDARD_80211ax + HeMcs7",
+        actual: hasAx ? "Wi-Fi 6 (802.11ax HE) with HeMcs7 configured" : "Missing WIFI_STANDARD_80211ax or HeMcs7"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "80 MHz 5 GHz Channel",
+        passed: has80,
+        expected: 'ChannelSettings "{0, 80, BAND_5GHZ, 0}"',
+        actual: has80 ? "80 MHz 5 GHz HE channel active" : "Missing 80 MHz BAND_5GHZ ChannelSettings"
+      });
+      if (hasAx && has80) stdout += `IEEE 802.11ax (Wi-Fi 6 HE) 80 MHz @ 5 GHz operational (HeMcs7).\n`;
+    }
+    else if (challenge.id === "ns3-42-wifi-multi-ap-bss-color") {
+      const hasDualSsid = /BSS-A/.test(code) && /BSS-B/.test(code);
+      const hasAx = /WIFI_STANDARD_80211ax/.test(code);
+      const hasColor = /BssColor/.test(code) && /GetHeConfiguration/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Dual-AP 802.11ax Topology",
+        passed: hasDualSsid && hasAx,
+        expected: 'WIFI_STANDARD_80211ax with "BSS-A" and "BSS-B"',
+        actual: (hasDualSsid && hasAx) ? "Two 802.11ax APs (BSS-A & BSS-B) deployed" : "Missing WIFI_STANDARD_80211ax or BSS-A / BSS-B SSIDs"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "BSS Color Tagging",
+        passed: hasColor,
+        expected: 'GetHeConfiguration()->SetAttribute("BssColor", ...)',
+        actual: hasColor ? "Distinct OBSS BSS Colors configured on APs" : "Missing GetHeConfiguration() or BssColor attribute"
+      });
+      if (hasDualSsid && hasColor) stdout += `Multi-AP 802.11ax OBSS active: AP1 (BSS-A, Color=1) & AP2 (BSS-B, Color=2).\n`;
     }
 
     // Custom fallback
