@@ -22,12 +22,13 @@
  */
 
 window.NS3_FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCFOuTREi72EMW56GBxWUjv6j-3MN3j4jk",
+  authDomain: "ns3-codebuddy.firebaseapp.com",
+  projectId: "ns3-codebuddy",
+  storageBucket: "ns3-codebuddy.firebasestorage.app",
+  messagingSenderId: "814139456603",
+  appId: "1:814139456603:web:2ae827ff325fb88707137e",
+  measurementId: "G-TZPTRT0XTC"
 };
 
 window.isFirebaseConfigured = function () {
