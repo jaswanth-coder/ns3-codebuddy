@@ -98,7 +98,32 @@ document.addEventListener("DOMContentLoaded", () => {
     resizerMain: document.getElementById("resizer-main"),
     resizerVertical: document.getElementById("resizer-vertical"),
     paneLeft: document.getElementById("pane-problem"),
-    paneRightSplit: document.getElementById("pane-right-container")
+    paneRightSplit: document.getElementById("pane-right-container"),
+
+    // Google Auth & Cloud Sync UI
+    googleSigninBtn: document.getElementById("google-signin-btn"),
+    homeGoogleSigninBtn: document.getElementById("home-google-signin-btn"),
+    userProfileWrapper: document.getElementById("user-profile-wrapper"),
+    userProfileBtn: document.getElementById("user-profile-btn"),
+    userAvatar: document.getElementById("user-avatar"),
+    userShortName: document.getElementById("user-short-name"),
+    syncStatusDot: document.getElementById("sync-status-dot"),
+    userDropdown: document.getElementById("user-dropdown"),
+    userFullName: document.getElementById("user-full-name"),
+    userEmail: document.getElementById("user-email"),
+    userSyncLabel: document.getElementById("user-sync-label"),
+    manualSyncBtn: document.getElementById("manual-sync-btn"),
+    googleSignoutBtn: document.getElementById("google-signout-btn"),
+    homeAuthBanner: document.getElementById("home-auth-banner"),
+    homeAuthIcon: document.getElementById("home-auth-icon"),
+    homeAuthTitle: document.getElementById("home-auth-title"),
+    homeAuthSub: document.getElementById("home-auth-sub"),
+    homeAuthActions: document.getElementById("home-auth-actions"),
+    firebaseSetupModal: document.getElementById("firebase-setup-modal"),
+    closeFirebaseModalBtn: document.getElementById("close-firebase-modal-btn"),
+    continueGuestBtn: document.getElementById("continue-guest-btn"),
+    copyRulesBtn: document.getElementById("copy-rules-btn"),
+    firestoreRulesCode: document.getElementById("firestore-rules-code")
   };
 
   // 1. Initialize CodeMirror Editor
@@ -420,11 +445,17 @@ document.addEventListener("DOMContentLoaded", () => {
     switchBottomTab("tab-test-results");
 
     // Check if challenge solved!
-    if (result.success && !state.solvedChallenges.has(ch.id)) {
+    const wasAlreadySolved = state.solvedChallenges.has(ch.id);
+    if (result.success && !wasAlreadySolved) {
       state.solvedChallenges.add(ch.id);
-      state.totalXp += ch.points;
+      state.totalXp = computeTotalXp();
       updateProgressStats();
       populateChallengeDropdown();
+    }
+
+    // Quota-safe cloud sync on test run / solve (only when signed in)
+    if (typeof CloudAuth !== "undefined" && CloudAuth.getCurrentUser()) {
+      syncStateToCloud();
     }
 
     elements.runBtn.disabled = false;
@@ -653,6 +684,184 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // 12. Cloud Auth & Quota-Safe Progress Sync
+  function computeTotalXp() {
+    return state.challenges.reduce((sum, ch) => {
+      return sum + (state.solvedChallenges.has(ch.id) ? (ch.points || 0) : 0);
+    }, 0);
+  }
+
+  function syncStateToCloud() {
+    if (typeof CloudAuth === "undefined" || !CloudAuth.getCurrentUser()) return;
+    const ch = state.challenges[state.currentChallengeIndex];
+    const drafts = CloudAuth.collectLocalDrafts(state.challenges);
+    return CloudAuth.saveProgressToCloud({
+      solvedIds: state.solvedChallenges,
+      totalXp: state.totalXp,
+      drafts: drafts,
+      lastChallengeId: ch ? ch.id : null
+    });
+  }
+
+  function updateAuthUI(user) {
+    if (user) {
+      elements.googleSigninBtn?.classList.add("hidden");
+      elements.userProfileWrapper?.classList.remove("hidden");
+
+      const firstName = (user.displayName || "Student").split(" ")[0];
+      if (elements.userAvatar) {
+        elements.userAvatar.src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(firstName)}&background=1e293b&color=38bdf8`;
+      }
+      if (elements.userShortName) elements.userShortName.textContent = firstName;
+      if (elements.userFullName) elements.userFullName.textContent = user.displayName || "ns-3 Learner";
+      if (elements.userEmail) elements.userEmail.textContent = user.email || "";
+
+      // Update Home Banner
+      elements.homeAuthBanner?.classList.add("signed-in");
+      if (elements.homeAuthIcon) elements.homeAuthIcon.innerHTML = `<i class="fa-solid fa-cloud-check"></i>`;
+      if (elements.homeAuthTitle) elements.homeAuthTitle.textContent = `Welcome back, ${firstName}!`;
+      if (elements.homeAuthSub) elements.homeAuthSub.textContent = `Your solved challenges, XP, and code drafts are synced with ${user.email || "your Google account"}.`;
+      if (elements.homeAuthActions) {
+        elements.homeAuthActions.innerHTML = `<span class="user-sync-pill"><i class="fa-solid fa-circle-check"></i> Cloud Sync Active</span>`;
+      }
+    } else {
+      elements.googleSigninBtn?.classList.remove("hidden");
+      elements.userProfileWrapper?.classList.add("hidden");
+      elements.userDropdown?.classList.add("hidden");
+
+      // Restore Guest Home Banner
+      elements.homeAuthBanner?.classList.remove("signed-in");
+      if (elements.homeAuthIcon) elements.homeAuthIcon.innerHTML = `<i class="fa-brands fa-google"></i>`;
+      if (elements.homeAuthTitle) elements.homeAuthTitle.textContent = "Track your ns-3 progress with Gmail (100% Free)";
+      if (elements.homeAuthSub) elements.homeAuthSub.textContent = "Sign in with Google to save solved challenges, XP, and C++ code drafts across any device.";
+      if (elements.homeAuthActions) {
+        elements.homeAuthActions.innerHTML = `
+          <button id="home-google-signin-btn" class="btn-google btn-google-lg">
+            <i class="fa-brands fa-google"></i>
+            <span>Sign in with Google</span>
+          </button>
+        `;
+        document.getElementById("home-google-signin-btn")?.addEventListener("click", () => {
+          CloudAuth.signInWithGoogle();
+        });
+      }
+    }
+  }
+
+  function updateSyncStatusUI(status, detail) {
+    if (elements.syncStatusDot) {
+      elements.syncStatusDot.className = `sync-dot ${status}`;
+      elements.syncStatusDot.title = detail || status;
+    }
+    if (elements.userSyncLabel) {
+      elements.userSyncLabel.className = `user-sync-pill ${status}`;
+      const icon = status === "syncing"
+        ? "fa-spinner fa-spin"
+        : (status === "synced" ? "fa-cloud-arrow-up" : "fa-cloud-slash");
+      elements.userSyncLabel.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${detail || status}</span>`;
+    }
+  }
+
+  function setupCloudAuth() {
+    if (typeof CloudAuth === "undefined") return;
+
+    elements.googleSigninBtn?.addEventListener("click", () => CloudAuth.signInWithGoogle());
+    elements.homeGoogleSigninBtn?.addEventListener("click", () => CloudAuth.signInWithGoogle());
+
+    elements.userProfileBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      elements.userDropdown?.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (elements.userProfileWrapper && !elements.userProfileWrapper.contains(e.target)) {
+        elements.userDropdown?.classList.add("hidden");
+      }
+    });
+
+    elements.manualSyncBtn?.addEventListener("click", async () => {
+      await syncStateToCloud();
+      elements.userDropdown?.classList.add("hidden");
+    });
+
+    elements.googleSignoutBtn?.addEventListener("click", async () => {
+      elements.userDropdown?.classList.add("hidden");
+      await CloudAuth.signOut();
+    });
+
+    // Firebase Setup Guide Modal listeners
+    const closeSetupModal = () => elements.firebaseSetupModal?.classList.add("hidden");
+    elements.closeFirebaseModalBtn?.addEventListener("click", closeSetupModal);
+    elements.continueGuestBtn?.addEventListener("click", closeSetupModal);
+    elements.copyRulesBtn?.addEventListener("click", () => {
+      const rulesText = elements.firestoreRulesCode?.textContent || "";
+      navigator.clipboard.writeText(rulesText);
+      elements.copyRulesBtn.innerHTML = `<i class="fa-solid fa-check"></i> Copied Rules!`;
+      setTimeout(() => {
+        elements.copyRulesBtn.innerHTML = `<i class="fa-regular fa-copy"></i> Copy Security Rules`;
+      }, 2000);
+    });
+
+    CloudAuth.init({
+      onAuthChange: (user) => {
+        updateAuthUI(user);
+      },
+      onSyncStatusChange: (status, detail) => {
+        updateSyncStatusUI(status, detail);
+      },
+      onCloudDataLoaded: (cloudData, isNewCloudDoc) => {
+        // 1. Merge solved challenges (Union of local guest + cloud)
+        const cloudSolved = new Set(cloudData.solvedChallenges || []);
+        const localHadExtra = Array.from(state.solvedChallenges).some(id => !cloudSolved.has(id));
+        cloudSolved.forEach(id => state.solvedChallenges.add(id));
+
+        // 2. Recalculate XP cleanly from merged solved set (works for any future challenge count)
+        state.totalXp = computeTotalXp();
+
+        // 3. Merge code drafts (restore cloud drafts where local has none)
+        const cloudDrafts = cloudData.drafts || {};
+        const currentCh = state.challenges[state.currentChallengeIndex];
+        let restoredCurrentDraft = false;
+
+        Object.entries(cloudDrafts).forEach(([chId, codeStr]) => {
+          const localVal = localStorage.getItem(`ns3_code_${chId}`);
+          const targetCh = state.challenges.find(c => c.id === chId);
+          if (codeStr && (!localVal || (targetCh && localVal === targetCh.starterCode))) {
+            localStorage.setItem(`ns3_code_${chId}`, codeStr);
+            if (currentCh && currentCh.id === chId) {
+              restoredCurrentDraft = true;
+            }
+          }
+        });
+
+        // 4. Refresh UI
+        updateProgressStats();
+        populateChallengeDropdown();
+        if (state.currentView === "home") {
+          renderHomeStats();
+          renderCurriculumGrid();
+        }
+        if (restoredCurrentDraft && state.editor && currentCh) {
+          state.editor.setValue(localStorage.getItem(`ns3_code_${currentCh.id}`));
+          state.editor.refresh();
+        }
+
+        // 5. Push merged state back to cloud if local guest had new progress or first login
+        if (isNewCloudDoc || localHadExtra || Object.keys(CloudAuth.collectLocalDrafts(state.challenges)).length > Object.keys(cloudDrafts).length) {
+          syncStateToCloud();
+        }
+      },
+      onNotConfigured: () => {
+        elements.firebaseSetupModal?.classList.remove("hidden");
+      },
+      onError: (msg) => {
+        if (elements.terminalOutput) {
+          elements.terminalOutput.textContent += `\n[Cloud Auth] ${msg}`;
+        }
+      }
+    });
+  }
+
   // Initialize
   initEditor();
   TopologyRenderer.init();
@@ -661,6 +870,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupResizers();
   setupActions();
   updateProgressStats();
+  setupCloudAuth();
 
   // Load first challenge into workspace
   selectChallenge(0);
