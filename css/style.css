@@ -1542,6 +1542,11 @@ body.theme-dark {
   gap: 8px;
 }
 
+/* Global utility */
+.hidden {
+  display: none !important;
+}
+
 /* ==========================================================================
    Google Sign-In, User Profile & Cloud Sync Banner
    ========================================================================== */

@@ -497,41 +497,6 @@ Awaiting simulation run...</code></pre>
     </div>
   </div>
 
-  <!-- Modal: Free Firebase Google Sign-In Setup Guide -->
-  <div id="firebase-setup-modal" class="modal-overlay hidden">
-    <div class="modal-card modal-card-wide">
-      <div class="modal-header">
-        <h3><i class="fa-brands fa-google"></i> Enable Free Gmail Login & Cloud Sync</h3>
-        <button id="close-firebase-modal-btn" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="modal-body">
-        <p>Google Sign-In & Cloud Firestore run <strong>100% free on Firebase Spark Plan</strong> (no credit card required, works directly on GitHub Pages).</p>
-        <ol class="setup-steps-list">
-          <li>Create a free project at <a href="https://console.firebase.google.com/" target="_blank">console.firebase.google.com</a>.</li>
-          <li>Enable <strong>Authentication → Sign-in method → Google</strong>, and add <code>jaswanth-coder.github.io</code> under <strong>Settings → Authorized domains</strong>.</li>
-          <li>Create a <strong>Cloud Firestore</strong> database and paste these per-user security rules:</li>
-        </ol>
-        <div class="code-box">
-          <pre id="firestore-rules-code">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-  }
-}</pre>
-        </div>
-        <ol class="setup-steps-list" start="4">
-          <li>Register a Web App (<code>&lt;/&gt;</code>) in Project Settings and paste your <code>firebaseConfig</code> into <code>js/firebase-config.js</code>, then push to GitHub.</li>
-        </ol>
-        <div class="modal-actions">
-          <button id="copy-rules-btn" class="btn btn-secondary"><i class="fa-regular fa-copy"></i> Copy Security Rules</button>
-          <button id="continue-guest-btn" class="btn btn-primary">Continue in Guest Mode</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
