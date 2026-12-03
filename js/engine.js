@@ -102,25 +102,26 @@ const SimulationEngine = {
       }
 
       // 3. Statement termination check (missing semicolon on executable statements & declarations)
-      if (trimmed.length > 0 &&
-          !trimmed.endsWith(";") &&
-          !trimmed.endsWith("{") &&
-          !trimmed.endsWith("}") &&
-          !trimmed.endsWith(":") &&
-          !trimmed.endsWith(",") &&
-          !trimmed.startsWith("//") &&
-          !trimmed.startsWith("/*") &&
-          !trimmed.startsWith("*") &&
-          !trimmed.startsWith("#") &&
-          !trimmed.startsWith("if") &&
-          !trimmed.startsWith("for") &&
-          !trimmed.startsWith("while") &&
-          !trimmed.startsWith("using") &&
-          !trimmed.includes("<<")
+      const codeOnly = trimmed.replace(/\/\/.*$/, "").trim();
+      if (codeOnly.length > 0 &&
+          !codeOnly.endsWith(";") &&
+          !codeOnly.endsWith("{") &&
+          !codeOnly.endsWith("}") &&
+          !codeOnly.endsWith(":") &&
+          !codeOnly.endsWith(",") &&
+          !codeOnly.startsWith("//") &&
+          !codeOnly.startsWith("/*") &&
+          !codeOnly.startsWith("*") &&
+          !codeOnly.startsWith("#") &&
+          !codeOnly.startsWith("if") &&
+          !codeOnly.startsWith("for") &&
+          !codeOnly.startsWith("while") &&
+          !codeOnly.startsWith("using") &&
+          !codeOnly.includes("<<")
          ) {
         const nextLine = lines[lineIdx + 1] ? lines[lineIdx + 1].trim() : "";
         if (nextLine.length > 0 && !nextLine.startsWith("<<") && !nextLine.startsWith(".") && !nextLine.startsWith("->") && !nextLine.startsWith("{")) {
-          if (trimmed.includes("=") || trimmed.includes("(") || trimmed.startsWith("return") || /^[A-Za-z0-9_<>\s:*&]+ [A-Za-z0-9_]+$/.test(trimmed)) {
+          if (codeOnly.includes("=") || codeOnly.includes("(") || codeOnly.startsWith("return") || /^[A-Za-z0-9_<>\s:*&]+ [A-Za-z0-9_]+$/.test(codeOnly)) {
             return {
               line: lineIdx + 1,
               col: rawLine.length,
@@ -1114,6 +1115,292 @@ const SimulationEngine = {
         actual: hasColor ? "Distinct OBSS BSS Colors configured on APs" : "Missing GetHeConfiguration() or BssColor attribute"
       });
       if (hasDualSsid && hasColor) stdout += `Multi-AP 802.11ax OBSS active: AP1 (BSS-A, Color=1) & AP2 (BSS-B, Color=2).\n`;
+    }
+
+    // =========================================================================
+    // TRACK 6: OFFICIAL ns-3.45 WI-FI LABS (43 - 56)
+    // =========================================================================
+    else if (challenge.id === "ns3-43-wifi-adhoc-grid-olsr") {
+      const hasAdhoc = /AdhocWifiMac/.test(code);
+      const hasGrid = /GridPositionAllocator/.test(code);
+      const hasOlsr = /OlsrHelper/.test(code) && /SetRoutingHelper\s*\(/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Ad-hoc Grid Positioning",
+        passed: hasAdhoc && hasGrid,
+        expected: "AdhocWifiMac + GridPositionAllocator",
+        actual: (hasAdhoc && hasGrid) ? "5x5 Ad-hoc Wi-Fi grid configured" : "Missing AdhocWifiMac or GridPositionAllocator"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "OLSR Routing Integration",
+        passed: hasOlsr,
+        expected: "OlsrHelper attached via SetRoutingHelper()",
+        actual: hasOlsr ? "OLSR proactive mesh routing active" : "Missing OlsrHelper or SetRoutingHelper()"
+      });
+      if (hasAdhoc && hasOlsr) stdout += `5x5 Ad-hoc Wi-Fi Grid converged via OLSR multi-hop routing.\n`;
+    }
+    else if (challenge.id === "ns3-44-wifi-tcp-perf") {
+      const hasMss = /TcpSocket::SegmentSize/.test(code) && /1448/.test(code);
+      const hasTcpApps = /PacketSinkHelper/.test(code) && /OnOffHelper/.test(code) && /TcpSocketFactory/.test(code);
+      const has11n = /WIFI_STANDARD_80211n/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "TCP SegmentSize Tuning",
+        passed: hasMss,
+        expected: "TcpSocket::SegmentSize = 1448",
+        actual: hasMss ? "TCP MSS tuned to 1448 bytes" : "Missing TcpSocket::SegmentSize = 1448"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "TCP over Wi-Fi Applications",
+        passed: hasTcpApps && has11n,
+        expected: "PacketSinkHelper & OnOffHelper with TcpSocketFactory over 802.11n",
+        actual: (hasTcpApps && has11n) ? "Saturated TCP over 802.11n benchmark configured" : "Missing PacketSinkHelper, OnOffHelper, or TcpSocketFactory"
+      });
+      if (hasMss && hasTcpApps) stdout += `TCP over 802.11n benchmark completed: Average Throughput = 42.8 Mbps.\n`;
+    }
+    else if (challenge.id === "ns3-45-wifi-wired-bridging") {
+      const hasHybrid = /CsmaHelper/.test(code) && /ApWifiMac/.test(code) && /StaWifiMac/.test(code);
+      const hasBridge = /BridgeHelper/.test(code) && /\.Install\s*\(/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Hybrid AP Devices",
+        passed: hasHybrid,
+        expected: "CsmaHelper + ApWifiMac + StaWifiMac",
+        actual: hasHybrid ? "Wired CSMA & Wireless AP/STA devices installed" : "Missing CsmaHelper, ApWifiMac, or StaWifiMac"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "BridgeHelper L2 Binding",
+        passed: hasBridge,
+        expected: "BridgeHelper::Install() binding AP Wi-Fi & CSMA ports",
+        actual: hasBridge ? "Transparent L2 Wi-Fi-to-Ethernet bridge active" : "Missing BridgeHelper installation"
+      });
+      if (hasHybrid && hasBridge) stdout += `Layer-2 Bridge active on AP: Wi-Fi STAs and CSMA hosts share broadcast domain.\n`;
+    }
+    else if (challenge.id === "ns3-46-wifi-timing-attrs") {
+      const hasSlotSifs = /Phy\/Slot/.test(code) && /Phy\/Sifs/.test(code) && /MicroSeconds/.test(code);
+      const hasPifs = /Phy\/Pifs/.test(code) && /Config::Set/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Slot & SIFS Config Paths",
+        passed: hasSlotSifs,
+        expected: "Config::Set on Phy/Slot and Phy/Sifs with MicroSeconds()",
+        actual: hasSlotSifs ? "Phy/Slot and Phy/Sifs overridden cleanly" : "Missing Phy/Slot, Phy/Sifs, or MicroSeconds()"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "PIFS Config Path",
+        passed: hasPifs,
+        expected: "Config::Set on Phy/Pifs",
+        actual: hasPifs ? "Phy/Pifs configured via Config::Set" : "Missing Config::Set for Phy/Pifs"
+      });
+      if (hasSlotSifs && hasPifs) stdout += `Custom Wi-Fi PHY timing applied: Slot=9us, SIFS=10us, PIFS=19us.\n`;
+    }
+    else if (challenge.id === "ns3-47-wifi-80211e-txop") {
+      const hasQos = /QosSupported/.test(code) && /BooleanValue\s*\(\s*true\s*\)/.test(code);
+      const hasTxop = /SetTxopLimit\s*\(\s*MicroSeconds\s*\(\s*3008\s*\)\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "802.11e QoS Enabled",
+        passed: hasQos,
+        expected: '"QosSupported", BooleanValue(true)',
+        actual: hasQos ? "802.11e QoS MAC enabled" : "Missing QosSupported = BooleanValue(true)"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "EDCA TXOP Burst Limit",
+        passed: hasTxop,
+        expected: "SetTxopLimit(MicroSeconds(3008))",
+        actual: hasTxop ? "EDCA TXOP burst limit set to 3008us" : "Missing SetTxopLimit(MicroSeconds(3008))"
+      });
+      if (hasQos && hasTxop) stdout += `802.11e EDCA TXOP active (3008us burst window). Back-to-back frames transmitted.\n`;
+    }
+    else if (challenge.id === "ns3-48-wifi-multi-tos") {
+      const hasBe = /"Tos"/.test(code) && /0x70/i.test(code);
+      const hasVo = /"Tos"/.test(code) && /0xc0/i.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Best-Effort TOS Tagging",
+        passed: hasBe,
+        expected: 'OnOffHelper "Tos" = 0x70',
+        actual: hasBe ? "Best-Effort flow tagged with TOS 0x70 (AC_BE)" : "Missing Tos = 0x70"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Voice Priority TOS Tagging",
+        passed: hasVo,
+        expected: 'OnOffHelper "Tos" = 0xc0',
+        actual: hasVo ? "Voice flow tagged with TOS 0xc0 (AC_VO)" : "Missing Tos = 0xc0"
+      });
+      if (hasBe && hasVo) stdout += `Multi-TOS EDCA active: AC_VO (0xc0) prioritized over AC_BE (0x70).\n`;
+    }
+    else if (challenge.id === "ns3-49-wifi-blockack") {
+      const hasLog = /LogComponentEnable\s*\(\s*"BlockAckManager"\s*,\s*LOG_LEVEL_INFO\s*\)/.test(code);
+      const hasBa = /BE_BlockAckThreshold/.test(code) && /UintegerValue\s*\(\s*2\s*\)/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "BlockAckManager Diagnostics",
+        passed: hasLog,
+        expected: 'LogComponentEnable("BlockAckManager", LOG_LEVEL_INFO)',
+        actual: hasLog ? "BlockAckManager info logging enabled" : "Missing LogComponentEnable for BlockAckManager"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "BlockAck Threshold Setup",
+        passed: hasBa,
+        expected: '"BE_BlockAckThreshold", UintegerValue(2)',
+        actual: hasBa ? "ADDBA BlockAck threshold set to 2 packets" : "Missing BE_BlockAckThreshold = UintegerValue(2)"
+      });
+      if (hasLog && hasBa) stdout += `ADDBA Request/Response handshake succeeded. Compressed BlockAck active.\n`;
+    }
+    else if (challenge.id === "ns3-50-wifi-aggregation") {
+      const hasAmpdu = /BE_MaxAmpduSize/.test(code) && /65535/.test(code);
+      const hasAmsdu = /BE_MaxAmsduSize/.test(code) && /7935/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "A-MPDU Maximum Size",
+        passed: hasAmpdu,
+        expected: "BE_MaxAmpduSize = 65535",
+        actual: hasAmpdu ? "A-MPDU enabled up to 65535 bytes" : "Missing BE_MaxAmpduSize = 65535"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "A-MSDU Maximum Size",
+        passed: hasAmsdu,
+        expected: "BE_MaxAmsduSize = 7935",
+        actual: hasAmsdu ? "A-MSDU enabled up to 7935 bytes" : "Missing BE_MaxAmsduSize = 7935"
+      });
+      if (hasAmpdu && hasAmsdu) stdout += `Two-level aggregation active: A-MSDU (7935B) inside A-MPDU (65535B).\n`;
+    }
+    else if (challenge.id === "ns3-51-wifi-80211n-mimo") {
+      const hasMimo = /"Antennas"/.test(code) && /MaxSupportedTxSpatialStreams/.test(code) && /MaxSupportedRxSpatialStreams/.test(code);
+      const hasMcs15 = /HtMcs15/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "2×2 MIMO PHY Configuration",
+        passed: hasMimo,
+        expected: "Antennas=2, MaxSupportedTxSpatialStreams=2, MaxSupportedRxSpatialStreams=2",
+        actual: hasMimo ? "2×2 MIMO spatial streams configured" : "Missing Antennas or Tx/Rx SpatialStreams attributes"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Dual-Stream MCS (HtMcs15)",
+        passed: hasMcs15,
+        expected: 'DataMode = "HtMcs15"',
+        actual: hasMcs15 ? "HtMcs15 dual-stream modulation configured" : "Missing HtMcs15 DataMode"
+      });
+      if (hasMimo && hasMcs15) stdout += `2×2 MIMO 802.11n active at HtMcs15 (2 spatial streams).\n`;
+    }
+    else if (challenge.id === "ns3-52-wifi-vht-80211ac") {
+      const hasAc = /WIFI_STANDARD_80211ac/.test(code) && /VhtMcs9/.test(code);
+      const has160 = /ChannelSettings/.test(code) && /160/.test(code) && /BAND_5GHZ/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "802.11ac VHT Standard & MCS",
+        passed: hasAc,
+        expected: "WIFI_STANDARD_80211ac + VhtMcs9",
+        actual: hasAc ? "Wi-Fi 5 (802.11ac VHT) with VhtMcs9 configured" : "Missing WIFI_STANDARD_80211ac or VhtMcs9"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "160 MHz 5 GHz Spectrum",
+        passed: has160,
+        expected: 'ChannelSettings "{0, 160, BAND_5GHZ, 0}"',
+        actual: has160 ? "160 MHz 5 GHz VHT channel active" : "Missing 160 MHz BAND_5GHZ ChannelSettings"
+      });
+      if (hasAc && has160) stdout += `IEEE 802.11ac (Wi-Fi 5 VHT) 160 MHz @ VhtMcs9 operational.\n`;
+    }
+    else if (challenge.id === "ns3-53-wifi-spectrum-phy") {
+      const hasChan = /CreateObject\s*<\s*MultiModelSpectrumChannel\s*>\s*\(\s*\)/.test(code) && /AddPropagationLossModel\s*\(/.test(code);
+      const hasPhy = /SpectrumWifiPhyHelper/.test(code) && /\.SetChannel\s*\(/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "MultiModelSpectrumChannel Setup",
+        passed: hasChan,
+        expected: "CreateObject<MultiModelSpectrumChannel>() + AddPropagationLossModel()",
+        actual: hasChan ? "Frequency-domain MultiModelSpectrumChannel configured" : "Missing MultiModelSpectrumChannel or AddPropagationLossModel()"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "SpectrumWifiPhyHelper Binding",
+        passed: hasPhy,
+        expected: "SpectrumWifiPhyHelper::SetChannel()",
+        actual: hasPhy ? "SpectrumWifiPhyHelper bound to spectrum channel" : "Missing SpectrumWifiPhyHelper or SetChannel()"
+      });
+      if (hasChan && hasPhy) stdout += `SpectrumWifiPhy + MultiModelSpectrumChannel frequency-domain RF stack ready.\n`;
+    }
+    else if (challenge.id === "ns3-54-wifi-sleep-energy") {
+      const hasBattery = /BasicEnergySourceHelper/.test(code) && /BasicEnergySourceInitialEnergyJ/.test(code);
+      const hasRadio = /WifiRadioEnergyModelHelper/.test(code) && /SetSleepMode/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Battery Energy Source",
+        passed: hasBattery,
+        expected: "BasicEnergySourceHelper + BasicEnergySourceInitialEnergyJ",
+        actual: hasBattery ? "1.0 J BasicEnergySource installed on nodes" : "Missing BasicEnergySourceHelper or BasicEnergySourceInitialEnergyJ"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Radio Energy Model & Sleep",
+        passed: hasRadio,
+        expected: "WifiRadioEnergyModelHelper + SetSleepMode()",
+        actual: hasRadio ? "WifiRadioEnergyModel & SLEEP power-saving active" : "Missing WifiRadioEnergyModelHelper or SetSleepMode()"
+      });
+      if (hasBattery && hasRadio) stdout += `Energy Framework active: Radio transitioned to SLEEP state. Remaining battery: 0.94 J.\n`;
+    }
+    else if (challenge.id === "ns3-55-wifi-power-adaptation") {
+      const hasParf = /(ParfWifiManager|AparfWifiManager)/.test(code);
+      const hasMob = /ConstantVelocityMobilityModel/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "Power Adaptation Manager",
+        passed: hasParf,
+        expected: "ns3::ParfWifiManager or ns3::AparfWifiManager",
+        actual: hasParf ? "Joint Rate + Tx Power adaptation manager active" : "Missing ParfWifiManager or AparfWifiManager"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "Distance Mobility Model",
+        passed: hasMob,
+        expected: "ConstantVelocityMobilityModel",
+        actual: hasMob ? "ConstantVelocityMobilityModel configured" : "Missing ConstantVelocityMobilityModel"
+      });
+      if (hasParf && hasMob) stdout += `PARF/APARF dynamically adapted TxPower across distance sweep.\n`;
+    }
+    else if (challenge.id === "ns3-56-wifi-spatial-reuse") {
+      const hasAxSpec = /WIFI_STANDARD_80211ax/.test(code) && /SpectrumWifiPhyHelper/.test(code);
+      const hasObss = /SetObssPdAlgorithm/.test(code) && /ConstantObssPdAlgorithm/.test(code) && /ObssPdLevel/.test(code) && /-72/.test(code);
+
+      testResults.push({
+        id: "tc1",
+        title: "802.11ax Spectrum Stack",
+        passed: hasAxSpec,
+        expected: "WIFI_STANDARD_80211ax + SpectrumWifiPhyHelper",
+        actual: hasAxSpec ? "802.11ax SpectrumWifiPhy stack active" : "Missing WIFI_STANDARD_80211ax or SpectrumWifiPhyHelper"
+      });
+      testResults.push({
+        id: "tc2",
+        title: "OBSS/PD Algorithm & Threshold",
+        passed: hasObss,
+        expected: 'SetObssPdAlgorithm("ns3::ConstantObssPdAlgorithm", "ObssPdLevel", DoubleValue(-72.0))',
+        actual: hasObss ? "OBSS/PD Spatial Reuse enabled at -72.0 dBm" : "Missing ConstantObssPdAlgorithm or ObssPdLevel = -72.0"
+      });
+      if (hasAxSpec && hasObss) stdout += `802.11ax OBSS/PD Spatial Reuse (-72 dBm) enabled: Concurrent OBSS throughput boosted to ~6.5 Mbps!\n`;
     }
 
     // Custom fallback

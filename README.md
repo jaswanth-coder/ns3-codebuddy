@@ -23,7 +23,7 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 
 ---
 
-## 🧭 Zero-to-Hero Curriculum Path (42 Interactive Challenges)
+## 🧭 Zero-to-Hero Curriculum Path (56 Interactive Challenges)
 
 ### 🟢 Track 1: Foundations & Core Architecture (12 Challenges — Guided Typing)
 *Beginners type core ns-3 API calls line-by-line with guided typing markers (`// TYPE: ...`) to cement syntax and conventions.*
@@ -104,6 +104,28 @@ A common question asked by engineering students and researchers on the **ns-3 Go
 | **40** | **Spectral Dominance** | Wi-Fi 7 320 MHz Channel Bonding, 4096-QAM, 6 GHz Band | Hard | 450 XP |
 | **41** | **Adaptive Rate Control** | `MinstrelHtWifiManager` dynamic MCS adaptation | Hard | 420 XP |
 | **42** | **The Wi-Fi 8 Frontier** | Coordinated Spatial Reuse (CoSR), Multi-AP 802.11bn UHR | Hard | 500 XP |
+
+---
+
+### 📡 Track 6: Official ns-3.45 Wi-Fi Labs (14 Challenges — from `examples/wireless/*.cc`)
+*Adapted directly from the official ns-3.45 developer wireless examples.*
+
+| # | Challenge Name | Official Source File | Difficulty | XP |
+|---|---|---|---|---|
+| **43** | **Ad-hoc Grid & OLSR Mesh Routing** | `wifi-simple-adhoc-grid.cc` | Medium | 320 XP |
+| **44** | **TCP over Wi-Fi Throughput Benchmark** | `wifi-tcp.cc` | Medium | 330 XP |
+| **45** | **L2 Wi-Fi-to-Ethernet Bridging** | `wifi-wired-bridging.cc` | Medium | 340 XP |
+| **46** | **Wi-Fi MAC/PHY Timing (Slot/SIFS/PIFS)** | `wifi-timing-attributes.cc` | Medium | 350 XP |
+| **47** | **802.11e QoS & EDCA TXOP Limits** | `wifi-80211e-txop.cc` | Medium | 360 XP |
+| **48** | **Multi-TOS / DSCP Traffic Prioritization** | `wifi-multi-tos.cc` | Medium | 360 XP |
+| **49** | **High-Efficiency MAC: Block Ack (ADDBA)** | `wifi-blockack.cc` | Medium | 360 XP |
+| **50** | **Frame Aggregation (A-MPDU & A-MSDU)** | `wifi-aggregation.cc` | Hard | 390 XP |
+| **51** | **802.11n MIMO: 2×2 Spatial Streams** | `wifi-80211n-mimo.cc` | Hard | 400 XP |
+| **52** | **Wi-Fi 5 (802.11ac VHT): 160 MHz & MCS9** | `wifi-vht-network.cc` | Hard | 400 XP |
+| **53** | **SpectrumWifiPhy & MultiModelChannel** | `wifi-spectrum-per-example.cc` | Hard | 420 XP |
+| **54** | **IoT Power Saving: Wi-Fi Energy & Sleep** | `wifi-sleep.cc` | Hard | 420 XP |
+| **55** | **Transmit Power Control (PARF / APARF)** | `wifi-power-adaptation-distance.cc` | Hard | 420 XP |
+| **56** | **802.11ax OBSS/PD Spatial Reuse** | `wifi-spatial-reuse.cc` | Hard | 460 XP |
 
 ---
 

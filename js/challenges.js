@@ -5289,6 +5289,1107 @@ int main (int argc, char *argv[])
         { from: 2, to: 3, type: "wifi", label: "BSS B", color: "#a855f7" }
       ]
     }
+  },
+
+  // =========================================================================
+  // TRACK 6: OFFICIAL ns-3.45 WI-FI LABS (examples/wireless/*.cc)
+  // =========================================================================
+  {
+    id: "ns3-43-wifi-adhoc-grid-olsr",
+    number: "43",
+    title: "Ad-hoc Grid & OLSR Mesh Routing",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 320,
+    tags: ["wifi-simple-adhoc-grid.cc", "OLSR", "GridPositionAllocator", "Adhoc"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-simple-adhoc-grid.cc'. Arrange 25 wireless nodes in a 5x5 2D grid and run OLSR (Optimized Link State Routing) so packets multi-hop across the ad-hoc mesh!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Build a 5×5 multi-hop Wi-Fi Ad-hoc grid using <code>GridPositionAllocator</code> and enable proactive mesh routing with <code>OlsrHelper</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure <code>WifiMacHelper</code> with <code>"ns3::AdhocWifiMac"</code>.</li>
+        <li>Position 25 nodes in a 5×5 grid using <code>mobility.SetPositionAllocator ("ns3::GridPositionAllocator", ...)</code>.</li>
+        <li>Attach <code>OlsrHelper olsr;</code> to <code>InternetStackHelper</code> via <code>internet.SetRoutingHelper (olsr);</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use AdhocWifiMac",
+      "Must use GridPositionAllocator",
+      "Must attach OlsrHelper via SetRoutingHelper()"
+    ],
+    concept: {
+      diagram: `
+[N00]──[N01]──[N02]──[N03]──[N04]
+  │      │      │      │      │
+[N05]──[N06]──[N07]──[N08]──[N09]   OLSR builds multi-hop routes
+  │      │      │      │      │     across 5x5 GridPositionAllocator`,
+      explanation: "In multi-hop ad-hoc meshes, corner nodes cannot reach each other directly. OLSR exchanges HELLO and TC messages so intermediate nodes forward packets hop-by-hop."
+    },
+    testCases: [
+      { title: "Ad-hoc Grid Positioning", tag: "Mobility", description: "Verifies AdhocWifiMac and GridPositionAllocator." },
+      { title: "OLSR Routing Integration", tag: "Routing", description: "Verifies OlsrHelper attached via SetRoutingHelper()." }
+    ],
+    hints: [
+      { tier: 1, title: "Attaching OLSR to InternetStack", content: "<code>OlsrHelper olsr; Ipv4ListRoutingHelper list; list.Add (olsr, 0); internet.SetRoutingHelper (list);</code> (or <code>internet.SetRoutingHelper (olsr);</code>)." }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/olsr-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer c;
+  c.Create (25);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211b);
+  WifiMacHelper wifiMac;
+  // TODO: 1. Set wifiMac to "ns3::AdhocWifiMac" and install on c
+
+  MobilityHelper mobility;
+  // TODO: 2. Configure "ns3::GridPositionAllocator" (GridWidth=5, DeltaX=500, DeltaY=500) and Install(c)
+
+  // TODO: 3. Create OlsrHelper olsr, bind via internet.SetRoutingHelper(olsr), and install InternetStackHelper
+
+  Simulator::Stop (Seconds (30.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-adhoc",
+      nodes: [
+        { id: 0, label: "N0 (0,0)", x: 75, y: 80, type: "sta" },
+        { id: 1, label: "N1 (1,0)", x: 170, y: 80, type: "sta" },
+        { id: 2, label: "N2 (2,0)", x: 265, y: 80, type: "sta" },
+        { id: 3, label: "N5 (0,1)", x: 75, y: 195, type: "sta" },
+        { id: 4, label: "N6 (1,1)", x: 170, y: 195, type: "sta" },
+        { id: 5, label: "N7 (2,1)", x: 265, y: 195, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "OLSR", color: "#38bdf8" },
+        { from: 1, to: 2, type: "wifi", label: "OLSR", color: "#38bdf8" },
+        { from: 0, to: 3, type: "wifi", label: "OLSR", color: "#38bdf8" },
+        { from: 1, to: 4, type: "wifi", label: "OLSR", color: "#38bdf8" },
+        { from: 3, to: 4, type: "wifi", label: "OLSR", color: "#10b981", active: true },
+        { from: 4, to: 5, type: "wifi", label: "OLSR", color: "#10b981", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-44-wifi-tcp-perf",
+    number: "44",
+    title: "TCP over Wi-Fi Throughput Benchmark",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 330,
+    tags: ["wifi-tcp.cc", "TCP", "SegmentSize", "PacketSinkHelper", "OnOffHelper"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-tcp.cc'. Measure real TCP throughput over an 802.11n Infrastructure BSS by tuning TCP SegmentSize (1448 bytes) and driving saturated TCP traffic with OnOffHelper + PacketSinkHelper.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a TCP sender and receiver over an <strong>802.11n Wi-Fi link</strong> with <code>TcpSocket::SegmentSize</code> = <code>1448</code> bytes using <code>PacketSinkHelper</code> and <code>OnOffHelper</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>Config::SetDefault ("ns3::TcpSocket::SegmentSize", UintegerValue (1448));</code>.</li>
+        <li>Configure <code>WIFI_STANDARD_80211n</code> with 1 AP and 1 STA.</li>
+        <li>Install <code>PacketSinkHelper ("ns3::TcpSocketFactory", ...)</code> on the AP and <code>OnOffHelper ("ns3::TcpSocketFactory", ...)</code> on the STA.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set TcpSocket::SegmentSize to 1448",
+      "Must use ns3::TcpSocketFactory with PacketSinkHelper and OnOffHelper",
+      "Must configure WIFI_STANDARD_80211n"
+    ],
+    concept: {
+      diagram: `
+[STA: OnOffHelper (TCP)] ═══ 802.11n RF (MSS=1448B) ═══► [AP: PacketSinkHelper]`,
+      explanation: "TCP over Wi-Fi interacts heavily with MAC retries and A-MPDU aggregation. Matching SegmentSize (1448B) avoids IP fragmentation over 1500B wireless frames."
+    },
+    testCases: [
+      { title: "TCP SegmentSize Tuning", tag: "TCP", description: "Verifies TcpSocket::SegmentSize set to 1448." },
+      { title: "TCP over Wi-Fi Applications", tag: "Apps", description: "Verifies PacketSinkHelper & OnOffHelper using TcpSocketFactory over 802.11n." }
+    ],
+    hints: [
+      { tier: 1, title: "Configuring TcpSocketFactory", content: "<code>PacketSinkHelper sinkHelper (\"ns3::TcpSocketFactory\", InetSocketAddress (Ipv4Address::GetAny (), 9));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/internet-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TODO: 1. Set Config::SetDefault("ns3::TcpSocket::SegmentSize", UintegerValue(1448))
+
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  WifiMacHelper mac;
+  Ssid ssid ("wifi-tcp");
+  mac.SetType ("ns3::ApWifiMac", "Ssid", SsidValue (ssid));
+  NetDeviceContainer apDev = wifi.Install (phy, mac, apNode);
+  mac.SetType ("ns3::StaWifiMac", "Ssid", SsidValue (ssid));
+  NetDeviceContainer staDev = wifi.Install (phy, mac, staNode);
+
+  // TODO: 2. Install PacketSinkHelper ("ns3::TcpSocketFactory", ...) on apNode
+  //          and OnOffHelper ("ns3::TcpSocketFactory", ...) on staNode
+
+  Simulator::Stop (Seconds (10.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "STA (TCP Tx)", ip: "10.0.0.2", x: 80, y: 140, type: "sta" },
+        { id: 1, label: "AP (PacketSink)", ip: "10.0.0.1", x: 260, y: 140, type: "ap" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "TCP MSS=1448B", color: "#10b981", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-45-wifi-wired-bridging",
+    number: "45",
+    title: "L2 Wi-Fi-to-Ethernet Bridging",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 340,
+    tags: ["wifi-wired-bridging.cc", "BridgeHelper", "AP", "CSMA", "Layer 2"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-wired-bridging.cc'. Real enterprise Access Points don't route at Layer 3—they bridge Wi-Fi frames directly onto the wired Ethernet LAN at Layer 2 using BridgeHelper!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Bridge an Access Point's <code>ApWifiMac</code> device and its <code>CsmaNetDevice</code> together on the same Layer-2 broadcast domain using <code>BridgeHelper</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Install <code>CsmaHelper</code> on the backbone nodes (including the AP) and <code>WifiHelper</code> (<code>ApWifiMac</code> / <code>StaWifiMac</code>) on the AP + STAs.</li>
+        <li>Instantiate <code>BridgeHelper bridge;</code>.</li>
+        <li>Call <code>bridge.Install (apNode.Get (0), NetDeviceContainer (apWifiDev, apCsmaDev));</code> so both wired and wireless hosts share one subnet (<code>192.168.0.0/24</code>).</li>
+      </ul>
+    `,
+    constraints: [
+      "Must combine CsmaHelper, WifiHelper, and BridgeHelper",
+      "Must call bridge.Install() on the AP node combining Wi-Fi & CSMA devices"
+    ],
+    concept: {
+      diagram: `
+[STA 0] ~~ Wi-Fi ~~ [AP + BridgeHelper (L2)] ── CSMA ── [Wired Host]
+  192.168.0.3         (Transparent L2 Bridge)            192.168.0.1`,
+      explanation: "With BridgeHelper, wireless STAs and wired CSMA hosts live in the exact same IPv4 subnet (192.168.0.0/24) without needing Layer-3 IP routing!"
+    },
+    testCases: [
+      { title: "Hybrid AP Devices", tag: "L2", description: "Verifies CsmaHelper and ApWifiMac/StaWifiMac setup." },
+      { title: "BridgeHelper L2 Binding", tag: "Bridge", description: "Verifies BridgeHelper::Install() binds AP Wi-Fi & CSMA ports." }
+    ],
+    hints: [
+      { tier: 1, title: "Installing the L2 Bridge", content: "<code>BridgeHelper bridge; bridge.Install (apNode.Get (0), NetDeviceContainer (apWifiDev, apCsmaDev));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/bridge-module.h"
+#include "ns3/csma-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+#include "ns3/internet-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer backboneNodes, staNodes;
+  backboneNodes.Create (2); // Node 0 = Wired Host, Node 1 = AP Bridge
+  staNodes.Create (2);
+
+  CsmaHelper csma;
+  NetDeviceContainer csmaDevs = csma.Install (backboneNodes);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  WifiMacHelper mac;
+  Ssid ssid ("ns3-bridged-lan");
+
+  mac.SetType ("ns3::ApWifiMac", "Ssid", SsidValue (ssid));
+  NetDeviceContainer apDev = wifi.Install (phy, mac, backboneNodes.Get (1));
+  mac.SetType ("ns3::StaWifiMac", "Ssid", SsidValue (ssid));
+  NetDeviceContainer staDevs = wifi.Install (phy, mac, staNodes);
+
+  // TODO: 1. Create BridgeHelper bridge and install on backboneNodes.Get(1)
+  //          bridging apDev.Get(0) and csmaDevs.Get(1)
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "STA 1", ip: "192.168.0.2", x: 60, y: 90, type: "sta" },
+        { id: 1, label: "STA 2", ip: "192.168.0.3", x: 60, y: 195, type: "sta" },
+        { id: 2, label: "AP Bridge", x: 170, y: 140, type: "ap" },
+        { id: 3, label: "Wired LAN", ip: "192.168.0.1", x: 280, y: 140, type: "server" }
+      ],
+      links: [
+        { from: 0, to: 2, type: "wifi", label: "Wi-Fi", color: "#38bdf8" },
+        { from: 1, to: 2, type: "wifi", label: "Wi-Fi", color: "#38bdf8" },
+        { from: 2, to: 3, type: "csma", label: "L2 Bridge", color: "#10b981", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-46-wifi-timing-attrs",
+    number: "46",
+    title: "Wi-Fi MAC/PHY Timing: Slot, SIFS & PIFS",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 350,
+    tags: ["wifi-timing-attributes.cc", "Slot", "Sifs", "Pifs", "Config::Set"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-timing-attributes.cc'. Long-distance outdoor Wi-Fi links fail with default 9µs slots because propagation delay exceeds the slot time. Tune Slot, SIFS, and PIFS directly via ns-3 Config paths!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Override the Wi-Fi PHY timing attributes <code>Slot</code> (<code>9µs</code>), <code>Sifs</code> (<code>10µs</code>), and <code>Pifs</code> (<code>19µs</code>) across all Wi-Fi devices using <code>Config::Set()</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Use <code>Config::Set ("/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/Phy/Slot", TimeValue (MicroSeconds (9)));</code>.</li>
+        <li>Also configure <code>Phy/Sifs</code> (<code>MicroSeconds (10)</code>) and <code>Phy/Pifs</code> (<code>MicroSeconds (19)</code>).</li>
+      </ul>
+    `,
+    constraints: [
+      "Must call Config::Set() for Phy/Slot, Phy/Sifs, and Phy/Pifs",
+      "Must pass TimeValue(MicroSeconds(...))"
+    ],
+    concept: {
+      diagram: `
+|<── Data Frame ──>|<─ SIFS (10µs) ─>|<─ ACK ─>|<─ DIFS (SIFS + 2×Slot) ─>|`,
+      explanation: "DIFS = SIFS + 2 × Slot, and PIFS = SIFS + Slot. Adjusting these timing constants via Config::Set lets researchers simulate long-range outdoor 802.11 links."
+    },
+    testCases: [
+      { title: "Slot & SIFS Config Paths", tag: "Timing", description: "Verifies Config::Set on Phy/Slot and Phy/Sifs with MicroSeconds()." },
+      { title: "PIFS Config Path", tag: "Timing", description: "Verifies Config::Set on Phy/Pifs." }
+    ],
+    hints: [
+      { tier: 1, title: "Exact ns-3.45 Config Path", content: "<code>Config::Set (\"/NodeList/*/DeviceList/*/$ns3::WifiNetDevice/Phy/Slot\", TimeValue (MicroSeconds (9)));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+  WifiMacHelper mac;
+  Ssid ssid ("timing-test");
+  mac.SetType ("ns3::ApWifiMac", "Ssid", SsidValue (ssid));
+  wifi.Install (phy, mac, apNode);
+  mac.SetType ("ns3::StaWifiMac", "Ssid", SsidValue (ssid));
+  wifi.Install (phy, mac, staNode);
+
+  // TODO: 1. Call Config::Set() for Phy/Slot = MicroSeconds(9)
+
+  // TODO: 2. Call Config::Set() for Phy/Sifs = MicroSeconds(10)
+
+  // TODO: 3. Call Config::Set() for Phy/Pifs = MicroSeconds(19)
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "AP (9µs Slot)", x: 85, y: 140, type: "ap" },
+        { id: 1, label: "STA (10µs SIFS)", x: 255, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "Slot/SIFS/PIFS", color: "#f59e0b", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-47-wifi-80211e-txop",
+    number: "47",
+    title: "802.11e QoS & EDCA TXOP Limits",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 360,
+    tags: ["wifi-80211e-txop.cc", "QoS", "EDCA", "TxopLimit", "802.11e"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-80211e-txop.cc'. With IEEE 802.11e QoS enabled, a station that wins the channel can send a burst of back-to-back frames within a single TXOP (Transmission Opportunity) window!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Enable <strong>802.11e QoS</strong> (<code>QosSupported = true</code>) on <code>ApWifiMac</code> & <code>StaWifiMac</code> and configure a non-zero EDCA TXOP burst limit (<code>3008µs</code>) using <code>SetTxopLimit()</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>"QosSupported", BooleanValue (true)</code> in <code>mac.SetType(...)</code>.</li>
+        <li>Retrieve the EDCA queue pointer via <code>GetAttribute ("BE_Txop", ptr)</code> and call <code>edca-&gt;SetTxopLimit (MicroSeconds (3008));</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must enable QosSupported = BooleanValue(true)",
+      "Must call SetTxopLimit(MicroSeconds(3008))"
+    ],
+    concept: {
+      diagram: `
+TXOP = 0µs    : [Backoff][Data 1][ACK] [Backoff][Data 2][ACK]
+TXOP = 3008µs : [Backoff][Data 1][ACK][SIFS][Data 2][ACK][SIFS][Data 3][ACK]  (Burst!)`,
+      explanation: "A non-zero TxopLimit eliminates repeated contention backoffs between consecutive frames, dramatically increasing channel utilization."
+    },
+    testCases: [
+      { title: "802.11e QoS Enabled", tag: "QoS", description: "Verifies QosSupported set to BooleanValue(true)." },
+      { title: "EDCA TXOP Burst Limit", tag: "EDCA", description: "Verifies SetTxopLimit(MicroSeconds(3008)) configured." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting TXOP Limit", content: "<code>PointerValue ptr; dev-&gt;GetMac ()-&gt;GetAttribute (\"BE_Txop\", ptr); ptr.Get&lt;QosTxop&gt; ()-&gt;SetTxopLimit (MicroSeconds (3008));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211a);
+
+  WifiMacHelper mac;
+  Ssid ssid ("qos-txop");
+  // TODO: 1. Enable "QosSupported", BooleanValue(true) on ApWifiMac and StaWifiMac
+
+  // TODO: 2. Retrieve BE_Txop and call edca->SetTxopLimit(MicroSeconds(3008))
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "QoS AP", x: 85, y: 140, type: "ap" },
+        { id: 1, label: "QoS STA", x: 255, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "TXOP 3008µs Burst", color: "#a855f7", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-48-wifi-multi-tos",
+    number: "48",
+    title: "Multi-TOS / DSCP Traffic Prioritization",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 360,
+    tags: ["wifi-multi-tos.cc", "TOS", "DSCP", "EDCA", "Voice/Video"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-multi-tos.cc'. How does Wi-Fi prioritize a Zoom voice call over a background file download? By mapping IPv4 Type-of-Service (TOS) values onto 4 EDCA hardware queues: AC_VO, AC_VI, AC_BE, and AC_BK!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Tag two concurrent <code>OnOffHelper</code> flows with distinct IPv4 <code>Tos</code> attributes: <strong>Best Effort</strong> (<code>0x70</code>) and <strong>Voice</strong> (<code>0xc0</code>) over an 802.11n QoS network.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure an <code>OnOffHelper</code> flow with <code>SetAttribute ("Tos", UintegerValue (0x70))</code> (Best Effort).</li>
+        <li>Configure a second <code>OnOffHelper</code> flow with <code>SetAttribute ("Tos", UintegerValue (0xc0))</code> (Voice priority).</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set Tos = 0x70 (Best Effort) and Tos = 0xc0 (Voice) via SetAttribute",
+      "Must use OnOffHelper over Wi-Fi"
+    ],
+    concept: {
+      diagram: `
+TOS 0xc0 (Voice)       ──► AC_VO Queue (CWmin=3,  AIFSN=2) ──► Highest Priority!
+TOS 0xb8 (Video)       ──► AC_VI Queue (CWmin=7,  AIFSN=2)
+TOS 0x70 (Best Effort) ──► AC_BE Queue (CWmin=15, AIFSN=3)
+TOS 0x28 (Background)  ──► AC_BK Queue (CWmin=15, AIFSN=7) ──► Lowest Priority`,
+      explanation: "Setting the IPv4 Tos attribute on OnOffHelper automatically classifies packets into the matching 802.11e EDCA Access Category inside the Wi-Fi MAC."
+    },
+    testCases: [
+      { title: "Best-Effort TOS Tagging", tag: "QoS", description: "Verifies OnOffHelper Tos attribute set to 0x70." },
+      { title: "Voice Priority TOS Tagging", tag: "QoS", description: "Verifies OnOffHelper Tos attribute set to 0xc0." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting TOS on OnOffHelper", content: "<code>voiceApp.SetAttribute (\"Tos\", UintegerValue (0xc0));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/applications-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  OnOffHelper beApp ("ns3::UdpSocketFactory", InetSocketAddress (Ipv4Address ("192.168.1.1"), 5000));
+  // TODO: 1. Set "Tos" attribute to UintegerValue(0x70) on beApp
+
+  OnOffHelper voiceApp ("ns3::UdpSocketFactory", InetSocketAddress (Ipv4Address ("192.168.1.1"), 5001));
+  // TODO: 2. Set "Tos" attribute to UintegerValue(0xc0) on voiceApp
+
+  Simulator::Stop (Seconds (10.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "Voice (0xc0)", x: 75, y: 85, type: "sta" },
+        { id: 1, label: "BE (0x70)", x: 75, y: 195, type: "sta" },
+        { id: 2, label: "EDCA AP", x: 255, y: 140, type: "ap" }
+      ],
+      links: [
+        { from: 0, to: 2, type: "wifi", label: "AC_VO Priority", color: "#22c55e", active: true },
+        { from: 1, to: 2, type: "wifi", label: "AC_BE Standard", color: "#38bdf8" }
+      ]
+    }
+  },
+  {
+    id: "ns3-49-wifi-blockack",
+    number: "49",
+    title: "High-Efficiency MAC: Block Ack (ADDBA)",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "medium",
+    points: 360,
+    tags: ["wifi-blockack.cc", "BlockAck", "BE_BlockAckThreshold", "MAC"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-blockack.cc'. Acknowledging every single data frame with a separate ACK wastes massive airtime. Block Ack lets a receiver acknowledge up to 64 frames in one compact bitmap!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure <code>BE_BlockAckThreshold</code> = <code>2</code> on <code>StaWifiMac</code> and <code>ApWifiMac</code> so an ADDBA Block Ack session activates automatically whenever 2+ packets are queued.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Enable <code>LogComponentEnable ("BlockAckManager", LOG_LEVEL_INFO);</code>.</li>
+        <li>Pass <code>"BE_BlockAckThreshold", UintegerValue (2)</code> to <code>mac.SetType ("ns3::StaWifiMac", ...)</code> and <code>mac.SetType ("ns3::ApWifiMac", ...)</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must enable BlockAckManager logging",
+      "Must configure BE_BlockAckThreshold = 2 on StaWifiMac and ApWifiMac"
+    ],
+    concept: {
+      diagram: `
+Normal ACK : [F1][ACK] [F2][ACK] [F3][ACK] [F4][ACK]
+Block ACK  : [F1][F2][F3][F4] ──► [Single BlockAck Bitmap: 1111]`,
+      explanation: "Setting BE_BlockAckThreshold triggers an ADDBA Request/Response handshake as soon as the Best-Effort queue reaches the threshold."
+    },
+    testCases: [
+      { title: "BlockAckManager Diagnostics", tag: "Logging", description: "Verifies LogComponentEnable(\"BlockAckManager\", LOG_LEVEL_INFO)." },
+      { title: "BlockAck Threshold Setup", tag: "MAC", description: "Verifies BE_BlockAckThreshold configured to 2." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting BE_BlockAckThreshold", content: "<code>mac.SetType (\"ns3::StaWifiMac\", \"Ssid\", SsidValue (ssid), \"BE_BlockAckThreshold\", UintegerValue (2));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TODO: 1. Enable LogComponentEnable("BlockAckManager", LOG_LEVEL_INFO)
+
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+
+  WifiMacHelper mac;
+  Ssid ssid ("blockack-lab");
+  // TODO: 2. Configure StaWifiMac & ApWifiMac with "BE_BlockAckThreshold", UintegerValue(2) and Install
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "Originator STA", x: 80, y: 140, type: "sta" },
+        { id: 1, label: "Recipient AP", x: 260, y: 140, type: "ap" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "ADDBA + BlockAck", color: "#38bdf8", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-50-wifi-aggregation",
+    number: "50",
+    title: "Frame Aggregation: A-MPDU & A-MSDU",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 390,
+    tags: ["wifi-aggregation.cc", "A-MPDU", "A-MSDU", "BE_MaxAmpduSize", "BE_MaxAmsduSize"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-aggregation.cc'. Modern Wi-Fi achieves gigabit speeds by packing multiple packets into one PHY transmission via Two-Level Aggregation: A-MSDU (inner) + A-MPDU (outer)!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure two-level frame aggregation on the Best-Effort queue by setting <code>BE_MaxAmpduSize</code> = <code>65535</code> bytes and <code>BE_MaxAmsduSize</code> = <code>7935</code> bytes on the Wi-Fi MAC.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure <code>WIFI_STANDARD_80211n</code> (or newer).</li>
+        <li>Set <code>BE_MaxAmpduSize</code> to <code>UintegerValue (65535)</code>.</li>
+        <li>Set <code>BE_MaxAmsduSize</code> to <code>UintegerValue (7935)</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set BE_MaxAmpduSize to 65535",
+      "Must set BE_MaxAmsduSize to 7935"
+    ],
+    concept: {
+      diagram: `
+[PHY Preamble] [ MPDU 1: (MSDU 1 + MSDU 2) | MPDU 2: (MSDU 3 + MSDU 4) ]
+               |<────────────── A-MPDU (up to 65535 B) ────────────────>|`,
+      explanation: "A-MSDU reduces MAC header overhead by combining MSDUs under one MAC header, while A-MPDU combines multiple MPDUs under one PHY preamble with per-MPDU selective retransmission!"
+    },
+    testCases: [
+      { title: "A-MPDU Maximum Size", tag: "Aggregation", description: "Verifies BE_MaxAmpduSize configured to 65535." },
+      { title: "A-MSDU Maximum Size", tag: "Aggregation", description: "Verifies BE_MaxAmsduSize configured to 7935." }
+    ],
+    hints: [
+      { tier: 1, title: "Configuring MAC Aggregation Attributes", content: "<code>wifiDev-&gt;GetMac ()-&gt;SetAttribute (\"BE_MaxAmpduSize\", UintegerValue (65535));</code><br><code>wifiDev-&gt;GetMac ()-&gt;SetAttribute (\"BE_MaxAmsduSize\", UintegerValue (7935));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+  WifiMacHelper mac;
+  Ssid ssid ("aggregation-lab");
+  mac.SetType ("ns3::StaWifiMac", "Ssid", SsidValue (ssid));
+  NetDeviceContainer staDev = wifi.Install (phy, mac, staNode);
+
+  Ptr<WifiNetDevice> wifiDev = DynamicCast<WifiNetDevice> (staDev.Get (0));
+  // TODO: 1. Set "BE_MaxAmpduSize" to UintegerValue(65535) on wifiDev->GetMac()
+
+  // TODO: 2. Set "BE_MaxAmsduSize" to UintegerValue(7935) on wifiDev->GetMac()
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "STA (A-MPDU+A-MSDU)", x: 80, y: 140, type: "sta" },
+        { id: 1, label: "AP", x: 260, y: 140, type: "ap" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "65KB A-MPDU / 7.9KB A-MSDU", color: "#22c55e", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-51-wifi-80211n-mimo",
+    number: "51",
+    title: "802.11n MIMO: 2×2 Spatial Streams",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 400,
+    tags: ["wifi-80211n-mimo.cc", "MIMO", "SpatialStreams", "Antennas", "HtMcs15"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-80211n-mimo.cc'. MIMO (Multiple-Input Multiple-Output) doubles Wi-Fi throughput by transmitting 2 independent spatial streams simultaneously across 2 antennas!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure a <strong>2×2 MIMO</strong> 802.11n PHY with 2 antennas, 2 Tx/Rx spatial streams, and <code>HtMcs15</code> (2-stream 64-QAM).</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>phy.Set ("Antennas", UintegerValue (2));</code>.</li>
+        <li>Set <code>phy.Set ("MaxSupportedTxSpatialStreams", UintegerValue (2));</code> and <code>phy.Set ("MaxSupportedRxSpatialStreams", UintegerValue (2));</code>.</li>
+        <li>Configure <code>ConstantRateWifiManager</code> with <code>DataMode</code> = <code>"HtMcs15"</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must set Antennas = 2",
+      "Must set MaxSupportedTxSpatialStreams = 2 and MaxSupportedRxSpatialStreams = 2",
+      "Must configure HtMcs15 DataMode"
+    ],
+    concept: {
+      diagram: `
+[Tx Ant 1] ══ Stream 1 (HtMcs15) ══► [Rx Ant 1]
+[Tx Ant 2] ══ Stream 2 (HtMcs15) ══► [Rx Ant 2]   (2x Peak Throughput!)`,
+      explanation: "HtMcs0–HtMcs7 use 1 spatial stream, while HtMcs8–HtMcs15 require 2 spatial streams and at least 2 Tx/Rx antennas on both AP and STA."
+    },
+    testCases: [
+      { title: "2×2 MIMO PHY Configuration", tag: "MIMO", description: "Verifies Antennas=2, MaxSupportedTxSpatialStreams=2, MaxSupportedRxSpatialStreams=2." },
+      { title: "Dual-Stream MCS (HtMcs15)", tag: "PHY", description: "Verifies HtMcs15 DataMode." }
+    ],
+    hints: [
+      { tier: 1, title: "Setting Spatial Streams", content: "<code>phy.Set (\"Antennas\", UintegerValue (2));</code><br><code>phy.Set (\"MaxSupportedTxSpatialStreams\", UintegerValue (2));</code><br><code>phy.Set (\"MaxSupportedRxSpatialStreams\", UintegerValue (2));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  // TODO: 1. Set phy "Antennas", "MaxSupportedTxSpatialStreams", and "MaxSupportedRxSpatialStreams" to 2
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211n);
+  // TODO: 2. Configure ConstantRateWifiManager with DataMode = "HtMcs15"
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "2x2 MIMO AP", x: 80, y: 140, type: "ap" },
+        { id: 1, label: "2x2 MIMO STA", x: 260, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "2×2 MIMO HtMcs15", color: "#38bdf8", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-52-wifi-vht-80211ac",
+    number: "52",
+    title: "Wi-Fi 5 (802.11ac VHT): 160 MHz & VhtMcs9",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 400,
+    tags: ["wifi-vht-network.cc", "Wi-Fi 5", "802.11ac", "VHT", "VhtMcs9", "160MHz"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-vht-network.cc'. Wi-Fi 5 (802.11ac VHT) brought gigabit wireless to the 5 GHz band using 256-QAM (VhtMcs9) and ultra-wide 80/160 MHz channels!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an IEEE <strong>802.11ac (VHT)</strong> network on a <strong>160 MHz</strong> 5 GHz channel using <code>WIFI_STANDARD_80211ac</code> and <code>VhtMcs9</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Set <code>wifi.SetStandard (WIFI_STANDARD_80211ac);</code>.</li>
+        <li>Configure <code>ConstantRateWifiManager</code> with <code>DataMode</code> = <code>"VhtMcs9"</code>.</li>
+        <li>Set PHY <code>ChannelSettings</code> to <code>"{0, 160, BAND_5GHZ, 0}"</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use WIFI_STANDARD_80211ac",
+      "Must set DataMode to VhtMcs9",
+      "Must configure 160 MHz BAND_5GHZ ChannelSettings"
+    ],
+    concept: {
+      diagram: `
+802.11n (40 MHz, 64-QAM) ──► 802.11ac VHT (160 MHz, 256-QAM, VhtMcs9) ──► 866+ Mbps!`,
+      explanation: "VHT (Very High Throughput) operates exclusively in the 5 GHz band, quadrupling channel width up to 160 MHz."
+    },
+    testCases: [
+      { title: "802.11ac VHT Standard & MCS", tag: "Wi-Fi 5", description: "Verifies WIFI_STANDARD_80211ac and VhtMcs9." },
+      { title: "160 MHz 5 GHz Spectrum", tag: "Channel", description: "Verifies 160 MHz BAND_5GHZ ChannelSettings." }
+    ],
+    hints: [
+      { tier: 1, title: "Configuring 160 MHz VHT", content: "<code>phy.Set (\"ChannelSettings\", StringValue (\"{0, 160, BAND_5GHZ, 0}\"));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+
+  // TODO: 1. Set phy "ChannelSettings" to "{0, 160, BAND_5GHZ, 0}"
+
+  WifiHelper wifi;
+  // TODO: 2. Set WIFI_STANDARD_80211ac and ConstantRateWifiManager with DataMode = "VhtMcs9"
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "VHT AP (160MHz)", x: 80, y: 140, type: "ap" },
+        { id: 1, label: "VHT STA (MCS9)", x: 260, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "802.11ac 160MHz", color: "#a855f7", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-53-wifi-spectrum-phy",
+    number: "53",
+    title: "Modern RF: SpectrumWifiPhy & MultiModelChannel",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 420,
+    tags: ["wifi-spectrum-per-example.cc", "SpectrumWifiPhyHelper", "MultiModelSpectrumChannel", "RF"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-spectrum-per-example.cc'. While YansWifiPhy only models Wi-Fi-to-Wi-Fi interference, SpectrumWifiPhy models real frequency-domain Power Spectral Density (PSD) so Wi-Fi can coexist with 5G NR-U, LTE-LAA, and Bluetooth!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Replace legacy YANS with a modern frequency-domain RF stack using <code>MultiModelSpectrumChannel</code> and <code>SpectrumWifiPhyHelper</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Create <code>Ptr&lt;MultiModelSpectrumChannel&gt; spectrumChannel = CreateObject&lt;MultiModelSpectrumChannel&gt; ();</code>.</li>
+        <li>Attach a propagation loss model (e.g., <code>FriisPropagationLossModel</code> or <code>LogDistancePropagationLossModel</code>) via <code>spectrumChannel-&gt;AddPropagationLossModel(...)</code>.</li>
+        <li>Instantiate <code>SpectrumWifiPhyHelper spectrumPhy;</code> and bind <code>spectrumPhy.SetChannel (spectrumChannel);</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must create MultiModelSpectrumChannel via CreateObject",
+      "Must call AddPropagationLossModel() on the spectrum channel",
+      "Must bind SpectrumWifiPhyHelper via SetChannel()"
+    ],
+    concept: {
+      diagram: `
+MultiModelSpectrumChannel (Frequency-Domain PSD + Loss Model)
+            │
+            ▼
+   SpectrumWifiPhyHelper ──► Supports Wi-Fi 6/7 MLO, 80+80 MHz, & 5G Coexistence!`,
+      explanation: "SpectrumWifiPhyHelper is required in ns-3.45 for advanced features like Wi-Fi 7 Multi-Link Operation (MLO), OBSS/PD Spatial Reuse, and cross-technology interference."
+    },
+    testCases: [
+      { title: "MultiModelSpectrumChannel Setup", tag: "Spectrum", description: "Verifies CreateObject<MultiModelSpectrumChannel>() and AddPropagationLossModel()." },
+      { title: "SpectrumWifiPhyHelper Binding", tag: "PHY", description: "Verifies SpectrumWifiPhyHelper::SetChannel()." }
+    ],
+    hints: [
+      { tier: 1, title: "Binding Spectrum Channel", content: "<code>SpectrumWifiPhyHelper spectrumPhy; spectrumPhy.SetChannel (spectrumChannel);</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/spectrum-module.h"
+#include "ns3/propagation-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  // TODO: 1. Create Ptr<MultiModelSpectrumChannel> spectrumChannel = CreateObject<MultiModelSpectrumChannel>()
+
+  // TODO: 2. Create a LogDistancePropagationLossModel and attach via spectrumChannel->AddPropagationLossModel(...)
+
+  // TODO: 3. Create SpectrumWifiPhyHelper spectrumPhy and call spectrumPhy.SetChannel(spectrumChannel)
+
+  Simulator::Stop (Seconds (5.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "Spectrum Tx", x: 80, y: 140, type: "ap" },
+        { id: 1, label: "Spectrum Rx", x: 260, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "PSD Spectrum Channel", color: "#06b6d4", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-54-wifi-sleep-energy",
+    number: "54",
+    title: "IoT Power Saving: Wi-Fi Energy & Sleep Mode",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 420,
+    tags: ["wifi-sleep.cc", "Energy", "BasicEnergySourceHelper", "WifiRadioEnergyModelHelper", "Sleep"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-sleep.cc'. Battery-powered Wi-Fi IoT sensors survive for months by putting their radio into SLEEP state. Model real Joule consumption with ns-3's Energy Framework!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Install a <strong>BasicEnergySource</strong> (<code>1.0 J</code> initial battery) and a <strong>WifiRadioEnergyModel</strong> on Wi-Fi nodes, and schedule putting a radio into sleep mode via <code>SetSleepMode()</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure <code>BasicEnergySourceHelper</code> with <code>"BasicEnergySourceInitialEnergyJ"</code> = <code>DoubleValue (1.0)</code> and install on nodes.</li>
+        <li>Install <code>WifiRadioEnergyModelHelper</code> on the Wi-Fi devices and energy sources.</li>
+        <li>Schedule or invoke <code>SetSleepMode()</code> on the node's <code>WifiPhy</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use BasicEnergySourceHelper with BasicEnergySourceInitialEnergyJ",
+      "Must install WifiRadioEnergyModelHelper",
+      "Must invoke or schedule SetSleepMode()"
+    ],
+    concept: {
+      diagram: `
+[BasicEnergySource: 1.0 J Battery]
+        │
+        ▼  drains Joules based on PHY state
+[WifiRadioEnergyModel] ──► TX (high) | RX (med) | IDLE (low) | SLEEP (ultra-low!)`,
+      explanation: "WifiRadioEnergyModel tracks every microsecond the radio spends in TX, RX, IDLE, and SLEEP states and deducts exact Joules from the node's battery."
+    },
+    testCases: [
+      { title: "Battery Energy Source", tag: "Energy", description: "Verifies BasicEnergySourceHelper and BasicEnergySourceInitialEnergyJ." },
+      { title: "Radio Energy Model & Sleep", tag: "Power", description: "Verifies WifiRadioEnergyModelHelper and SetSleepMode()." }
+    ],
+    hints: [
+      { tier: 1, title: "Installing Energy Models", content: "<code>EnergySourceContainer sources = basicSourceHelper.Install (nodes);</code><br><code>radioEnergyHelper.Install (devices, sources);</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/energy-module.h"
+#include "ns3/wifi-radio-energy-model-helper.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer nodes;
+  nodes.Create (2);
+
+  YansWifiChannelHelper channel = YansWifiChannelHelper::Default ();
+  YansWifiPhyHelper phy;
+  phy.SetChannel (channel.Create ());
+  WifiHelper wifi;
+  WifiMacHelper mac;
+  mac.SetType ("ns3::AdhocWifiMac");
+  NetDeviceContainer devices = wifi.Install (phy, mac, nodes);
+
+  // TODO: 1. Configure BasicEnergySourceHelper ("BasicEnergySourceInitialEnergyJ", DoubleValue(1.0)) and Install(nodes)
+
+  // TODO: 2. Install WifiRadioEnergyModelHelper on (devices, sources)
+
+  // TODO: 3. Schedule or call SetSleepMode() on the WifiPhy
+
+  Simulator::Stop (Seconds (10.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-adhoc",
+      nodes: [
+        { id: 0, label: "Sensor (1.0J)", x: 80, y: 140, type: "sta" },
+        { id: 1, label: "Gateway", x: 260, y: 140, type: "ap" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "TX / IDLE / SLEEP", color: "#22c55e", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-55-wifi-power-adaptation",
+    number: "55",
+    title: "Transmit Power Control: PARF / APARF",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 420,
+    tags: ["wifi-power-adaptation-distance.cc", "ParfWifiManager", "AparfWifiManager", "TPC"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-power-adaptation-distance.cc'. Transmitting at max power wastes battery and pollutes neighboring cells! Joint Rate + Power Adaptation algorithms like PARF and APARF dynamically lower Tx power when a station is close.",
+    description: `
+      <h2>The Objective</h2>
+      <p>Configure an AP with joint <strong>Rate & Power Adaptation</strong> using <code>ns3::ParfWifiManager</code> (or <code>ns3::AparfWifiManager</code>) and move a station away using <code>ConstantVelocityMobilityModel</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Configure <code>wifi.SetRemoteStationManager ("ns3::ParfWifiManager");</code> (or <code>"ns3::AparfWifiManager"</code>).</li>
+        <li>Configure <code>MobilityHelper</code> with <code>"ns3::ConstantVelocityMobilityModel"</code> so distance increases over time.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use ns3::ParfWifiManager or ns3::AparfWifiManager",
+      "Must configure ConstantVelocityMobilityModel"
+    ],
+    concept: {
+      diagram: `
+Close to AP (5m)   ──► PARF lowers TxPower (saves battery & reduces interference)
+Moving Away (40m)  ──► PARF boosts TxPower, then steps down MCS rate!`,
+      explanation: "PARF (Power-controlled Auto Rate Fallback) and APARF jointly tune both data rate and transmit power level based on consecutive ACK successes/failures."
+    },
+    testCases: [
+      { title: "Power Adaptation Manager", tag: "TPC", description: "Verifies ParfWifiManager or AparfWifiManager configured." },
+      { title: "Distance Mobility Model", tag: "Mobility", description: "Verifies ConstantVelocityMobilityModel configured." }
+    ],
+    hints: [
+      { tier: 1, title: "Selecting PARF Manager", content: "<code>wifi.SetRemoteStationManager (\"ns3::ParfWifiManager\");</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/network-module.h"
+#include "ns3/wifi-module.h"
+#include "ns3/mobility-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  NodeContainer apNode, staNode;
+  apNode.Create (1);
+  staNode.Create (1);
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211a);
+  // TODO: 1. Set RemoteStationManager to "ns3::ParfWifiManager" (or "ns3::AparfWifiManager")
+
+  MobilityHelper mobility;
+  // TODO: 2. Configure "ns3::ConstantVelocityMobilityModel" on staNode
+
+  Simulator::Stop (Seconds (30.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "AP (PARF TPC)", x: 80, y: 140, type: "ap" },
+        { id: 1, label: "Moving STA ->", x: 260, y: 140, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "Dynamic TxPower", color: "#f59e0b", active: true }
+      ]
+    }
+  },
+  {
+    id: "ns3-56-wifi-spatial-reuse",
+    number: "56",
+    title: "802.11ax OBSS/PD Spatial Reuse",
+    track: "Track 6: Official ns-3.45 Wi-Fi Labs",
+    difficulty: "hard",
+    points: 460,
+    tags: ["wifi-spatial-reuse.cc", "OBSS/PD", "ConstantObssPdAlgorithm", "802.11ax", "Spatial Reuse"],
+    story: "Based on official ns-3.45 example 'examples/wireless/wifi-spatial-reuse.cc'. Normally, a Wi-Fi AP stays silent if it hears ANY neighbor above -82 dBm. With 802.11ax OBSS/PD Spatial Reuse (-72 dBm threshold), overlapping BSSs can transmit concurrently—nearly doubling aggregate throughput!",
+    description: `
+      <h2>The Objective</h2>
+      <p>Enable <strong>802.11ax OBSS/PD Spatial Reuse</strong> using <code>SpectrumWifiPhyHelper</code> and <code>wifi.SetObssPdAlgorithm ("ns3::ConstantObssPdAlgorithm", "ObssPdLevel", DoubleValue (-72.0))</code>.</p>
+      <h3>Requirements</h3>
+      <ul>
+        <li>Use <code>WIFI_STANDARD_80211ax</code> with <code>SpectrumWifiPhyHelper</code> & <code>MultiModelSpectrumChannel</code>.</li>
+        <li>Configure <code>wifi.SetObssPdAlgorithm ("ns3::ConstantObssPdAlgorithm", "ObssPdLevel", DoubleValue (-72.0));</code>.</li>
+      </ul>
+    `,
+    constraints: [
+      "Must use WIFI_STANDARD_80211ax + SpectrumWifiPhyHelper",
+      "Must configure ConstantObssPdAlgorithm with ObssPdLevel = -72.0"
+    ],
+    concept: {
+      diagram: `
+OBSS/PD Disabled (-82 dBm) : BSS 1 & BSS 2 take turns   ──► ~3.5 Mbps
+OBSS/PD Enabled  (-72 dBm) : BSS 1 & BSS 2 run parallel ──► ~6.5 Mbps!`,
+      explanation: "When a node detects a frame from a different BSS Color below ObssPdLevel (-72 dBm), it ignores the OBSS interference and transmits simultaneously with reduced Tx power."
+    },
+    testCases: [
+      { title: "802.11ax Spectrum Stack", tag: "Wi-Fi 6", description: "Verifies WIFI_STANDARD_80211ax and SpectrumWifiPhyHelper." },
+      { title: "OBSS/PD Algorithm & Threshold", tag: "Spatial Reuse", description: "Verifies ConstantObssPdAlgorithm and ObssPdLevel (-72.0)." }
+    ],
+    hints: [
+      { tier: 1, title: "Enabling OBSS/PD", content: "<code>wifi.SetObssPdAlgorithm (\"ns3::ConstantObssPdAlgorithm\", \"ObssPdLevel\", DoubleValue (-72.0));</code>" }
+    ],
+    starterCode: `#include "ns3/core-module.h"
+#include "ns3/spectrum-module.h"
+#include "ns3/wifi-module.h"
+
+using namespace ns3;
+
+int main (int argc, char *argv[])
+{
+  Ptr<MultiModelSpectrumChannel> spectrumChannel = CreateObject<MultiModelSpectrumChannel> ();
+  SpectrumWifiPhyHelper spectrumPhy;
+  spectrumPhy.SetChannel (spectrumChannel);
+
+  WifiHelper wifi;
+  wifi.SetStandard (WIFI_STANDARD_80211ax);
+
+  // TODO: 1. Call wifi.SetObssPdAlgorithm("ns3::ConstantObssPdAlgorithm", "ObssPdLevel", DoubleValue(-72.0))
+
+  Simulator::Stop (Seconds (10.0));
+  Simulator::Run ();
+  Simulator::Destroy ();
+  return 0;
+}
+`,
+    topology: {
+      type: "wifi-infra",
+      nodes: [
+        { id: 0, label: "AP 1 (Color 1)", x: 85, y: 85, type: "ap" },
+        { id: 1, label: "STA 1", x: 85, y: 195, type: "sta" },
+        { id: 2, label: "AP 2 (Color 2)", x: 255, y: 85, type: "ap" },
+        { id: 3, label: "STA 2", x: 255, y: 195, type: "sta" }
+      ],
+      links: [
+        { from: 0, to: 1, type: "wifi", label: "OBSS/PD -72dBm", color: "#22c55e", active: true },
+        { from: 2, to: 3, type: "wifi", label: "Concurrent Tx!", color: "#a855f7", active: true }
+      ]
+    }
   }
 ];
 
